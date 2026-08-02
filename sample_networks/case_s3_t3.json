@@ -1,0 +1,708 @@
+{
+  "parameters": {
+    "lightpathCapacityTbps": 0.1,
+    "lightpathCapacityGbps": 100.0,
+    "maxUtilization": 0.5,
+    "kPaths": 3
+  },
+  "opticalNodes": [
+    {
+      "id": 0,
+      "name": "Opt_0"
+    },
+    {
+      "id": 1,
+      "name": "Opt_1"
+    },
+    {
+      "id": 2,
+      "name": "Opt_2"
+    },
+    {
+      "id": 3,
+      "name": "Opt_3"
+    },
+    {
+      "id": 4,
+      "name": "Opt_4"
+    },
+    {
+      "id": 5,
+      "name": "Opt_5"
+    },
+    {
+      "id": 6,
+      "name": "Opt_6"
+    }
+  ],
+  "ipNodes": [
+    {
+      "id": 0,
+      "name": "IP_0",
+      "transceivers": 20,
+      "opticalNodeId": 1
+    },
+    {
+      "id": 1,
+      "name": "IP_1",
+      "transceivers": 20,
+      "opticalNodeId": 1
+    },
+    {
+      "id": 2,
+      "name": "IP_2",
+      "transceivers": 20,
+      "opticalNodeId": 2
+    },
+    {
+      "id": 3,
+      "name": "IP_3",
+      "transceivers": 20,
+      "opticalNodeId": 2
+    },
+    {
+      "id": 4,
+      "name": "IP_4",
+      "transceivers": 20,
+      "opticalNodeId": 3
+    },
+    {
+      "id": 5,
+      "name": "IP_5",
+      "transceivers": 20,
+      "opticalNodeId": 5
+    }
+  ],
+  "opticalLinks": [
+    {
+      "src": 0,
+      "dst": 1,
+      "wavelengthCapacity": 20,
+      "lengthKm": 100.0
+    },
+    {
+      "src": 2,
+      "dst": 4,
+      "wavelengthCapacity": 20,
+      "lengthKm": 100.0
+    },
+    {
+      "src": 1,
+      "dst": 2,
+      "wavelengthCapacity": 20,
+      "lengthKm": 100.0
+    },
+    {
+      "src": 3,
+      "dst": 4,
+      "wavelengthCapacity": 20,
+      "lengthKm": 100.0
+    },
+    {
+      "src": 1,
+      "dst": 5,
+      "wavelengthCapacity": 20,
+      "lengthKm": 100.0
+    },
+    {
+      "src": 0,
+      "dst": 3,
+      "wavelengthCapacity": 20,
+      "lengthKm": 100.0
+    },
+    {
+      "src": 2,
+      "dst": 3,
+      "wavelengthCapacity": 20,
+      "lengthKm": 100.0
+    },
+    {
+      "src": 4,
+      "dst": 5,
+      "wavelengthCapacity": 20,
+      "lengthKm": 100.0
+    },
+    {
+      "src": 5,
+      "dst": 6,
+      "wavelengthCapacity": 20,
+      "lengthKm": 100.0
+    },
+    {
+      "src": 3,
+      "dst": 5,
+      "wavelengthCapacity": 20,
+      "lengthKm": 100.0
+    }
+  ],
+  "candidateIpLinks": [
+    {
+      "src": 0,
+      "dst": 1,
+      "opticalPaths": [
+        []
+      ]
+    },
+    {
+      "src": 0,
+      "dst": 2,
+      "opticalPaths": [
+        [
+          {
+            "src": 1,
+            "dst": 2
+          }
+        ],
+        [
+          {
+            "src": 1,
+            "dst": 0
+          },
+          {
+            "src": 0,
+            "dst": 3
+          },
+          {
+            "src": 3,
+            "dst": 2
+          }
+        ],
+        [
+          {
+            "src": 1,
+            "dst": 5
+          },
+          {
+            "src": 5,
+            "dst": 4
+          },
+          {
+            "src": 4,
+            "dst": 2
+          }
+        ]
+      ]
+    },
+    {
+      "src": 0,
+      "dst": 3,
+      "opticalPaths": [
+        [
+          {
+            "src": 1,
+            "dst": 2
+          }
+        ],
+        [
+          {
+            "src": 1,
+            "dst": 0
+          },
+          {
+            "src": 0,
+            "dst": 3
+          },
+          {
+            "src": 3,
+            "dst": 2
+          }
+        ],
+        [
+          {
+            "src": 1,
+            "dst": 5
+          },
+          {
+            "src": 5,
+            "dst": 4
+          },
+          {
+            "src": 4,
+            "dst": 2
+          }
+        ]
+      ]
+    },
+    {
+      "src": 0,
+      "dst": 4,
+      "opticalPaths": [
+        [
+          {
+            "src": 1,
+            "dst": 0
+          },
+          {
+            "src": 0,
+            "dst": 3
+          }
+        ],
+        [
+          {
+            "src": 1,
+            "dst": 2
+          },
+          {
+            "src": 2,
+            "dst": 3
+          }
+        ],
+        [
+          {
+            "src": 1,
+            "dst": 5
+          },
+          {
+            "src": 5,
+            "dst": 3
+          }
+        ]
+      ]
+    },
+    {
+      "src": 0,
+      "dst": 5,
+      "opticalPaths": [
+        [
+          {
+            "src": 1,
+            "dst": 5
+          }
+        ],
+        [
+          {
+            "src": 1,
+            "dst": 0
+          },
+          {
+            "src": 0,
+            "dst": 3
+          },
+          {
+            "src": 3,
+            "dst": 5
+          }
+        ],
+        [
+          {
+            "src": 1,
+            "dst": 2
+          },
+          {
+            "src": 2,
+            "dst": 4
+          },
+          {
+            "src": 4,
+            "dst": 5
+          }
+        ]
+      ]
+    },
+    {
+      "src": 1,
+      "dst": 2,
+      "opticalPaths": [
+        [
+          {
+            "src": 1,
+            "dst": 2
+          }
+        ],
+        [
+          {
+            "src": 1,
+            "dst": 0
+          },
+          {
+            "src": 0,
+            "dst": 3
+          },
+          {
+            "src": 3,
+            "dst": 2
+          }
+        ],
+        [
+          {
+            "src": 1,
+            "dst": 5
+          },
+          {
+            "src": 5,
+            "dst": 4
+          },
+          {
+            "src": 4,
+            "dst": 2
+          }
+        ]
+      ]
+    },
+    {
+      "src": 1,
+      "dst": 3,
+      "opticalPaths": [
+        [
+          {
+            "src": 1,
+            "dst": 2
+          }
+        ],
+        [
+          {
+            "src": 1,
+            "dst": 0
+          },
+          {
+            "src": 0,
+            "dst": 3
+          },
+          {
+            "src": 3,
+            "dst": 2
+          }
+        ],
+        [
+          {
+            "src": 1,
+            "dst": 5
+          },
+          {
+            "src": 5,
+            "dst": 4
+          },
+          {
+            "src": 4,
+            "dst": 2
+          }
+        ]
+      ]
+    },
+    {
+      "src": 1,
+      "dst": 4,
+      "opticalPaths": [
+        [
+          {
+            "src": 1,
+            "dst": 0
+          },
+          {
+            "src": 0,
+            "dst": 3
+          }
+        ],
+        [
+          {
+            "src": 1,
+            "dst": 2
+          },
+          {
+            "src": 2,
+            "dst": 3
+          }
+        ],
+        [
+          {
+            "src": 1,
+            "dst": 5
+          },
+          {
+            "src": 5,
+            "dst": 3
+          }
+        ]
+      ]
+    },
+    {
+      "src": 1,
+      "dst": 5,
+      "opticalPaths": [
+        [
+          {
+            "src": 1,
+            "dst": 5
+          }
+        ],
+        [
+          {
+            "src": 1,
+            "dst": 0
+          },
+          {
+            "src": 0,
+            "dst": 3
+          },
+          {
+            "src": 3,
+            "dst": 5
+          }
+        ],
+        [
+          {
+            "src": 1,
+            "dst": 2
+          },
+          {
+            "src": 2,
+            "dst": 4
+          },
+          {
+            "src": 4,
+            "dst": 5
+          }
+        ]
+      ]
+    },
+    {
+      "src": 2,
+      "dst": 3,
+      "opticalPaths": [
+        []
+      ]
+    },
+    {
+      "src": 2,
+      "dst": 4,
+      "opticalPaths": [
+        [
+          {
+            "src": 2,
+            "dst": 3
+          }
+        ],
+        [
+          {
+            "src": 2,
+            "dst": 4
+          },
+          {
+            "src": 4,
+            "dst": 3
+          }
+        ],
+        [
+          {
+            "src": 2,
+            "dst": 1
+          },
+          {
+            "src": 1,
+            "dst": 0
+          },
+          {
+            "src": 0,
+            "dst": 3
+          }
+        ]
+      ]
+    },
+    {
+      "src": 2,
+      "dst": 5,
+      "opticalPaths": [
+        [
+          {
+            "src": 2,
+            "dst": 1
+          },
+          {
+            "src": 1,
+            "dst": 5
+          }
+        ],
+        [
+          {
+            "src": 2,
+            "dst": 4
+          },
+          {
+            "src": 4,
+            "dst": 5
+          }
+        ],
+        [
+          {
+            "src": 2,
+            "dst": 3
+          },
+          {
+            "src": 3,
+            "dst": 5
+          }
+        ]
+      ]
+    },
+    {
+      "src": 3,
+      "dst": 4,
+      "opticalPaths": [
+        [
+          {
+            "src": 2,
+            "dst": 3
+          }
+        ],
+        [
+          {
+            "src": 2,
+            "dst": 4
+          },
+          {
+            "src": 4,
+            "dst": 3
+          }
+        ],
+        [
+          {
+            "src": 2,
+            "dst": 1
+          },
+          {
+            "src": 1,
+            "dst": 0
+          },
+          {
+            "src": 0,
+            "dst": 3
+          }
+        ]
+      ]
+    },
+    {
+      "src": 3,
+      "dst": 5,
+      "opticalPaths": [
+        [
+          {
+            "src": 2,
+            "dst": 1
+          },
+          {
+            "src": 1,
+            "dst": 5
+          }
+        ],
+        [
+          {
+            "src": 2,
+            "dst": 4
+          },
+          {
+            "src": 4,
+            "dst": 5
+          }
+        ],
+        [
+          {
+            "src": 2,
+            "dst": 3
+          },
+          {
+            "src": 3,
+            "dst": 5
+          }
+        ]
+      ]
+    },
+    {
+      "src": 4,
+      "dst": 5,
+      "opticalPaths": [
+        [
+          {
+            "src": 3,
+            "dst": 5
+          }
+        ],
+        [
+          {
+            "src": 3,
+            "dst": 4
+          },
+          {
+            "src": 4,
+            "dst": 5
+          }
+        ],
+        [
+          {
+            "src": 3,
+            "dst": 0
+          },
+          {
+            "src": 0,
+            "dst": 1
+          },
+          {
+            "src": 1,
+            "dst": 5
+          }
+        ]
+      ]
+    }
+  ],
+  "demands": [
+    {
+      "source": 1,
+      "destination": 2,
+      "volume": 117.4
+    },
+    {
+      "source": 5,
+      "destination": 2,
+      "volume": 271.23
+    },
+    {
+      "source": 0,
+      "destination": 5,
+      "volume": 192.39
+    },
+    {
+      "source": 5,
+      "destination": 4,
+      "volume": 162.07
+    },
+    {
+      "source": 2,
+      "destination": 3,
+      "volume": 121.47
+    },
+    {
+      "source": 0,
+      "destination": 3,
+      "volume": 235.36
+    },
+    {
+      "source": 5,
+      "destination": 3,
+      "volume": 88.89
+    },
+    {
+      "source": 4,
+      "destination": 1,
+      "volume": 236.03
+    },
+    {
+      "source": 2,
+      "destination": 1,
+      "volume": 42.96
+    },
+    {
+      "source": 5,
+      "destination": 1,
+      "volume": 103.42
+    },
+    {
+      "source": 5,
+      "destination": 1,
+      "volume": 258.46
+    },
+    {
+      "source": 0,
+      "destination": 4,
+      "volume": 173.0
+    }
+  ]
+}
