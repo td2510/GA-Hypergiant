@@ -57,12 +57,10 @@ class Evaluator:
 
         # ── Pre-compute NumPy arrays ────────────────────────────────────────
 
-        # Demand volumes
         self.demand_volumes = np.array(
             [d.volume for d in network.demands], dtype=np.float64
         )
 
-        # Node transceiver limits
         self.node_tx_limits = np.array(
             [n.transceivers for n in network.ip_nodes], dtype=np.float64
         )
@@ -73,10 +71,8 @@ class Evaluator:
         self.path_link_fwd = np.zeros((D, K, L), dtype=np.float64)
         self.path_link_bwd = np.zeros((D, K, L), dtype=np.float64)
 
-        # Path hop counts for latency calculation
         self.path_hops = np.zeros((D, K), dtype=np.float64)
 
-        # Build link_key → index map
         self._link_key_to_idx: Dict[str, int] = {}
         self.link_keys: List[str] = []
         for i, lk in enumerate(network.ip_links):
@@ -84,7 +80,6 @@ class Evaluator:
             self._link_key_to_idx[key] = i
             self.link_keys.append(key)
 
-        # Populate path_link_fwd/bwd and path_hops
         for d in range(D):
             paths_d = network.demand_paths[d]
             vol = network.demands[d].volume

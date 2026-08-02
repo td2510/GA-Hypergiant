@@ -15,8 +15,7 @@ import math
 from typing import Optional, List
 
 from eon_types import (
-    NetworkData, Chromosome, EvaluationResult, GAConfig,
-    GenerationRecord, GAResult,
+    NetworkData, Chromosome, GAConfig, GenerationRecord, GAResult,
 )
 from evaluator import Evaluator
 from greedy_router import GreedyRouter
@@ -55,19 +54,16 @@ class GAEngine:
 
         for gen in range(cfg.max_generations):
             _t0 = _time.perf_counter()
-            # Evaluate
             scored = [(c, self.evaluator.evaluate(c, self.prev)) for c in population]
             scored.sort(key=lambda x: x[1].fitness)
             _total_cpu += _time.perf_counter() - _t0
 
-            # Track best
             if scored[0][1].fitness < best_fitness:
                 best_fitness = scored[0][1].fitness
                 best_chrom = Chromosome(list(scored[0][0].routing_genes),
                                         list(scored[0][0].lightpath_genes))
                 best_eval = scored[0][1]
 
-            # Convergence check
             improvement = prev_best - scored[0][1].fitness
             if improvement > cfg.convergence_threshold:
                 last_improvement = gen
@@ -80,7 +76,6 @@ class GAEngine:
 
             self._record(gen, scored, best_fitness, history)
 
-            # Next generation
             _t1 = _time.perf_counter()
             population = self._next_generation(scored)
             _total_cpu += _time.perf_counter() - _t1
@@ -165,7 +160,6 @@ class GAEngine:
     def _mutate(self, chrom: Chromosome) -> Chromosome:
         ev = self.evaluator.evaluate(chrom, self.prev)
         if not ev.feasible:
-            # Fix worst violation
             if ev.mbb_violations > 0 and self.prev:
                 return self._fix_mbb(chrom, ev)
             if ev.transceiver_violations > 0:
@@ -173,7 +167,6 @@ class GAEngine:
             if ev.capacity_violations > 0:
                 return self._fix_cap(chrom)
             return chrom
-        # Feasible → optimize
         roll = random.random()
         if roll < 0.5:
             return self._remove_lp(chrom)

@@ -8,7 +8,6 @@ in the user's JSON prototype format.
 import json
 import os
 import sys
-from collections import defaultdict
 
 # Add parent dir to path so we can import network.py
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -27,7 +26,6 @@ def _build_optical_node_list(N_ip, n_transit, params_k):
 
 
 def _build_ip_node_list(N_ip, tx):
-    """Build ipNodes list."""
     nodes = []
     for i in range(N_ip):
         nodes.append({
@@ -40,7 +38,6 @@ def _build_ip_node_list(N_ip, tx):
 
 
 def _build_optical_links(fibers, wavelength_capacity):
-    """Build opticalLinks list from fiber tuples."""
     links = []
     for a, b in fibers:
         links.append({
@@ -58,13 +55,11 @@ def _build_candidate_ip_links(N_ip, fibers, k_paths):
     links = []
     for i in range(N_ip):
         for j in range(i + 1, N_ip):
-            # Compute k-shortest optical paths between i and j
             cpy = {k: set(v) for k, v in opt_adj.items()}
             paths = k_shortest_paths(cpy, i, j, k_paths)
             if not paths:
                 paths = [[i, j]]
 
-            # Convert each optical path to hop format
             optical_paths = []
             for path in paths:
                 hops = []
@@ -95,7 +90,7 @@ def generate_json(name, cfg):
     fibers = cfg['fibers']
     demands = cfg['demands']
     tx = cfg['tx']
-    k = 3  # k_paths
+    k = 3
 
     data = {
         "parameters": {

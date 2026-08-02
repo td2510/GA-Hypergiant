@@ -22,7 +22,7 @@ Key mappings:
 """
 
 import json
-from typing import Dict, Set, List, Tuple
+from typing import List
 
 from eon_types import (
     OpticalNode,
@@ -33,7 +33,7 @@ from eon_types import (
     GAParams,
     NetworkData,
 )
-from network import k_shortest_paths, _adjacency, link_key
+from network import k_shortest_paths, _adjacency
 
 
 def load_network_from_json(filepath: str) -> NetworkData:
@@ -105,7 +105,6 @@ def load_network_from_json(filepath: str) -> NetworkData:
         for opath in cil.get("opticalPaths", []):
             if not opath:
                 continue
-            # Reconstruct optical node ID list from hop list
             node_list = _hops_to_node_list(opath)
             if node_list:
                 optical_paths.append(node_list)
@@ -142,7 +141,6 @@ def load_network_from_json(filepath: str) -> NetworkData:
         )
 
     # ── Demand Paths (k-shortest IP paths from IP topology) ────────────────
-    # Build IP adjacency from candidateIpLinks
     ip_adj = _adjacency(ip_edges)
     demand_paths = []
     for dm in demands:

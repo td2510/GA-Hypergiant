@@ -13,10 +13,9 @@ import argparse
 import os
 import time
 import random
-import json
 
 from eon_types import GAConfig
-from network import create_network, list_networks, load_from_json
+from network import create_network, load_from_json
 from ga_engine import GAEngine
 from temporal import run_temporal
 from visualization import (
@@ -84,16 +83,13 @@ def main():
     print(f"  Generations:     {result.generation}")
     print(f"  Stopped:         {result.stopped_reason}")
 
-    # Save convergence figure
     fig = plot_ga_convergence(result, duration_ms=elapsed*1000,
                               filepath=os.path.join(args.output, 'ga_convergence.png'))
     print(f"  → Saved ga_convergence.png")
 
-    # Save network figure
     fig = plot_network(net, result, os.path.join(args.output, 'network_topology.png'))
     print(f"  → Saved network_topology.png")
 
-    # Save transceiver figure
     if ev:
         fig = plot_transceivers(result, network=net,
                                 filepath=os.path.join(args.output, 'transceivers.png'))

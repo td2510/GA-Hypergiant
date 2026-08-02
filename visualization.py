@@ -5,17 +5,14 @@ All functions save a figure to *filepath* (or show it if filepath=None).
 Each function returns the matplotlib Figure object.
 """
 
-import os
-import math
-from typing import List, Dict, Optional
+from typing import List, Optional
 
 import matplotlib
 matplotlib.use('Agg')  # non-interactive backend for saving
 import matplotlib.pyplot as plt
-import matplotlib.gridspec as gridspec
 import numpy as np
 
-from eon_types import GenerationRecord, GAResult, TimestepResult
+from eon_types import GAResult, TimestepResult
 
 
 # ── Color palette ───────────────────────────────────────────────────────────
@@ -30,7 +27,6 @@ C_GRAY    = '#6b7280'
 
 
 def _fmt_time(ms: float) -> str:
-    """Format milliseconds into a human-readable string."""
     if ms < 1000:
         return f"{ms:.0f}ms"
     elif ms < 60_000:
@@ -56,27 +52,23 @@ def plot_ga_convergence(result: GAResult, duration_ms: float = 0,
     fig, axes = plt.subplots(2, 2, figsize=(12, 8))
     fig.suptitle(title, fontsize=14, fontweight='bold')
 
-    # Fitness
     ax = axes[0, 0]
     ax.plot(gens, [r.best_fitness for r in h], color=C_EMERALD, lw=1.5, label='Best')
     ax.plot(gens, [r.avg_fitness for r in h], color=C_GRAY, lw=1, ls='--', label='Avg')
     ax.set_xlabel('Generation'); ax.set_ylabel('Fitness')
     ax.set_title('Fitness over Generations'); ax.legend(); ax.grid(alpha=0.3)
 
-    # Feasibility
     ax = axes[0, 1]
     ax.plot(gens, [r.feasibility_rate * 100 for r in h], color=C_TEAL, lw=1.5)
     ax.set_xlabel('Generation'); ax.set_ylabel('Feasibility (%)')
     ax.set_title('Population Feasibility Rate'); ax.grid(alpha=0.3)
     ax.set_ylim(-5, 105)
 
-    # Lightpaths
     ax = axes[1, 0]
     ax.plot(gens, [r.total_lightpaths for r in h], color=C_BLUE, lw=1.5)
     ax.set_xlabel('Generation'); ax.set_ylabel('Lightpaths')
     ax.set_title('Total Lightpaths (Best)'); ax.grid(alpha=0.3)
 
-    # Overflow / violations
     ax = axes[1, 1]
     ax.plot(gens, [r.tx_overflow for r in h], color=C_AMBER, lw=1.5, label='TX Overflow')
     ax.plot(gens, [r.mbb_violations for r in h], color=C_RED, lw=1.5, label='MBB Violations')
@@ -95,7 +87,6 @@ def plot_network(network, result: Optional[GAResult] = None,
                  filepath: Optional[str] = None):
     """Draw network graph with optional solution overlay (link loads)."""
     import networkx as nx
-    from eon_types import NetworkData
     G = nx.Graph()
     for n in network.ip_nodes:
         G.add_node(n.id, label=n.name, tx=n.transceivers)
@@ -115,7 +106,6 @@ def plot_network(network, result: Optional[GAResult] = None,
     fig, ax = plt.subplots(figsize=(10, 7))
     ax.set_title(title, fontsize=13, fontweight='bold')
 
-    # Draw edges
     edge_widths = []
     edge_colors = []
     if result and result.best_evaluation:
@@ -133,14 +123,12 @@ def plot_network(network, result: Optional[GAResult] = None,
     nx.draw_networkx_edges(G, pos, ax=ax, width=edge_widths,
                            edge_color=edge_colors, alpha=0.7)
 
-    # Draw nodes
     node_colors = [C_EMERALD] * G.number_of_nodes()
     nx.draw_networkx_nodes(G, pos, ax=ax, node_size=600,
                            node_color=node_colors, edgecolors='white', linewidths=2)
     labels = {n.id: f"N{n.id}" for n in network.ip_nodes}
     nx.draw_networkx_labels(G, pos, labels, ax=ax, font_size=9, font_weight='bold')
 
-    # Annotate demands
     if not result:
         for d in network.demands:
             sx, sy = pos[d.source]
@@ -172,15 +160,12 @@ def plot_temporal(results: List[TimestepResult], duration_ms: float = 0,
     fig, axes = plt.subplots(1, 3, figsize=(15, 4.5))
     fig.suptitle(title, fontsize=14, fontweight='bold')
 
-    # Fitness
     axes[0].bar(ts, [r.fitness for r in results], color=C_VIOLET, alpha=0.85)
     axes[0].set_ylabel('Fitness'); axes[0].set_title('Fitness per Timestep')
 
-    # Lightpaths
     axes[1].bar(ts, [r.lightpaths for r in results], color=C_BLUE, alpha=0.85)
     axes[1].set_ylabel('Lightpaths'); axes[1].set_title('Lightpaths per Timestep')
 
-    # Reconfigs
     rec = [r.reconfig_count if r.timestep > 0 else 0 for r in results]
     colors = [C_AMBER if r > 0 else '#d1d5db' for r in rec]
     axes[2].bar(ts, rec, color=colors, alpha=0.85)
@@ -224,7 +209,6 @@ def plot_mbb(results: List[TimestepResult], network=None,
                label=f'N{nid}', edgecolor='white', linewidth=0.5)
         bottom += np.array(vals)
 
-    # Draw transceiver limit line if network provided
     if network:
         tx_limits = {n.id: n.transceivers for n in network.ip_nodes}
         # Average limit across all nodes (they're usually the same)

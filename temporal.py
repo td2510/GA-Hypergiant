@@ -19,7 +19,6 @@ from eon_types import (
 )
 from ga_engine import GAEngine
 from evaluator import Evaluator
-from network import link_key
 
 
 def run_temporal(
@@ -43,7 +42,6 @@ def run_temporal(
     cfg = ga_config or GAConfig()
     random.seed(seed)
 
-    # Generate varied demands per timestep
     timestep_demands = _generate_timestep_demands(network, num_timesteps, demand_variation)
 
     results: List[TimestepResult] = []
@@ -53,17 +51,14 @@ def run_temporal(
     t0 = _time.time()
 
     for t in range(num_timesteps):
-        # Build timestep network
         ts_net = _make_timestep_network(network, timestep_demands[t])
 
-        # Run GA with MBB awareness (pass previous chromosome)
         engine = GAEngine(ts_net, cfg, prev_chromosome=prev_chrom)
         state = engine.run()
 
         chrom = state.best_chromosome
         ev = state.best_evaluation
 
-        # Count reconfigurations
         reconfig_count = _count_reconfigs(prev_chrom, chrom)
 
         # Hard constraint: reject if too many reconfigs
@@ -121,7 +116,6 @@ def run_temporal(
 # ── Helpers ──────────────────────────────────────────────────────────────────
 
 def _generate_timestep_demands(net, num_ts, variation):
-    """Create varied demand volumes for each timestep."""
     all_demands = []
     for _ in range(num_ts):
         varied = []
@@ -133,8 +127,6 @@ def _generate_timestep_demands(net, num_ts, variation):
 
 
 def _make_timestep_network(net, demands):
-    """Clone network with different demands."""
-    from eon_types import NetworkData
     return NetworkData(
         ip_nodes=net.ip_nodes,
         fiber_links=net.fiber_links,

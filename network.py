@@ -14,7 +14,6 @@ from eon_types import IPNode, FiberLink, IPLink, Demand, GAParams, NetworkData
 # ── K-Shortest Paths (Yen's algorithm, hop-count) ──────────────────────────
 
 def _bfs_shortest(adj: Dict[int, Set[int]], src: int, dst: int) -> Optional[List[int]]:
-    """BFS shortest path by hop count."""
     if src == dst:
         return [src]
     visited = {src}
@@ -153,15 +152,12 @@ def create_network(name: str = 'small') -> NetworkData:
     N = cfg['ip_nodes']
     params = GAParams(transceivers_per_node=cfg['tx'])
 
-    # IP nodes
     ip_nodes = [IPNode(i, f"N{i}", cfg['tx']) for i in range(N)]
 
-    # Fiber links
     fiber_links = [FiberLink(a, b, params.wavelength_capacity, params.spectrum_slots)
                    for a, b in cfg['fibers']]
     opt_adj = _adjacency(cfg['fibers'])
 
-    # IP links (all N*(N-1)/2 pairs)
     ip_links = []
     for i in range(N):
         for j in range(i + 1, N):
@@ -169,10 +165,8 @@ def create_network(name: str = 'small') -> NetworkData:
             paths = k_shortest_paths(cpy, i, j, params.k_paths)
             ip_links.append(IPLink(i, j, paths if paths else [[i, j]]))
 
-    # Demands
     demands = [Demand(i, s, d, v) for i, (s, d, v) in enumerate(cfg['demands'])]
 
-    # Demand paths (k-shortest IP paths)
     ip_edges = [(i, j) for i in range(N) for j in range(i + 1, N)]
     ip_adj = _adjacency(ip_edges)
     demand_paths = []

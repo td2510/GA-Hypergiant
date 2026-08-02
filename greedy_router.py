@@ -7,7 +7,7 @@ path with enough remaining capacity.  Used for feasibility checks.
 
 from typing import List, Dict
 
-from eon_types import NetworkData, Chromosome
+from eon_types import NetworkData
 from network import link_key
 
 
