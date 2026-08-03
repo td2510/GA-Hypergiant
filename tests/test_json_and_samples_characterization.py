@@ -15,7 +15,7 @@ from json_loader import load_network_from_json
 from network import load_from_json
 from topologies import TOPOLOGIES
 
-from snapshot_utils import assert_snapshot, normalize
+from tests.snapshot_utils import assert_snapshot, normalize
 
 
 class JsonLoaderCharacterizationTests(unittest.TestCase):

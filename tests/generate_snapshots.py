@@ -28,8 +28,8 @@ from visualization import (
     plot_transceivers,
 )
 
-from snapshot_utils import normalize, random_state_digest, write_snapshot
-from test_cli_visualization_characterization import (
+from tests.snapshot_utils import normalize, random_state_digest, write_snapshot
+from tests.test_cli_visualization_characterization import (
     figure_signature,
     fixed_ga_result,
     fixed_temporal_results,

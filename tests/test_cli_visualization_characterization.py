@@ -19,7 +19,7 @@ from visualization import (
     plot_transceivers,
 )
 
-from snapshot_utils import assert_snapshot, tracked_artifact_hashes
+from tests.snapshot_utils import assert_snapshot, tracked_artifact_hashes
 
 
 def fixed_ga_result():

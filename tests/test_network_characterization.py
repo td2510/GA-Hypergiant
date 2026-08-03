@@ -31,7 +31,7 @@ from network import (
 from temporal import run_temporal
 from topologies import TOPOLOGIES
 
-from snapshot_utils import assert_snapshot
+from tests.snapshot_utils import assert_snapshot
 
 
 class PublicCompatibilityTests(unittest.TestCase):

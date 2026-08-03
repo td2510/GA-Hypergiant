@@ -14,7 +14,7 @@ from ga_engine import GAEngine, _copy_chromosome
 from network import create_network
 from temporal import _make_timestep_network, run_temporal
 
-from snapshot_utils import assert_snapshot, normalize, random_state_digest
+from tests.snapshot_utils import assert_snapshot, normalize, random_state_digest
 
 
 class GeneticAlgorithmCharacterizationTests(unittest.TestCase):
