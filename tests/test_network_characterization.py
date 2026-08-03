@@ -1,4 +1,5 @@
 import copy
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -9,8 +10,16 @@ if str(ROOT) not in sys.path:
 
 from eon_types import GAConfig
 from ga_engine import GAEngine
+from graph_utils import (
+    _adjacency as graph_adjacency,
+    _bfs_shortest as graph_bfs_shortest,
+    k_shortest_paths as graph_k_shortest_paths,
+    link_key as graph_link_key,
+    node_to_links_map as graph_node_to_links_map,
+)
 from network import (
     _adjacency,
+    _bfs_shortest,
     create_network,
     k_shortest_paths,
     link_key,
@@ -45,6 +54,30 @@ class BuiltInNetworkCharacterizationTests(unittest.TestCase):
 
 
 class GraphHelperCharacterizationTests(unittest.TestCase):
+    def test_network_reexports_graph_helpers(self):
+        self.assertIs(_adjacency, graph_adjacency)
+        self.assertIs(_bfs_shortest, graph_bfs_shortest)
+        self.assertIs(k_shortest_paths, graph_k_shortest_paths)
+        self.assertIs(link_key, graph_link_key)
+        self.assertIs(node_to_links_map, graph_node_to_links_map)
+
+    def test_import_order_is_compatible(self):
+        commands = [
+            "import graph_utils; import network; import json_loader",
+            "import json_loader; import network; import graph_utils",
+            "import network; import json_loader; import graph_utils",
+        ]
+        for command in commands:
+            with self.subTest(command=command):
+                completed = subprocess.run(
+                    [sys.executable, "-c", command],
+                    cwd=ROOT,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                )
+                self.assertEqual(0, completed.returncode, completed.stderr)
+
     def test_adjacency_and_path_order(self):
         adjacency = _adjacency([(0, 1), (1, 2), (0, 2), (2, 3), (1, 3)])
         original = copy.deepcopy(adjacency)

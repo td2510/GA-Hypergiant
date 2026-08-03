@@ -20,7 +20,7 @@ import numpy as np
 from eon_types import (
     NetworkData, Chromosome, EvaluationResult, GAConfig,
 )
-from network import node_to_links_map, link_key
+from graph_utils import node_to_links_map, link_key
 
 
 class Evaluator:

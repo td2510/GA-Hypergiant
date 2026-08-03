@@ -33,7 +33,7 @@ from eon_types import (
     GAParams,
     NetworkData,
 )
-from network import k_shortest_paths, _adjacency
+from graph_utils import k_shortest_paths, _adjacency
 
 
 def load_network_from_json(filepath: str) -> NetworkData:

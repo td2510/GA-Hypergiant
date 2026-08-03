@@ -109,7 +109,7 @@ def plot_network(network, result: Optional[GAResult] = None,
     edge_widths = []
     edge_colors = []
     if result and result.best_evaluation:
-        from network import link_key
+        from graph_utils import link_key
         for lk in network.ip_links:
             key = link_key(lk.from_node, lk.to_node)
             ld = result.best_evaluation.link_loads.get(key, {'fwd': 0, 'bwd': 0})

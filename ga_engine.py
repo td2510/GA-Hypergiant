@@ -19,7 +19,7 @@ from eon_types import (
 )
 from evaluator import Evaluator
 from greedy_router import GreedyRouter
-from network import node_to_links_map, link_key
+from graph_utils import node_to_links_map, link_key
 
 
 def _copy_chromosome(chromosome: Chromosome) -> Chromosome:
