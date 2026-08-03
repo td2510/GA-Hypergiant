@@ -36,7 +36,6 @@ python main.py --no-plot           # Only save files, don't display
 ├── network.py           ← Network construction and loading facade
 ├── json_loader.py       ← Custom JSON network loader
 ├── evaluator.py         ← Fitness evaluation with MBB support
-├── greedy_router.py     ← Standalone deterministic IP router
 ├── ga_engine.py         ← GA lifecycle, selection, crossover, generation
 ├── ga_operators.py      ← Stateless mutation and repair operators
 ├── temporal.py          ← Multi-timestep temporal optimization
@@ -122,11 +121,6 @@ Matplotlib figures:
 ### `generate_samples.py`
 Thin root-level tooling that reads the canonical topology definitions from
 `topologies.py` and uses `graph_utils.py` to generate the built-in JSON samples.
-
-### `greedy_router.py`
-Standalone importable router that sorts demands by volume and selects the first
-path with enough capacity. It is retained as a compatibility utility; its
-routing and feasibility methods are not currently called by GA internals.
 
 ## Using as a Library
 
