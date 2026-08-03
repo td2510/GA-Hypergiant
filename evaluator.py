@@ -128,9 +128,7 @@ class Evaluator:
         d_idx = np.arange(self.D)
 
         # ── Directional loads (vectorized fancy indexing) ───────────────────
-        fwd_loads = np.sum(self.path_link_fwd[d_idx, routing], axis=0)  # (L,)
-        bwd_loads = np.sum(self.path_link_bwd[d_idx, routing], axis=0)  # (L,)
-        max_loads = np.maximum(fwd_loads, bwd_loads)
+        fwd_loads, bwd_loads, max_loads = self._load_arrays(routing, d_idx)
 
         # ── Capacity check ─────────────────────────────────────────────────
         capacities = lp * self.eff_capacity
@@ -234,22 +232,14 @@ class Evaluator:
         """Same as compute_directional_loads (kept for backward compat)."""
         routing_arr = np.array(routing, dtype=np.intp)
         d_idx = np.arange(len(routing))
-        fwd_loads = np.sum(self.path_link_fwd[d_idx, routing_arr], axis=0)
-        bwd_loads = np.sum(self.path_link_bwd[d_idx, routing_arr], axis=0)
+        fwd_loads, bwd_loads, _ = self._load_arrays(routing_arr, d_idx)
         return self._loads_to_dict(fwd_loads, bwd_loads)
 
     # ── Initialization helpers ─────────────────────────────────────────────
 
     def compute_generous_lightpaths(self, routing: List[int]) -> List[int]:
         """Generous allocation: ceil(load / eff_cap), capped by transceivers."""
-        loads = self._directional_loads(routing)
-        eff = self.eff_capacity
-        needed = []
-        for i, lk in enumerate(self.net.ip_links):
-            key = link_key(lk.from_node, lk.to_node)
-            ld = loads.get(key, {'fwd': 0, 'bwd': 0})
-            mx = max(ld['fwd'], ld['bwd'])
-            needed.append(math.ceil(mx / eff) if mx > 0 else 0)
+        needed = self._required_lightpaths(routing)
 
         avail = {n.id: n.transceivers for n in self.net.ip_nodes}
         genes = [0] * len(self.net.ip_links)
@@ -268,14 +258,7 @@ class Evaluator:
     def compute_fmlc(self, routing: List[int]) -> List[int]:
         """FMLC: inflate from zero with shuffled link order & TX tracking."""
         import random
-        loads = self._directional_loads(routing)
-        eff = self.eff_capacity
-        needed = []
-        for i, lk in enumerate(self.net.ip_links):
-            key = link_key(lk.from_node, lk.to_node)
-            ld = loads.get(key, {'fwd': 0, 'bwd': 0})
-            mx = max(ld['fwd'], ld['bwd'])
-            needed.append(math.ceil(mx / eff) if mx > 0 else 0)
+        needed = self._required_lightpaths(routing)
 
         genes = [0] * len(self.net.ip_links)
         avail = {n.id: n.transceivers for n in self.net.ip_nodes}
@@ -331,9 +314,7 @@ class Evaluator:
         lp = np.array(chrom.lightpath_genes, dtype=np.float64)
         d_idx = np.arange(self.D)
 
-        fwd_loads = np.sum(self.path_link_fwd[d_idx, routing], axis=0)
-        bwd_loads = np.sum(self.path_link_bwd[d_idx, routing], axis=0)
-        max_loads = np.maximum(fwd_loads, bwd_loads)
+        _, _, max_loads = self._load_arrays(routing, d_idx)
         capacities = lp * self.eff_capacity
 
         out = []
@@ -354,9 +335,7 @@ class Evaluator:
         lp = np.array(chrom.lightpath_genes, dtype=np.float64)
         d_idx = np.arange(self.D)
 
-        fwd_loads = np.sum(self.path_link_fwd[d_idx, routing], axis=0)
-        bwd_loads = np.sum(self.path_link_bwd[d_idx, routing], axis=0)
-        max_loads = np.maximum(fwd_loads, bwd_loads)
+        _, _, max_loads = self._load_arrays(routing, d_idx)
         capacities = lp * self.eff_capacity
 
         out = []
@@ -374,6 +353,23 @@ class Evaluator:
         return out
 
     # ── Private helpers ─────────────────────────────────────────────────────
+
+    def _load_arrays(self, routing: np.ndarray, d_idx: np.ndarray):
+        fwd_loads = np.sum(self.path_link_fwd[d_idx, routing], axis=0)
+        bwd_loads = np.sum(self.path_link_bwd[d_idx, routing], axis=0)
+        max_loads = np.maximum(fwd_loads, bwd_loads)
+        return fwd_loads, bwd_loads, max_loads
+
+    def _required_lightpaths(self, routing: List[int]) -> List[int]:
+        loads = self._directional_loads(routing)
+        eff = self.eff_capacity
+        needed = []
+        for i, lk in enumerate(self.net.ip_links):
+            key = link_key(lk.from_node, lk.to_node)
+            ld = loads.get(key, {'fwd': 0, 'bwd': 0})
+            mx = max(ld['fwd'], ld['bwd'])
+            needed.append(math.ceil(mx / eff) if mx > 0 else 0)
+        return needed
 
     def _loads_to_dict(self, fwd_loads: np.ndarray,
                        bwd_loads: np.ndarray) -> Dict:
