@@ -11,62 +11,16 @@ from eon_types import IPNode, FiberLink, IPLink, Demand, GAParams, NetworkData
 from graph_utils import (
     _adjacency,
     _bfs_shortest,
+    all_pair_paths,
     k_shortest_paths,
     link_key,
     node_to_links_map,
 )
+from topologies import TOPOLOGIES
 
 
-# ── Predefined Topologies ───────────────────────────────────────────────────
-
-_TOPOLOGIES = {
-    'small': {
-        'ip_nodes': 6,
-        'transit_optical': 2,
-        'fibers': [
-            (0,1),(0,7),(1,2),(1,6),(2,3),(2,6),(3,4),(4,5),(4,7),(5,6),(6,7),
-        ],
-        'demands': [
-            (0,3,40),(0,5,30),(1,4,50),(1,5,25),(2,5,45),
-            (3,5,35),(0,4,20),(1,3,55),(2,4,30),(0,2,40),
-        ],
-        'tx': 20,
-    },
-    'medium': {
-        'ip_nodes': 10,
-        'transit_optical': 4,
-        'fibers': [
-            (0,1),(0,2),(0,10),(1,2),(1,3),(1,10),(2,3),(2,4),(2,11),(3,4),
-            (3,5),(3,11),(4,5),(4,6),(4,12),(5,6),(5,7),(5,12),(6,7),(6,8),
-            (6,13),(7,8),(7,9),(7,13),(8,9),(8,10),(9,10),(10,11),(11,12),
-            (12,13),(0,13),(9,11),
-        ],
-        'demands': [
-            (0,5,45),(0,9,35),(1,6,50),(1,8,30),(2,7,40),(2,9,55),
-            (3,8,25),(4,9,45),(0,7,35),(1,9,40),(2,6,30),(3,7,50),
-            (4,8,25),(5,9,35),(0,4,20),
-        ],
-        'tx': 25,
-    },
-    'large': {
-        'ip_nodes': 14,
-        'transit_optical': 6,
-        'fibers': [
-            (0,1),(0,2),(0,14),(1,2),(1,3),(1,14),(2,3),(2,4),(2,15),(3,4),
-            (3,5),(3,15),(4,5),(4,6),(4,16),(5,6),(5,7),(5,16),(6,7),(6,8),
-            (6,17),(7,8),(7,9),(7,17),(8,9),(8,10),(8,18),(9,10),(9,11),
-            (9,18),(10,11),(10,12),(10,19),(11,12),(11,13),(11,19),(12,13),
-            (12,14),(13,14),(14,15),(15,16),(16,17),(17,18),(18,19),(0,19),(13,15),
-        ],
-        'demands': [
-            (0,7,50),(0,13,40),(1,8,55),(1,12,35),(2,9,45),(2,13,60),
-            (3,10,30),(4,11,50),(5,12,40),(6,13,35),(0,5,25),(1,6,45),
-            (2,7,30),(3,8,40),(4,9,35),(5,10,50),(6,11,25),(7,12,45),
-            (8,13,30),(0,10,20),
-        ],
-        'tx': 30,
-    },
-}
+# Compatibility alias for existing imports.
+_TOPOLOGIES = TOPOLOGIES
 
 
 def create_network(name: str = 'small') -> NetworkData:
@@ -81,12 +35,10 @@ def create_network(name: str = 'small') -> NetworkData:
                    for a, b in cfg['fibers']]
     opt_adj = _adjacency(cfg['fibers'])
 
-    ip_links = []
-    for i in range(N):
-        for j in range(i + 1, N):
-            cpy = {k: set(v) for k, v in opt_adj.items()}
-            paths = k_shortest_paths(cpy, i, j, params.k_paths)
-            ip_links.append(IPLink(i, j, paths if paths else [[i, j]]))
+    ip_links = [
+        IPLink(i, j, paths)
+        for i, j, paths in all_pair_paths(N, opt_adj, params.k_paths)
+    ]
 
     demands = [Demand(i, s, d, v) for i, (s, d, v) in enumerate(cfg['demands'])]
 

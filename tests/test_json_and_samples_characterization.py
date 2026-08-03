@@ -15,6 +15,19 @@ from snapshot_utils import assert_snapshot, normalize
 
 
 class JsonLoaderCharacterizationTests(unittest.TestCase):
+    def test_missing_candidate_links_use_ordered_all_pairs_fallback(self):
+        network = load_network_from_json(
+            str(ROOT / "tests" / "fixtures_no_candidate_links.json")
+        )
+        self.assertEqual(
+            [(0, 1), (0, 2), (1, 2)],
+            [(link.from_node, link.to_node) for link in network.ip_links],
+        )
+        self.assertEqual(
+            [[[0, 1]], [[0, 2]], [[1, 2]]],
+            [link.optical_paths for link in network.ip_links],
+        )
+
     def test_all_tracked_json_networks(self):
         paths = sorted((ROOT / "sample_networks").glob("*.json"))
         self.assertEqual(

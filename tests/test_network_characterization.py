@@ -13,11 +13,13 @@ from ga_engine import GAEngine
 from graph_utils import (
     _adjacency as graph_adjacency,
     _bfs_shortest as graph_bfs_shortest,
+    all_pair_paths,
     k_shortest_paths as graph_k_shortest_paths,
     link_key as graph_link_key,
     node_to_links_map as graph_node_to_links_map,
 )
 from network import (
+    _TOPOLOGIES,
     _adjacency,
     _bfs_shortest,
     create_network,
@@ -27,6 +29,7 @@ from network import (
     node_to_links_map,
 )
 from temporal import run_temporal
+from topologies import TOPOLOGIES
 
 from snapshot_utils import assert_snapshot
 
@@ -40,6 +43,10 @@ class PublicCompatibilityTests(unittest.TestCase):
 
 
 class BuiltInNetworkCharacterizationTests(unittest.TestCase):
+    def test_network_reexports_same_topology_mapping(self):
+        self.assertIs(TOPOLOGIES, _TOPOLOGIES)
+        self.assertEqual(["small", "medium", "large"], list(TOPOLOGIES))
+
     def test_network_catalog(self):
         assert_snapshot(self, "network_catalog", list_networks())
 
@@ -91,6 +98,17 @@ class GraphHelperCharacterizationTests(unittest.TestCase):
     def test_path_edge_cases(self):
         self.assertEqual([[2]], k_shortest_paths({2: set()}, 2, 2, 3))
         self.assertEqual([], k_shortest_paths({0: {1}, 1: {0}, 2: set()}, 0, 2, 3))
+
+    def test_all_pair_paths_preserve_order_and_fallback(self):
+        adjacency = _adjacency([(0, 1)])
+        self.assertEqual(
+            [
+                (0, 1, [[0, 1]]),
+                (0, 2, [[0, 2]]),
+                (1, 2, [[1, 2]]),
+            ],
+            all_pair_paths(3, adjacency, 3),
+        )
 
     def test_link_helpers(self):
         network = create_network("small")

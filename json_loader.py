@@ -33,7 +33,7 @@ from eon_types import (
     GAParams,
     NetworkData,
 )
-from graph_utils import k_shortest_paths, _adjacency
+from graph_utils import all_pair_paths, k_shortest_paths, _adjacency
 
 
 def load_network_from_json(filepath: str) -> NetworkData:
@@ -121,12 +121,9 @@ def load_network_from_json(filepath: str) -> NetworkData:
     if not ip_links:
         N = len(ip_nodes)
         opt_adj = _adjacency([(fl.from_node, fl.to_node) for fl in fiber_links])
-        for i in range(N):
-            for j in range(i + 1, N):
-                cpy = {k: set(v) for k, v in opt_adj.items()}
-                paths = k_shortest_paths(cpy, i, j, params.k_paths)
-                ip_links.append(IPLink(i, j, paths if paths else [[i, j]]))
-                ip_edges.append((i, j))
+        for i, j, paths in all_pair_paths(N, opt_adj, params.k_paths):
+            ip_links.append(IPLink(i, j, paths))
+            ip_edges.append((i, j))
 
     # ── Demands ─────────────────────────────────────────────────────────────
     demands = []

@@ -1,0 +1,19 @@
+{
+  "parameters": {
+    "kPaths": 3
+  },
+  "opticalNodes": [
+    {"id": 0},
+    {"id": 1},
+    {"id": 2}
+  ],
+  "ipNodes": [
+    {"id": 0},
+    {"id": 1},
+    {"id": 2}
+  ],
+  "opticalLinks": [
+    {"src": 0, "dst": 1}
+  ],
+  "demands": []
+}

@@ -75,6 +75,20 @@ def _adjacency(edges: List[Tuple[int, int]]) -> Dict[int, Set[int]]:
     return dict(g)
 
 
+def all_pair_paths(node_count: int, adjacency: Dict[int, Set[int]],
+                   path_count: int):
+    """Return ordered (source, destination, paths) records for all node pairs."""
+    records = []
+    for i in range(node_count):
+        for j in range(i + 1, node_count):
+            cpy = {k: set(v) for k, v in adjacency.items()}
+            paths = k_shortest_paths(cpy, i, j, path_count)
+            if not paths:
+                paths = [[i, j]]
+            records.append((i, j, paths))
+    return records
+
+
 def node_to_links_map(ip_links: List[IPLink]) -> Dict[int, List[int]]:
     """node_id → list of IP-link indices incident to that node."""
     m: Dict[int, List[int]] = defaultdict(list)

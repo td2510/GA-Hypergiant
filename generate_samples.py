@@ -12,7 +12,8 @@ import sys
 # Add parent dir to path so we can import network.py
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from network import _TOPOLOGIES, k_shortest_paths, _adjacency
+from graph_utils import all_pair_paths, _adjacency
+from network import _TOPOLOGIES
 
 
 def _build_optical_node_list(N_ip, n_transit, params_k):
@@ -53,25 +54,19 @@ def _build_candidate_ip_links(N_ip, fibers, k_paths):
     """Build candidateIpLinks with optical paths for all N*(N-1)/2 pairs."""
     opt_adj = _adjacency(list(fibers))
     links = []
-    for i in range(N_ip):
-        for j in range(i + 1, N_ip):
-            cpy = {k: set(v) for k, v in opt_adj.items()}
-            paths = k_shortest_paths(cpy, i, j, k_paths)
-            if not paths:
-                paths = [[i, j]]
+    for i, j, paths in all_pair_paths(N_ip, opt_adj, k_paths):
+        optical_paths = []
+        for path in paths:
+            hops = []
+            for k in range(len(path) - 1):
+                hops.append({"src": path[k], "dst": path[k + 1]})
+            optical_paths.append(hops)
 
-            optical_paths = []
-            for path in paths:
-                hops = []
-                for k in range(len(path) - 1):
-                    hops.append({"src": path[k], "dst": path[k + 1]})
-                optical_paths.append(hops)
-
-            links.append({
-                "src": i,
-                "dst": j,
-                "opticalPaths": optical_paths,
-            })
+        links.append({
+            "src": i,
+            "dst": j,
+            "opticalPaths": optical_paths,
+        })
     return links
 
 
