@@ -7,14 +7,16 @@ in Elastic Optical Networks, with Make-Before-Break (MBB) transition support.
 
 ```bash
 pip install -r requirements.txt
-python main.py
 ```
-
-This runs GA on the small network and saves figures to `figures/`.
+## Test command
+python main.py --pop 200 --gens 400 --input .\sample_networks\network_heavy_50d.json
+This runs GA on the heavy network with lightpath capacity = 400gbps and saves figures to `figures/`.
 
 ## Command-Line Options
 
 ```
+Other option for testing
+
 python main.py --network large    # Use large topology (14 nodes)
 python main.py --pop 200 --gens 400  # Larger population and more generations
 python main.py --temporal          # Also run temporal optimization (3 timesteps)
