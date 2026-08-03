@@ -35,7 +35,8 @@ python main.py --no-plot           # Only save files, don't display
 ├── json_loader.py       ← Custom JSON network loader
 ├── evaluator.py         ← Fitness evaluation with MBB support
 ├── greedy_router.py     ← Standalone deterministic IP router
-├── ga_engine.py         ← GA engine with MBB-aware operators
+├── ga_engine.py         ← GA lifecycle, selection, crossover, generation
+├── ga_operators.py      ← Stateless mutation and repair operators
 ├── temporal.py          ← Multi-timestep temporal optimization
 ├── visualization.py     ← Matplotlib figures for reports
 ├── generate_samples.py  ← Built-in JSON sample generator
@@ -83,16 +84,23 @@ fitness = α·totalLightpaths + β·latencyCost
 MBB: `peak_v = Σ max(y_old, y_new) ≤ t_v` per node during transitions.
 
 ### `ga_engine.py`
-GA with two-part chromosome:
+GA lifecycle and orchestration with two-part chromosome:
 - **Routing genes**: path index per demand (0..k-1)
 - **Lightpath genes**: lightpath count per IP link
 
-Operators:
+Owns:
 - Tournament selection (size=3)
 - Uniform crossover on lightpaths + two-point on routing
+- Generation cycle, elitism, and convergence/history
+- MBB-aware initialization: 30% seeded from previous solution
+- Thin wrappers that delegate mutation/repair to `ga_operators.py`
+
+### `ga_operators.py`
+Stateless mutation and repair operators with keyword-only dependencies
+(`evaluator`, `net`, `prev`, `n2l`, and bound engine callbacks for dispatch):
 - Mutation: 50% remove / 30% add / 20% reroute (feasible)
 - Fix MBB/TX/capacity violations (infeasible)
-- MBB-aware initialization: 30% seeded from previous solution
+- Canonical `_copy_chromosome`, re-exported by `ga_engine.py`
 
 ### `temporal.py`
 Multi-timestep optimization implementing Eq. 9a-9c:
