@@ -15,10 +15,13 @@ import math
 from typing import Optional, List
 
 from eon_types import (
-    NetworkData, Chromosome, GAConfig, GenerationRecord, GAResult,
+    NetworkData,
+    Chromosome,
+    GAConfig,
+    GenerationRecord,
+    GAResult,
 )
 from evaluator import Evaluator
-from greedy_router import GreedyRouter
 from graph_utils import node_to_links_map
 import ga_operators
 from ga_operators import _copy_chromosome
@@ -27,21 +30,24 @@ from ga_operators import _copy_chromosome
 class GAEngine:
     """Genetic Algorithm for EON cross-layer optimization."""
 
-    def __init__(self, network: NetworkData,
-                 config: Optional[GAConfig] = None,
-                 prev_chromosome: Optional[Chromosome] = None):
+    def __init__(
+        self,
+        network: NetworkData,
+        config: Optional[GAConfig] = None,
+        prev_chromosome: Optional[Chromosome] = None,
+    ):
         self.net = network
         self.cfg = config or GAConfig()
         self.evaluator = Evaluator(network, self.cfg)
-        self.router = GreedyRouter(network)
         self.n2l = node_to_links_map(network.ip_links)
-        self.prev = prev_chromosome       # for MBB transition awareness
+        self.prev = prev_chromosome  # for MBB transition awareness
 
     # ── Public API ──────────────────────────────────────────────────────────
 
     def run(self) -> GAResult:
         """Execute the full GA and return the result."""
         import time as _time
+
         config = self.cfg
         population = self._init_population()
         best_fitness = math.inf
@@ -69,9 +75,14 @@ class GAEngine:
             if improvement > config.convergence_threshold:
                 last_improvement = gen
             prev_best = scored[0][1].fitness
-            if gen - last_improvement >= config.convergence_window and gen > config.convergence_window:
+            if (
+                gen - last_improvement >= config.convergence_window
+                and gen > config.convergence_window
+            ):
                 converged = True
-                stopped_reason = f"Converged (no improvement for {config.convergence_window} gens)"
+                stopped_reason = (
+                    f"Converged (no improvement for {config.convergence_window} gens)"
+                )
                 self._record(gen, scored, best_fitness, history)
                 break
 
@@ -106,20 +117,28 @@ class GAEngine:
             for _ in range(int(self.cfg.population_size * 0.3)):
                 pop.append(self._near_previous(self.prev))
             while len(pop) < self.cfg.population_size:
-                routing_genes = [random.randint(0, self.net.params.k_paths - 1)
-                                 for _ in self.net.demands]
-                pop.append(Chromosome(
-                    routing_genes,
-                    self.evaluator.compute_fmlc(routing_genes),
-                ))
+                routing_genes = [
+                    random.randint(0, self.net.params.k_paths - 1)
+                    for _ in self.net.demands
+                ]
+                pop.append(
+                    Chromosome(
+                        routing_genes,
+                        self.evaluator.compute_fmlc(routing_genes),
+                    )
+                )
         else:
             for _ in range(self.cfg.population_size):
-                routing_genes = [random.randint(0, self.net.params.k_paths - 1)
-                                 for _ in self.net.demands]
-                pop.append(Chromosome(
-                    routing_genes,
-                    self.evaluator.compute_generous_lightpaths(routing_genes),
-                ))
+                routing_genes = [
+                    random.randint(0, self.net.params.k_paths - 1)
+                    for _ in self.net.demands
+                ]
+                pop.append(
+                    Chromosome(
+                        routing_genes,
+                        self.evaluator.compute_generous_lightpaths(routing_genes),
+                    )
+                )
         return pop
 
     def _near_previous(self, prev: Chromosome) -> Chromosome:
@@ -157,10 +176,14 @@ class GAEngine:
     def _crossover(self, p1: Chromosome, p2: Chromosome):
         D, L = len(p1.routing_genes), len(p1.lightpath_genes)
         # Uniform on lightpaths
-        lp1 = [p1.lightpath_genes[i] if random.random() < 0.5
-               else p2.lightpath_genes[i] for i in range(L)]
-        lp2 = [p2.lightpath_genes[i] if random.random() < 0.5
-               else p1.lightpath_genes[i] for i in range(L)]
+        lp1 = [
+            p1.lightpath_genes[i] if random.random() < 0.5 else p2.lightpath_genes[i]
+            for i in range(L)
+        ]
+        lp2 = [
+            p2.lightpath_genes[i] if random.random() < 0.5 else p1.lightpath_genes[i]
+            for i in range(L)
+        ]
         # Two-point on routing
         r1, r2 = list(p1.routing_genes), list(p2.routing_genes)
         a, b = sorted(random.sample(range(D), 2))
@@ -234,10 +257,7 @@ class GAEngine:
     def _next_generation(self, scored):
         config = self.cfg
         elite_n = max(1, int(config.population_size * config.elite_ratio))
-        next_population = [
-            _copy_chromosome(scored[i][0])
-            for i in range(elite_n)
-        ]
+        next_population = [_copy_chromosome(scored[i][0]) for i in range(elite_n)]
 
         while len(next_population) < config.population_size:
             p1, p2 = self._select(scored), self._select(scored)
@@ -259,10 +279,15 @@ class GAEngine:
         avg = sum(ev.fitness for _, ev in scored) / n
         feas = sum(1 for _, ev in scored if ev.feasible) / n
         _, top_ev = scored[0]
-        history.append(GenerationRecord(
-            generation=gen, best_fitness=best_fit, avg_fitness=avg,
-            feasibility_rate=feas, total_lightpaths=top_ev.total_lightpaths,
-            tx_overflow=sum(top_ev.transceiver_overflow.values()),
-            cap_violations=top_ev.capacity_violations,
-            mbb_violations=top_ev.mbb_violations,
-        ))
+        history.append(
+            GenerationRecord(
+                generation=gen,
+                best_fitness=best_fit,
+                avg_fitness=avg,
+                feasibility_rate=feas,
+                total_lightpaths=top_ev.total_lightpaths,
+                tx_overflow=sum(top_ev.transceiver_overflow.values()),
+                cap_violations=top_ev.capacity_violations,
+                mbb_violations=top_ev.mbb_violations,
+            )
+        )
