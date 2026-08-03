@@ -103,6 +103,28 @@ class SampleGenerationCharacterizationTests(unittest.TestCase):
                         generated.read_text(encoding="utf-8"),
                     )
 
+    def test_generate_json_orders_colocated_and_transit_optical_nodes(self):
+        generated = generate_json(
+            "custom",
+            {
+                "ip_nodes": 2,
+                "transit_optical": 2,
+                "fibers": [(0, 2), (2, 3), (3, 1)],
+                "demands": [],
+                "tx": 4,
+            },
+        )
+
+        self.assertEqual(
+            [
+                {"id": 0, "name": "Opt_0"},
+                {"id": 1, "name": "Opt_1"},
+                {"id": 2, "name": "Opt_2"},
+                {"id": 3, "name": "Opt_3"},
+            ],
+            generated["opticalNodes"],
+        )
+
     def test_generated_documents_match_tracked_samples(self):
         for name in ("small", "medium", "large"):
             with self.subTest(network=name):

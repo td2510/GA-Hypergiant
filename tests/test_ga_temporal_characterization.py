@@ -51,6 +51,58 @@ class GeneticAlgorithmCharacterizationTests(unittest.TestCase):
             },
         )
 
+    def test_mbb_repair_through_mutate_is_copying_and_rng_neutral(self):
+        network = create_network("small")
+        routing = [0] * len(network.demands)
+        previous_lightpaths = [
+            6, 4, 4, 3, 3,
+            0, 2, 1, 1, 0,
+            1, 1, 0, 1, 0,
+        ]
+        current_lightpaths = [
+            0, 5, 4, 3, 3,
+            0, 2, 1, 1, 0,
+            1, 1, 0, 1, 0,
+        ]
+        expected_lightpaths = [
+            0, 4, 4, 3, 3,
+            0, 2, 1, 1, 0,
+            1, 1, 0, 1, 0,
+        ]
+        previous = Chromosome(list(routing), previous_lightpaths)
+        current = Chromosome(list(routing), current_lightpaths)
+        engine = GAEngine(network, prev_chromosome=previous)
+
+        evaluation = engine.evaluator.evaluate(current, previous)
+        self.assertFalse(evaluation.feasible)
+        self.assertEqual(1, evaluation.mbb_violations)
+        self.assertEqual({0: 1}, evaluation.mbb_overflow)
+        self.assertEqual(0, evaluation.transceiver_violations)
+        self.assertEqual(0, evaluation.capacity_violations)
+
+        current_routing_before = list(current.routing_genes)
+        current_lightpaths_before = list(current.lightpath_genes)
+        previous_routing_before = list(previous.routing_genes)
+        previous_lightpaths_before = list(previous.lightpath_genes)
+        random_before = random_state_digest()
+
+        repaired = engine._mutate(current)
+
+        self.assertEqual(random_before, random_state_digest())
+        self.assertIsNot(repaired, current)
+        self.assertIsNot(repaired.routing_genes, current.routing_genes)
+        self.assertIsNot(repaired.lightpath_genes, current.lightpath_genes)
+        self.assertEqual(current_routing_before, current.routing_genes)
+        self.assertEqual(current_lightpaths_before, current.lightpath_genes)
+        self.assertEqual(previous_routing_before, previous.routing_genes)
+        self.assertEqual(previous_lightpaths_before, previous.lightpath_genes)
+        self.assertEqual(routing, repaired.routing_genes)
+        self.assertEqual(expected_lightpaths, repaired.lightpath_genes)
+
+        repaired_evaluation = engine.evaluator.evaluate(repaired, previous)
+        self.assertTrue(repaired_evaluation.feasible)
+        self.assertEqual(0, repaired_evaluation.mbb_violations)
+
 
 class TemporalCharacterizationTests(unittest.TestCase):
     def test_timestep_network_replaces_only_demands(self):

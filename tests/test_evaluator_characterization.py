@@ -3,6 +3,7 @@ import sys
 import unittest
 from dataclasses import asdict
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -12,7 +13,7 @@ from eon_types import Chromosome, GAConfig
 from evaluator import Evaluator
 from network import create_network
 
-from snapshot_utils import assert_snapshot
+from tests.snapshot_utils import assert_snapshot
 
 
 class EvaluatorCharacterizationTests(unittest.TestCase):
@@ -55,10 +56,16 @@ class EvaluatorCharacterizationTests(unittest.TestCase):
         assert_snapshot(self, "evaluator_small", actual)
 
     def test_directional_load_compatibility_alias(self):
-        self.assertEqual(
-            self.evaluator.compute_directional_loads(self.routing),
-            self.evaluator._directional_loads(self.routing),
-        )
+        expected = {"sentinel": {"fwd": 1.0, "bwd": 0.0}}
+        with patch.object(
+            self.evaluator,
+            "compute_directional_loads",
+            return_value=expected,
+        ) as public_method:
+            actual = self.evaluator._directional_loads(self.routing)
+
+        self.assertIs(actual, expected)
+        public_method.assert_called_once_with(self.routing)
 
     def test_fmlc_seeded_characterization(self):
         random.seed(123)

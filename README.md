@@ -28,30 +28,50 @@ python main.py --no-plot           # Only save files, don't display
 
 ```
 ├── main.py              ← Entry point (run this)
-├── types.py             ← All type definitions (dataclasses)
-├── network.py           ← Network creation (small/medium/large)
+├── eon_types.py         ← Shared dataclasses and result types
+├── graph_utils.py       ← Graph, path-finding, and link helpers
+├── topologies.py        ← Built-in topology definitions
+├── network.py           ← Network construction and loading facade
+├── json_loader.py       ← Custom JSON network loader
 ├── evaluator.py         ← Fitness evaluation with MBB support
-├── greedy_router.py     ← Deterministic greedy IP router
+├── greedy_router.py     ← Standalone deterministic IP router
 ├── ga_engine.py         ← GA engine with MBB-aware operators
 ├── temporal.py          ← Multi-timestep temporal optimization
-├── eon_types.py          ← All type definitions (dataclasses)
 ├── visualization.py     ← Matplotlib figures for reports
+├── generate_samples.py  ← Built-in JSON sample generator
 └── requirements.txt     ← Dependencies (numpy, matplotlib, networkx)
 ```
 
 ## How Each File Works
 
 ### `eon_types.py`
-All data structures: `NetworkData`, `Chromosome`, `EvaluationResult`,
-`GAConfig`, `GAResult`, `TimestepResult`. Pure Python dataclasses, no dependencies.
+Shared data structures: `NetworkData`, `Chromosome`, `EvaluationResult`,
+`GAConfig`, `GAResult`, and `TimestepResult`. This dependency-light layer uses
+only Python standard-library modules.
+
+### `graph_utils.py`
+Owns adjacency and canonical link helpers, Yen's k-shortest-path algorithm,
+and ordered all-pairs path construction used across network creation, loading,
+evaluation, and tooling.
+
+### `topologies.py`
+Provides the canonical data definitions for the built-in `small`, `medium`,
+and `large` topologies.
 
 ### `network.py`
-Creates three predefined topologies:
+The public construction facade. `create_network()` builds the three predefined
+topologies, while `load_from_json()` delegates custom input to `json_loader.py`:
 - **small**: 6 nodes, 10 demands, 11 fibers
 - **medium**: 10 nodes, 15 demands, 32 fibers
-- **large**: 14 nodes, 20 demands, 47 fibers
+- **large**: 14 nodes, 20 demands, 46 fibers
 
-Uses Yen's algorithm for k-shortest paths. Call `create_network('small')`.
+For compatibility with existing imports, this module re-exports the graph
+helpers moved to `graph_utils.py` and retains `_TOPOLOGIES` as an alias for
+the canonical `topologies.TOPOLOGIES` mapping. Call `create_network('small')`.
+
+### `json_loader.py`
+Parses the custom JSON network format into `NetworkData`, including optical
+nodes and links, candidate IP links, demands, and optional path construction.
 
 ### `evaluator.py`
 The core fitness function:
@@ -89,9 +109,14 @@ Matplotlib figures:
 5. `transceivers.png` — Per-node transceiver usage
 6. `batch_distribution.png` — Histogram across batch runs
 
+### `generate_samples.py`
+Thin root-level tooling that reads the canonical topology definitions from
+`topologies.py` and uses `graph_utils.py` to generate the built-in JSON samples.
+
 ### `greedy_router.py`
-Deterministic router: sorts demands by volume, picks first path with capacity.
-Used for feasibility checks (`can_remove`).
+Standalone importable router that sorts demands by volume and selects the first
+path with enough capacity. It is retained as a compatibility utility; its
+routing and feasibility methods are not currently called by GA internals.
 
 ## Using as a Library
 

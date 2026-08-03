@@ -16,7 +16,7 @@ from topologies import TOPOLOGIES
 _TOPOLOGIES = TOPOLOGIES
 
 
-def _build_optical_node_list(N_ip, n_transit, params_k):
+def _build_optical_node_list(N_ip, n_transit):
     """Build opticalNodes list: N_ip co-located + n_transit transit nodes."""
     nodes = []
     for i in range(N_ip):
@@ -94,7 +94,7 @@ def generate_json(name, cfg):
             "maxUtilization": 0.5,
             "kPaths": k,
         },
-        "opticalNodes": _build_optical_node_list(N, n_transit, k),
+        "opticalNodes": _build_optical_node_list(N, n_transit),
         "ipNodes": _build_ip_node_list(N, tx),
         "opticalLinks": _build_optical_links(fibers, 20),
         "candidateIpLinks": _build_candidate_ip_links(N, fibers, k),

@@ -226,14 +226,14 @@ class Evaluator:
 
         Returns dict format: {'0-1': {'fwd': 30.0, 'bwd': 0.0}, ...}
         """
-        return self._directional_loads(routing)
-
-    def _directional_loads(self, routing: List[int]) -> Dict:
-        """Same as compute_directional_loads (kept for backward compat)."""
         routing_arr = np.array(routing, dtype=np.intp)
         d_idx = np.arange(len(routing))
         fwd_loads, bwd_loads, _ = self._load_arrays(routing_arr, d_idx)
         return self._loads_to_dict(fwd_loads, bwd_loads)
+
+    def _directional_loads(self, routing: List[int]) -> Dict:
+        """Deprecated compatibility alias for compute_directional_loads()."""
+        return self.compute_directional_loads(routing)
 
     # ── Initialization helpers ─────────────────────────────────────────────
 
@@ -361,7 +361,7 @@ class Evaluator:
         return fwd_loads, bwd_loads, max_loads
 
     def _required_lightpaths(self, routing: List[int]) -> List[int]:
-        loads = self._directional_loads(routing)
+        loads = self.compute_directional_loads(routing)
         eff = self.eff_capacity
         needed = []
         for i, lk in enumerate(self.net.ip_links):

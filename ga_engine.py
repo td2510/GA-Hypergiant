@@ -179,7 +179,7 @@ class GAEngine:
         ev = self.evaluator.evaluate(chrom, self.prev)
         if not ev.feasible:
             if ev.mbb_violations > 0 and self.prev:
-                return self._fix_mbb(chrom, ev)
+                return self._fix_mbb(chrom)
             if ev.transceiver_violations > 0:
                 return self._fix_tx(chrom)
             if ev.capacity_violations > 0:
@@ -193,7 +193,7 @@ class GAEngine:
         else:
             return self._reroute(chrom)
 
-    def _fix_mbb(self, chrom, ev):
+    def _fix_mbb(self, chrom):
         candidate = _copy_chromosome(chrom)
         peaks = self.evaluator.get_mbb_peak(candidate, self.prev)
         if not peaks:
