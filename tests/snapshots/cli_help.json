@@ -1,0 +1,22 @@
+[
+  "usage: main.py [-h] [--network {small,medium,large}] [--input INPUT]",
+  "               [--pop POP] [--gens GENS] [--mutation MUTATION] [--seed SEED]",
+  "               [--output OUTPUT] [--temporal] [--batch BATCH] [--no-plot]",
+  "",
+  "GA Cross-Layer Optimization for EON",
+  "",
+  "options:",
+  "  -h, --help            show this help message and exit",
+  "  --network {small,medium,large}",
+  "                        Network topology (default: small)",
+  "  --input INPUT         Load network from a custom JSON file (overrides",
+  "                        --network)",
+  "  --pop POP             Population size (default: 100)",
+  "  --gens GENS           Max generations (default: 200)",
+  "  --mutation MUTATION   Mutation rate (default: 0.3)",
+  "  --seed SEED           Random seed (default: 42)",
+  "  --output OUTPUT       Output directory for figures (default: figures)",
+  "  --temporal            Also run temporal optimization (3 timesteps)",
+  "  --batch BATCH         Run N batch iterations (default: 0, off)",
+  "  --no-plot             Skip displaying plots (only save to files)"
+]

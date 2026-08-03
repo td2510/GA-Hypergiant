@@ -1,0 +1,161 @@
+{
+  "ga": {
+    "size": [
+      12.0,
+      8.0
+    ],
+    "axes": [
+      {
+        "title": "Fitness over Generations",
+        "xlabel": "Generation",
+        "ylabel": "Fitness",
+        "line_count": 2,
+        "patch_count": 0,
+        "legend_labels": [
+          "Best",
+          "Avg"
+        ]
+      },
+      {
+        "title": "Population Feasibility Rate",
+        "xlabel": "Generation",
+        "ylabel": "Feasibility (%)",
+        "line_count": 1,
+        "patch_count": 0,
+        "legend_labels": []
+      },
+      {
+        "title": "Total Lightpaths (Best)",
+        "xlabel": "Generation",
+        "ylabel": "Lightpaths",
+        "line_count": 1,
+        "patch_count": 0,
+        "legend_labels": []
+      },
+      {
+        "title": "Constraint Violations",
+        "xlabel": "Generation",
+        "ylabel": "Count",
+        "line_count": 2,
+        "patch_count": 0,
+        "legend_labels": [
+          "TX Overflow",
+          "MBB Violations"
+        ]
+      }
+    ]
+  },
+  "network": {
+    "size": [
+      10.0,
+      7.0
+    ],
+    "axes": [
+      {
+        "title": "Network Topology (6 nodes, 10 demands)\nBest: fitness=12.50, LPs=10, feasible=No",
+        "xlabel": "",
+        "ylabel": "",
+        "line_count": 0,
+        "patch_count": 0,
+        "legend_labels": []
+      }
+    ]
+  },
+  "temporal": {
+    "size": [
+      15.0,
+      4.5
+    ],
+    "axes": [
+      {
+        "title": "Fitness per Timestep",
+        "xlabel": "",
+        "ylabel": "Fitness",
+        "line_count": 0,
+        "patch_count": 2,
+        "legend_labels": []
+      },
+      {
+        "title": "Lightpaths per Timestep",
+        "xlabel": "",
+        "ylabel": "Lightpaths",
+        "line_count": 0,
+        "patch_count": 2,
+        "legend_labels": []
+      },
+      {
+        "title": "Reconfigurations per Timestep",
+        "xlabel": "",
+        "ylabel": "Reconfigs",
+        "line_count": 0,
+        "patch_count": 2,
+        "legend_labels": []
+      }
+    ]
+  },
+  "mbb": {
+    "size": [
+      10.0,
+      5.0
+    ],
+    "axes": [
+      {
+        "title": "MBB Transition: Peak TX Usage per Node\npeak_v = Σ max(y_old, y_new) ≤ t_v",
+        "xlabel": "",
+        "ylabel": "Peak Transceivers",
+        "line_count": 1,
+        "patch_count": 3,
+        "legend_labels": [
+          "TX limit = 20",
+          "N0",
+          "N1",
+          "N2"
+        ]
+      }
+    ]
+  },
+  "transceivers": {
+    "size": [
+      10.0,
+      5.0
+    ],
+    "axes": [
+      {
+        "title": "Transceiver Usage per Node",
+        "xlabel": "Node",
+        "ylabel": "Transceivers",
+        "line_count": 1,
+        "patch_count": 6,
+        "legend_labels": [
+          "Limit",
+          "Used",
+          "Overflow"
+        ]
+      }
+    ]
+  },
+  "batch": {
+    "size": [
+      12.0,
+      4.5
+    ],
+    "axes": [
+      {
+        "title": "Fitness Distribution",
+        "xlabel": "Fitness",
+        "ylabel": "Count",
+        "line_count": 0,
+        "patch_count": 5,
+        "legend_labels": []
+      },
+      {
+        "title": "Lightpath Distribution",
+        "xlabel": "Lightpaths",
+        "ylabel": "Count",
+        "line_count": 0,
+        "patch_count": 3,
+        "legend_labels": []
+      }
+    ]
+  }
+}
