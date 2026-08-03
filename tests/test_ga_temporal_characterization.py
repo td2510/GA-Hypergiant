@@ -12,7 +12,7 @@ if str(ROOT) not in sys.path:
 from eon_types import Chromosome, GAConfig
 from ga_engine import GAEngine, _copy_chromosome
 from network import create_network
-from temporal import run_temporal
+from temporal import _make_timestep_network, run_temporal
 
 from snapshot_utils import assert_snapshot, normalize, random_state_digest
 
@@ -53,6 +53,20 @@ class GeneticAlgorithmCharacterizationTests(unittest.TestCase):
 
 
 class TemporalCharacterizationTests(unittest.TestCase):
+    def test_timestep_network_replaces_only_demands(self):
+        network = create_network("small")
+        demands = list(reversed(network.demands))
+        timestep_network = _make_timestep_network(network, demands)
+
+        self.assertIsNot(network, timestep_network)
+        self.assertIs(demands, timestep_network.demands)
+        self.assertIs(network.ip_nodes, timestep_network.ip_nodes)
+        self.assertIs(network.fiber_links, timestep_network.fiber_links)
+        self.assertIs(network.ip_links, timestep_network.ip_links)
+        self.assertIs(network.demand_paths, timestep_network.demand_paths)
+        self.assertIs(network.params, timestep_network.params)
+        self.assertIs(network.optical_nodes, timestep_network.optical_nodes)
+
     def _run(self, hard_constraint):
         config = GAConfig(
             population_size=6,

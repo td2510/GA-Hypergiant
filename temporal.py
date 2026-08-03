@@ -12,6 +12,7 @@ MBB (Make-Before-Break) transition analysis.
 
 import random
 import time as _time
+from dataclasses import replace
 from typing import List, Dict, Optional
 
 from eon_types import (
@@ -65,29 +66,30 @@ def run_temporal(
         max_reconfig = int(max_reconfig_fraction * len(ts_net.ip_links))
         reconfig_penalty = reconfig_count * reconfig_penalty_weight
 
+        hard_fallback = False
         if reconfig_count > max_reconfig and hard_constraint and prev_chrom:
             chrom = prev_chrom
             ev = Evaluator(ts_net, cfg).evaluate(prev_chrom)
             reconfig_count = 0
             reconfig_penalty = 0.0
+            hard_fallback = True
 
         # MBB transition check
         mbb_feasible = True
         mbb_peak: Dict[int, int] = {}
-        if prev_chrom and chrom:
-            peaks = Evaluator(ts_net, cfg).get_mbb_peak(chrom, prev_chrom)
-            for p in peaks:
-                mbb_peak[p['node_id']] = p['peak']
-                if p.get('overflow', 0) > 0:
-                    mbb_feasible = False
-            # Also include non-overflowing nodes
-            from network import node_to_links_map
-            n2l = node_to_links_map(ts_net.ip_links)
-            for nd in ts_net.ip_nodes:
-                if nd.id not in mbb_peak:
-                    pk = sum(max(prev_chrom.lightpath_genes[i], chrom.lightpath_genes[i])
-                             for i in n2l.get(nd.id, []))
-                    mbb_peak[nd.id] = pk
+        if prev_chrom and chrom and ev:
+            overflows = (
+                ev.transceiver_overflow if hard_fallback else ev.mbb_overflow
+            )
+            violations = (
+                ev.transceiver_violations if hard_fallback else ev.mbb_violations
+            )
+            mbb_feasible = (violations == 0)
+            for node_id in overflows:
+                mbb_peak[node_id] = ev.mbb_peak_usage[node_id]
+            for node_id, peak in ev.mbb_peak_usage.items():
+                if node_id not in mbb_peak:
+                    mbb_peak[node_id] = peak
 
         fitness = ev.fitness if ev else 0.0
         combined_fitness += fitness + reconfig_penalty
@@ -127,15 +129,7 @@ def _generate_timestep_demands(net, num_ts, variation):
 
 
 def _make_timestep_network(net, demands):
-    return NetworkData(
-        ip_nodes=net.ip_nodes,
-        fiber_links=net.fiber_links,
-        ip_links=net.ip_links,
-        demands=demands,
-        demand_paths=net.demand_paths,
-        params=net.params,
-        optical_nodes=net.optical_nodes,
-    )
+    return replace(net, demands=demands)
 
 
 def _count_reconfigs(prev: Optional[Chromosome], curr: Optional[Chromosome]) -> int:
