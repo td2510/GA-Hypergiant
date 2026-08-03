@@ -22,6 +22,13 @@ from greedy_router import GreedyRouter
 from network import node_to_links_map, link_key
 
 
+def _copy_chromosome(chromosome: Chromosome) -> Chromosome:
+    return Chromosome(
+        list(chromosome.routing_genes),
+        list(chromosome.lightpath_genes),
+    )
+
+
 class GAEngine:
     """Genetic Algorithm for EON cross-layer optimization."""
 
@@ -40,7 +47,7 @@ class GAEngine:
     def run(self) -> GAResult:
         """Execute the full GA and return the result."""
         import time as _time
-        cfg = self.cfg
+        config = self.cfg
         population = self._init_population()
         best_fitness = math.inf
         best_chrom = None
@@ -52,7 +59,7 @@ class GAEngine:
         stopped_reason = ""
         _total_cpu = 0.0
 
-        for gen in range(cfg.max_generations):
+        for gen in range(config.max_generations):
             _t0 = _time.perf_counter()
             scored = [(c, self.evaluator.evaluate(c, self.prev)) for c in population]
             scored.sort(key=lambda x: x[1].fitness)
@@ -60,17 +67,16 @@ class GAEngine:
 
             if scored[0][1].fitness < best_fitness:
                 best_fitness = scored[0][1].fitness
-                best_chrom = Chromosome(list(scored[0][0].routing_genes),
-                                        list(scored[0][0].lightpath_genes))
+                best_chrom = _copy_chromosome(scored[0][0])
                 best_eval = scored[0][1]
 
             improvement = prev_best - scored[0][1].fitness
-            if improvement > cfg.convergence_threshold:
+            if improvement > config.convergence_threshold:
                 last_improvement = gen
             prev_best = scored[0][1].fitness
-            if gen - last_improvement >= cfg.convergence_window and gen > cfg.convergence_window:
+            if gen - last_improvement >= config.convergence_window and gen > config.convergence_window:
                 converged = True
-                stopped_reason = f"Converged (no improvement for {cfg.convergence_window} gens)"
+                stopped_reason = f"Converged (no improvement for {config.convergence_window} gens)"
                 self._record(gen, scored, best_fitness, history)
                 break
 
@@ -81,7 +87,7 @@ class GAEngine:
             _total_cpu += _time.perf_counter() - _t1
 
         if not stopped_reason:
-            stopped_reason = f"Completed {cfg.max_generations} generations"
+            stopped_reason = f"Completed {config.max_generations} generations"
 
         print(f"  [TIMING] Pure CPU time: {_total_cpu:.2f}s")
 
@@ -101,36 +107,48 @@ class GAEngine:
         pop: List[Chromosome] = []
         if self.prev:
             # MBB mode: seed from previous solution
-            pop.append(Chromosome(list(self.prev.routing_genes),
-                                  list(self.prev.lightpath_genes)))
+            pop.append(_copy_chromosome(self.prev))
             for _ in range(int(self.cfg.population_size * 0.3)):
                 pop.append(self._near_previous(self.prev))
             while len(pop) < self.cfg.population_size:
-                r = [random.randint(0, self.net.params.k_paths - 1)
-                     for _ in self.net.demands]
-                pop.append(Chromosome(r, self.evaluator.compute_fmlc(r)))
+                routing_genes = [random.randint(0, self.net.params.k_paths - 1)
+                                 for _ in self.net.demands]
+                pop.append(Chromosome(
+                    routing_genes,
+                    self.evaluator.compute_fmlc(routing_genes),
+                ))
         else:
             for _ in range(self.cfg.population_size):
-                r = [random.randint(0, self.net.params.k_paths - 1)
-                     for _ in self.net.demands]
-                pop.append(Chromosome(r, self.evaluator.compute_generous_lightpaths(r)))
+                routing_genes = [random.randint(0, self.net.params.k_paths - 1)
+                                 for _ in self.net.demands]
+                pop.append(Chromosome(
+                    routing_genes,
+                    self.evaluator.compute_generous_lightpaths(routing_genes),
+                ))
         return pop
 
     def _near_previous(self, prev: Chromosome) -> Chromosome:
         """Small perturbation of previous solution (keeps MBB cost low)."""
-        r = list(prev.routing_genes)
-        lp = list(prev.lightpath_genes)
+        routing_genes = list(prev.routing_genes)
+        lightpath_genes = list(prev.lightpath_genes)
         # Change 1-2 routing genes
         for _ in range(1 + random.randint(0, 1)):
-            d = random.randint(0, len(r) - 1)
-            alts = [p for p in range(self.net.params.k_paths) if p != r[d]]
-            if alts:
-                r[d] = random.choice(alts)
+            demand_index = random.randint(0, len(routing_genes) - 1)
+            alternatives = [
+                path_index
+                for path_index in range(self.net.params.k_paths)
+                if path_index != routing_genes[demand_index]
+            ]
+            if alternatives:
+                routing_genes[demand_index] = random.choice(alternatives)
         # Recompute lightpaths, cap at prev+1 per link (MBB-safe)
-        generous = self.evaluator.compute_fmlc(r)
-        for i in range(len(lp)):
-            lp[i] = min(generous[i], (prev.lightpath_genes[i] or 0) + 1)
-        return Chromosome(r, lp)
+        generous = self.evaluator.compute_fmlc(routing_genes)
+        for i in range(len(lightpath_genes)):
+            lightpath_genes[i] = min(
+                generous[i],
+                (prev.lightpath_genes[i] or 0) + 1,
+            )
+        return Chromosome(routing_genes, lightpath_genes)
 
     # ── Selection ───────────────────────────────────────────────────────────
 
@@ -176,47 +194,47 @@ class GAEngine:
             return self._reroute(chrom)
 
     def _fix_mbb(self, chrom, ev):
-        nc = Chromosome(list(chrom.routing_genes), list(chrom.lightpath_genes))
-        peaks = self.evaluator.get_mbb_peak(nc, self.prev)
+        candidate = _copy_chromosome(chrom)
+        peaks = self.evaluator.get_mbb_peak(candidate, self.prev)
         if not peaks:
-            return nc
+            return candidate
         peaks.sort(key=lambda x: -x['overflow'])
         worst = peaks[0]
         links = self.n2l.get(worst['node_id'], [])
         increasing = [i for i in links
-                      if nc.lightpath_genes[i] > (self.prev.lightpath_genes[i] or 0)]
-        increasing.sort(key=lambda i: nc.lightpath_genes[i] - (self.prev.lightpath_genes[i] or 0),
+                      if candidate.lightpath_genes[i] > (self.prev.lightpath_genes[i] or 0)]
+        increasing.sort(key=lambda i: candidate.lightpath_genes[i] - (self.prev.lightpath_genes[i] or 0),
                         reverse=True)
         if increasing:
             i = increasing[0]
-            nc.lightpath_genes[i] = max(self.prev.lightpath_genes[i],
-                                         nc.lightpath_genes[i] - 1)
+            candidate.lightpath_genes[i] = max(self.prev.lightpath_genes[i],
+                                         candidate.lightpath_genes[i] - 1)
         else:
-            reducible = [i for i in links if nc.lightpath_genes[i] > 0]
+            reducible = [i for i in links if candidate.lightpath_genes[i] > 0]
             if reducible:
-                reducible.sort(key=lambda i: -nc.lightpath_genes[i])
-                nc.lightpath_genes[reducible[0]] -= 1
-        return nc
+                reducible.sort(key=lambda i: -candidate.lightpath_genes[i])
+                candidate.lightpath_genes[reducible[0]] -= 1
+        return candidate
 
     def _fix_tx(self, chrom):
-        nc = Chromosome(list(chrom.routing_genes), list(chrom.lightpath_genes))
-        overflows = self.evaluator.get_tx_overflows(nc.lightpath_genes)
+        candidate = _copy_chromosome(chrom)
+        overflows = self.evaluator.get_tx_overflows(candidate.lightpath_genes)
         if not overflows:
-            return nc
+            return candidate
         overflows.sort(key=lambda x: -x['overflow'])
         worst = overflows[0]
         links = self.n2l.get(worst['node_id'], [])
-        top = sorted([i for i in links if nc.lightpath_genes[i] > 0],
-                     key=lambda i: -nc.lightpath_genes[i])
+        top = sorted([i for i in links if candidate.lightpath_genes[i] > 0],
+                     key=lambda i: -candidate.lightpath_genes[i])
         if top:
-            nc.lightpath_genes[top[0]] = max(0, nc.lightpath_genes[top[0]] - 1)
-        return nc
+            candidate.lightpath_genes[top[0]] = max(0, candidate.lightpath_genes[top[0]] - 1)
+        return candidate
 
     def _fix_cap(self, chrom):
-        nc = Chromosome(list(chrom.routing_genes), list(chrom.lightpath_genes))
-        violations = self.evaluator.get_capacity_violations(nc)
+        candidate = _copy_chromosome(chrom)
+        violations = self.evaluator.get_capacity_violations(candidate)
         if not violations:
-            return nc
+            return candidate
         violations.sort(key=lambda x: -x['deficit'])
         eff = self.net.params.lightpath_capacity * self.net.params.max_utilization
         for v in violations:
@@ -224,105 +242,107 @@ class GAEngine:
             need = math.ceil(v['load'] / eff)
             fl = self.n2l.get(lk.from_node, [])
             tl = self.n2l.get(lk.to_node, [])
-            fu = sum(nc.lightpath_genes[i] for i in fl)
-            tu = sum(nc.lightpath_genes[i] for i in tl)
+            fu = sum(candidate.lightpath_genes[i] for i in fl)
+            tu = sum(candidate.lightpath_genes[i] for i in tl)
             f_lim = self.net.ip_nodes[lk.from_node].transceivers
             t_lim = self.net.ip_nodes[lk.to_node].transceivers
-            add = min(need - nc.lightpath_genes[v['link_index']],
+            add = min(need - candidate.lightpath_genes[v['link_index']],
                       f_lim - fu, t_lim - tu)
             if add > 0:
-                nc.lightpath_genes[v['link_index']] += add
-        return nc
+                candidate.lightpath_genes[v['link_index']] += add
+        return candidate
 
     def _remove_lp(self, chrom):
-        nc = Chromosome(list(chrom.routing_genes), list(chrom.lightpath_genes))
-        spare = self.evaluator.get_spare_links(nc)
+        candidate = _copy_chromosome(chrom)
+        spare = self.evaluator.get_spare_links(candidate)
         if not spare:
-            nz = [(i, v) for i, v in enumerate(nc.lightpath_genes) if v > 0]
+            nz = [(i, v) for i, v in enumerate(candidate.lightpath_genes) if v > 0]
             if not nz:
-                return nc
-            pick_i, pick_v = random.choice(nz)
+                return candidate
+            selected_link_index, _ = random.choice(nz)
             if self.prev:
-                old = self.prev.lightpath_genes[pick_i] or 0
-                if nc.lightpath_genes[pick_i] <= old and random.random() < 0.7:
-                    return nc
+                old = self.prev.lightpath_genes[selected_link_index] or 0
+                if (candidate.lightpath_genes[selected_link_index] <= old
+                        and random.random() < 0.7):
+                    return candidate
             eff = self.net.params.lightpath_capacity * self.net.params.max_utilization
-            loads = self.evaluator.compute_directional_loads(nc.routing_genes)
-            lk = self.net.ip_links[pick_i]
+            loads = self.evaluator.compute_directional_loads(candidate.routing_genes)
+            lk = self.net.ip_links[selected_link_index]
             key = link_key(lk.from_node, lk.to_node)
             ld = loads.get(key, {'fwd': 0, 'bwd': 0})
-            if (nc.lightpath_genes[pick_i] - 1) * eff >= max(ld['fwd'], ld['bwd']):
-                nc.lightpath_genes[pick_i] -= 1
-            return nc
+            if ((candidate.lightpath_genes[selected_link_index] - 1) * eff
+                    >= max(ld['fwd'], ld['bwd'])):
+                candidate.lightpath_genes[selected_link_index] -= 1
+            return candidate
 
         # Sort by MBB impact or spare
         if self.prev:
-            spare.sort(key=lambda x: nc.lightpath_genes[x['link_index']]
+            spare.sort(key=lambda x: candidate.lightpath_genes[x['link_index']]
                        - (self.prev.lightpath_genes[x['link_index']] or 0),
                        reverse=True)
         else:
             spare.sort(key=lambda x: -x['spare'])
         top = spare[:min(3, len(spare))]
         chosen = random.choice(top)
-        if nc.lightpath_genes[chosen['link_index']] > 0:
-            nc.lightpath_genes[chosen['link_index']] -= 1
-        return nc
+        if candidate.lightpath_genes[chosen['link_index']] > 0:
+            candidate.lightpath_genes[chosen['link_index']] -= 1
+        return candidate
 
     def _add_lp(self, chrom):
-        nc = Chromosome(list(chrom.routing_genes), list(chrom.lightpath_genes))
-        idx = random.randint(0, len(nc.lightpath_genes) - 1)
+        candidate = _copy_chromosome(chrom)
+        idx = random.randint(0, len(candidate.lightpath_genes) - 1)
         lk = self.net.ip_links[idx]
-        fu = sum(nc.lightpath_genes[i] for i in self.n2l.get(lk.from_node, []))
-        tu = sum(nc.lightpath_genes[i] for i in self.n2l.get(lk.to_node, []))
+        fu = sum(candidate.lightpath_genes[i] for i in self.n2l.get(lk.from_node, []))
+        tu = sum(candidate.lightpath_genes[i] for i in self.n2l.get(lk.to_node, []))
         f_lim = self.net.ip_nodes[lk.from_node].transceivers
         t_lim = self.net.ip_nodes[lk.to_node].transceivers
         if fu < f_lim and tu < t_lim:
             if self.prev:
                 old = self.prev.lightpath_genes[idx] or 0
-                new = nc.lightpath_genes[idx] + 1
+                new = candidate.lightpath_genes[idx] + 1
                 if new > old:
-                    mp_f = fu + (new - max(nc.lightpath_genes[idx], old))
-                    mp_t = tu + (new - max(nc.lightpath_genes[idx], old))
+                    mp_f = fu + (new - max(candidate.lightpath_genes[idx], old))
+                    mp_t = tu + (new - max(candidate.lightpath_genes[idx], old))
                     if mp_f > f_lim or mp_t > t_lim:
-                        return nc
-            nc.lightpath_genes[idx] += 1
-        return nc
+                        return candidate
+            candidate.lightpath_genes[idx] += 1
+        return candidate
 
     def _reroute(self, chrom):
-        nc = Chromosome(list(chrom.routing_genes), list(chrom.lightpath_genes))
-        d = random.randint(0, len(nc.routing_genes) - 1)
-        alts = [p for p in range(self.net.params.k_paths) if p != nc.routing_genes[d]]
+        candidate = _copy_chromosome(chrom)
+        d = random.randint(0, len(candidate.routing_genes) - 1)
+        alts = [p for p in range(self.net.params.k_paths) if p != candidate.routing_genes[d]]
         if alts:
-            nc.routing_genes[d] = random.choice(alts)
-            generous = self.evaluator.compute_fmlc(nc.routing_genes)
+            candidate.routing_genes[d] = random.choice(alts)
+            generous = self.evaluator.compute_fmlc(candidate.routing_genes)
             for i in range(len(generous)):
-                nc.lightpath_genes[i] = max(nc.lightpath_genes[i], generous[i])
-        return nc
+                candidate.lightpath_genes[i] = max(candidate.lightpath_genes[i], generous[i])
+        return candidate
 
     # ── Generation cycle ───────────────────────────────────────────────────
 
     def _next_generation(self, scored):
-        cfg = self.cfg
-        elite_n = max(1, int(cfg.population_size * cfg.elite_ratio))
-        nxt = [Chromosome(list(scored[i][0].routing_genes),
-                          list(scored[i][0].lightpath_genes))
-               for i in range(elite_n)]
+        config = self.cfg
+        elite_n = max(1, int(config.population_size * config.elite_ratio))
+        next_population = [
+            _copy_chromosome(scored[i][0])
+            for i in range(elite_n)
+        ]
 
-        while len(nxt) < cfg.population_size:
+        while len(next_population) < config.population_size:
             p1, p2 = self._select(scored), self._select(scored)
-            if random.random() < cfg.crossover_rate:
+            if random.random() < config.crossover_rate:
                 c1, c2 = self._crossover(p1, p2)
             else:
-                c1, c2 = Chromosome(list(p1.routing_genes), list(p1.lightpath_genes)), \
-                          Chromosome(list(p2.routing_genes), list(p2.lightpath_genes))
-            if random.random() < cfg.mutation_rate:
+                c1, c2 = _copy_chromosome(p1), _copy_chromosome(p2)
+            if random.random() < config.mutation_rate:
                 c1 = self._mutate(c1)
-            if random.random() < cfg.mutation_rate:
+            if random.random() < config.mutation_rate:
                 c2 = self._mutate(c2)
-            nxt.append(c1)
-            if len(nxt) < cfg.population_size:
-                nxt.append(c2)
-        return nxt
+            next_population.append(c1)
+            if len(next_population) < config.population_size:
+                next_population.append(c2)
+        return next_population
 
     def _record(self, gen, scored, best_fit, history):
         n = len(scored)

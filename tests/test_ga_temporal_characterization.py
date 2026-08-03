@@ -9,8 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from eon_types import GAConfig
-from ga_engine import GAEngine
+from eon_types import Chromosome, GAConfig
+from ga_engine import GAEngine, _copy_chromosome
 from network import create_network
 from temporal import run_temporal
 
@@ -18,6 +18,20 @@ from snapshot_utils import assert_snapshot, normalize, random_state_digest
 
 
 class GeneticAlgorithmCharacterizationTests(unittest.TestCase):
+    def test_chromosome_copy_does_not_alias_gene_lists(self):
+        original = Chromosome([0, 1], [2, 3])
+        copied = _copy_chromosome(original)
+
+        self.assertEqual(original, copied)
+        self.assertIsNot(original, copied)
+        self.assertIsNot(original.routing_genes, copied.routing_genes)
+        self.assertIsNot(original.lightpath_genes, copied.lightpath_genes)
+
+        copied.routing_genes[0] = 9
+        copied.lightpath_genes[0] = 8
+        self.assertEqual([0, 1], original.routing_genes)
+        self.assertEqual([2, 3], original.lightpath_genes)
+
     def test_seeded_short_run(self):
         random.seed(42)
         config = GAConfig(
