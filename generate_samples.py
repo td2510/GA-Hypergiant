@@ -7,13 +7,13 @@ in the user's JSON prototype format.
 
 import json
 import os
-import sys
-
-# Add parent dir to path so we can import network.py
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from graph_utils import all_pair_paths, _adjacency
-from network import _TOPOLOGIES
+from topologies import TOPOLOGIES
+
+
+# Compatibility alias for existing imports.
+_TOPOLOGIES = TOPOLOGIES
 
 
 def _build_optical_node_list(N_ip, n_transit, params_k):

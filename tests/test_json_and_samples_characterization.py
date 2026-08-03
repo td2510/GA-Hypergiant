@@ -1,5 +1,8 @@
 import json
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -10,6 +13,7 @@ if str(ROOT) not in sys.path:
 from generate_samples import _TOPOLOGIES, generate_json
 from json_loader import load_network_from_json
 from network import load_from_json
+from topologies import TOPOLOGIES
 
 from snapshot_utils import assert_snapshot, normalize
 
@@ -50,6 +54,55 @@ class JsonLoaderCharacterizationTests(unittest.TestCase):
 
 
 class SampleGenerationCharacterizationTests(unittest.TestCase):
+    def test_generator_reexports_same_topology_mapping(self):
+        self.assertIs(TOPOLOGIES, _TOPOLOGIES)
+
+    def test_import_does_not_mutate_sys_path(self):
+        command = (
+            "import json, sys; before = list(sys.path); "
+            "import generate_samples; "
+            "print(json.dumps(before == sys.path))"
+        )
+        completed = subprocess.run(
+            [sys.executable, "-c", command],
+            cwd=ROOT,
+            check=True,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        self.assertEqual("true", completed.stdout.strip())
+
+    def test_direct_execution_in_isolated_copy(self):
+        with tempfile.TemporaryDirectory() as directory:
+            isolated = Path(directory)
+            for filename in (
+                "eon_types.py",
+                "graph_utils.py",
+                "topologies.py",
+                "generate_samples.py",
+            ):
+                shutil.copy2(ROOT / filename, isolated / filename)
+
+            completed = subprocess.run(
+                [sys.executable, str(isolated / "generate_samples.py")],
+                cwd=isolated,
+                check=True,
+                text=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+            )
+            self.assertTrue(completed.stdout.rstrip().endswith("Done."))
+
+            for name in ("small", "medium", "large"):
+                with self.subTest(network=name):
+                    generated = isolated / "sample_networks" / f"{name}.json"
+                    tracked = ROOT / "sample_networks" / f"{name}.json"
+                    self.assertEqual(
+                        tracked.read_text(encoding="utf-8"),
+                        generated.read_text(encoding="utf-8"),
+                    )
+
     def test_generated_documents_match_tracked_samples(self):
         for name in ("small", "medium", "large"):
             with self.subTest(network=name):
