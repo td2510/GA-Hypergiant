@@ -8,6 +8,45 @@ in Elastic Optical Networks, with Make-Before-Break (MBB) transition support.
 ```bash
 pip install -r requirements.txt
 ```
+
+## Strict-MBB GA / SA benchmark
+
+The legacy entry point remains available below.  The research comparison
+pipeline uses schema-v2 data, directed arcs, per-slot spectrum allocation and
+the common strict-MBB validator.
+
+```powershell
+# Export exact SA topology, demands and initial state z0.
+python converter_sa_to_ga.py --sa-repo ..\Cross-Layer-Optimization_Hung_HUST --demand-points 2,10,20 --output-dir datasets\sa_repo_default
+
+# Run the new GA on one shared instance.
+python strict_cli.py --input datasets\sa_repo_default\case_10d_seed_10042.json --eval-budget 10000
+
+# Paired, equal-evaluation GA versus SA comparison.
+python benchmark_ga_sa.py --sa-repo ..\Cross-Layer-Optimization_Hung_HUST --demand-points 2,10,20 --repetitions 30
+```
+
+### GA/SA experiment
+
+The improved strict GA separates cached fitness requests from real decoder
+evaluations, prunes surplus lightpaths during repair, prevents duplicate-heavy
+populations, and raises mutation/immigration in tiers during stagnation.  A
+periodic restart explores perturbations around the current best solution while
+retaining make-before-break feasibility inherited from `z0`.
+
+```powershell
+python run_ga_experiment.py --generations 2000 --population 20 --local-search 0 --demand-points 20,40,60,80,100,120
+```
+
+Defaults use the canonical 20/40/60/80/100/120-demand instances in `results/instances`,
+write raw CSV/JSON files to `results/`, and refresh `figures/`. The script runs
+both GA and SA and records their different evaluation budgets in the manifest
+and report. Add `--resume` to retain completed pairs and run only missing demand
+points.
+
+The commands write reproducible raw data under `results/` and generated plots
+under `figures/`.  A result is reported feasible only if directed capacity,
+final spectrum, strict MBB transient spectrum and `q+ + q- <= rho` all pass.
 ## Test command
 python main.py --pop 200 --gens 400 --input .\sample_networks\network_heavy_50d.json
 This runs GA on the heavy network with lightpath capacity = 400gbps and saves figures to `figures/`.

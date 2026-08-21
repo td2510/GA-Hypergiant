@@ -1,0 +1,39 @@
+{
+  "algorithms": [
+    "GA",
+    "SA"
+  ],
+  "demand_points": [
+    20,
+    40,
+    60,
+    80,
+    100,
+    120
+  ],
+  "seeds": {
+    "20": 20042,
+    "40": 40042,
+    "60": 60042,
+    "80": 80042,
+    "100": 100042,
+    "120": 120042
+  },
+  "ga": {
+    "generations": 2000,
+    "population": 20,
+    "local_search_trials": 0
+  },
+  "sa": {
+    "full_evaluations_by_demand": {
+      "20": 430,
+      "40": 430,
+      "60": 433,
+      "80": 430,
+      "100": 433,
+      "120": 433
+    },
+    "iterations_per_temperature": 3
+  },
+  "comparison_note": "Different full-evaluation budgets; runtime and convergence are descriptive only."
+}

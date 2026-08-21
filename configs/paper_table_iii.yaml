@@ -1,0 +1,27 @@
+random_seed: 42
+
+network:
+  opt_nodes: 10
+  opt_links: 14
+  ip_nodes: 6
+  ip_links: 8
+  num_slots: 100
+  lightpath_capacity: 80
+
+demands:
+  num_demands: 8
+  bw_min: 10
+  bw_max: 100
+
+initialization:
+  k_shortest: 10
+
+objective:
+  p_transponder: 1.0
+
+sa:
+  T_max: 1000.0
+  T_min: 1.0
+  cooling_rate: 0.95
+  iterations_per_temperature: 80
+  rho_limit: 10
