@@ -1,0 +1,143 @@
+{
+  "run": {
+    "algorithm": "SA",
+    "num_demands": 10,
+    "rep": 23,
+    "seed": 10065,
+    "instance_hash": "8985d20e69790c5e80a5c0183fcabe5c7f756ea1a226cb69de3c3b36c8c37c55",
+    "initial_state_hash": "c20d1f03220a5970fc3c250b96d049425244f4d4ee849b7f2812b399a499c873",
+    "initial_lightpaths": 24,
+    "lightpaths": 22,
+    "feasible": "True",
+    "runtime_s": "124.674672",
+    "evaluations": 17161,
+    "total_lightpaths": "22",
+    "energy_cost": "22.0",
+    "delay_cost": "1301.0",
+    "flow_violations": "0",
+    "capacity_violations": "0",
+    "capacity_excess": "0.0",
+    "mapping_violations": "0",
+    "spectrum_violations": "0",
+    "mbb_spectrum_violations": "0",
+    "mbb_capacity_violations": "0",
+    "reconfiguration_distance": "24",
+    "reconfiguration_violations": "0",
+    "added_lightpaths": "11",
+    "removed_lightpaths": "13",
+    "decode_failures": "0",
+    "violation_score": "0.0"
+  },
+  "allocations": [
+    {
+      "ip_arc": 0,
+      "optical_path": 0,
+      "slot": 0
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 2,
+      "slot": 5
+    },
+    {
+      "ip_arc": 4,
+      "optical_path": 0,
+      "slot": 1
+    },
+    {
+      "ip_arc": 7,
+      "optical_path": 1,
+      "slot": 1
+    },
+    {
+      "ip_arc": 7,
+      "optical_path": 6,
+      "slot": 0
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 6,
+      "slot": 2
+    },
+    {
+      "ip_arc": 10,
+      "optical_path": 0,
+      "slot": 1
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 0,
+      "slot": 0
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 0,
+      "slot": 7
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 0,
+      "slot": 0
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 0,
+      "slot": 1
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 0,
+      "slot": 3
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 2,
+      "slot": 4
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 6,
+      "slot": 3
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 0,
+      "slot": 1
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 2,
+      "slot": 4
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 4,
+      "slot": 0
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 0,
+      "slot": 3
+    },
+    {
+      "ip_arc": 8,
+      "optical_path": 9,
+      "slot": 7
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 0,
+      "slot": 2
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 7,
+      "slot": 4
+    },
+    {
+      "ip_arc": 8,
+      "optical_path": 7,
+      "slot": 1
+    }
+  ]
+}

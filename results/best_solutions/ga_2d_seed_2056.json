@@ -1,0 +1,43 @@
+{
+  "run": {
+    "algorithm": "GA",
+    "num_demands": 2,
+    "rep": 14,
+    "seed": 2056,
+    "instance_hash": "5fd8adeb87766bda07214f4929cc17d4c390d7da7e032f674b3ec3f04ecaf431",
+    "initial_state_hash": "cbd61da48f5e278261a320b155aec4dd7a016b4276a212528a2703c7b2082bd9",
+    "initial_lightpaths": 4,
+    "lightpaths": 2,
+    "feasible": "True",
+    "runtime_s": "37.295662",
+    "evaluations": 17161,
+    "total_lightpaths": "2",
+    "energy_cost": "2.0",
+    "delay_cost": "127.0",
+    "flow_violations": "0",
+    "capacity_violations": "0",
+    "capacity_excess": "0.0",
+    "mapping_violations": "0",
+    "spectrum_violations": "0",
+    "mbb_spectrum_violations": "0",
+    "mbb_capacity_violations": "0",
+    "reconfiguration_distance": "4",
+    "reconfiguration_violations": "0",
+    "added_lightpaths": "1",
+    "removed_lightpaths": "3",
+    "decode_failures": "0",
+    "violation_score": "0.0"
+  },
+  "allocations": [
+    {
+      "ip_arc": 12,
+      "optical_path": 2,
+      "slot": 0
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 0,
+      "slot": 1
+    }
+  ]
+}

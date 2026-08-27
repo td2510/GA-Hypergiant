@@ -1,0 +1,92 @@
+{
+  "run": {
+    "algorithm": "GA",
+    "num_demands": 2,
+    "seed": 2042,
+    "instance_hash": "8db8406710b09e946082563dd34642c94defdfb552e7f22369f3ce6933b89a03",
+    "initial_state_hash": "25eb939e5baed8f6f8e04453bfdaa722d1bb2d1d5918f590e16350134e50351d",
+    "initial_lightpaths": 8,
+    "lightpaths": 3,
+    "feasible": true,
+    "runtime_s": "76.740458",
+    "generations": 2000,
+    "evaluation_requests": 40001,
+    "full_evaluations": 29891,
+    "cache_hits": 10110,
+    "cache_hit_rate": "0.25274368",
+    "reconfiguration_distance": 9,
+    "total_lightpaths": 3,
+    "energy_cost": 3.0,
+    "delay_cost": 167.0,
+    "flow_violations": 0,
+    "capacity_violations": 0,
+    "capacity_excess": 0.0,
+    "mapping_violations": 0,
+    "spectrum_violations": 0,
+    "mbb_spectrum_violations": 0,
+    "mbb_capacity_violations": 0,
+    "reconfiguration_violations": 0,
+    "added_lightpaths": 2,
+    "removed_lightpaths": 7,
+    "decode_failures": 0,
+    "violation_score": 0.0
+  },
+  "routing_genes": [
+    0,
+    0
+  ],
+  "lightpath_genes": [
+    {
+      "ip_arc": 13,
+      "optical_path": 2,
+      "slot_hint": null
+    },
+    {
+      "ip_arc": 17,
+      "optical_path": 1,
+      "slot_hint": 0
+    },
+    {
+      "ip_arc": 23,
+      "optical_path": 0,
+      "slot_hint": null
+    }
+  ],
+  "allocations": [
+    {
+      "ip_arc": 17,
+      "optical_path": 1,
+      "slot": 0
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 2,
+      "slot": 1
+    },
+    {
+      "ip_arc": 23,
+      "optical_path": 0,
+      "slot": 2
+    }
+  ],
+  "constraint_report": {
+    "feasible": true,
+    "total_lightpaths": 3,
+    "energy_cost": 3.0,
+    "delay_cost": 167.0,
+    "flow_violations": 0,
+    "capacity_violations": 0,
+    "capacity_excess": 0.0,
+    "mapping_violations": 0,
+    "spectrum_violations": 0,
+    "mbb_spectrum_violations": 0,
+    "mbb_capacity_violations": 0,
+    "reconfiguration_distance": 9,
+    "reconfiguration_violations": 0,
+    "added_lightpaths": 2,
+    "removed_lightpaths": 7,
+    "decode_failures": 0,
+    "violation_score": 0.0,
+    "notes": []
+  }
+}

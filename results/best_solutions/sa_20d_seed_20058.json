@@ -1,0 +1,233 @@
+{
+  "run": {
+    "algorithm": "SA",
+    "num_demands": 20,
+    "rep": 16,
+    "seed": 20058,
+    "instance_hash": "2d3c1064f6e53b4c9c6f0f68c364c0374fd6e66860785c8300d5446eee46ef27",
+    "initial_state_hash": "af25423d550f7c7c3bca2dd3ae39801124d4217dca99c03187d71b9c8320221f",
+    "initial_lightpaths": 49,
+    "lightpaths": 40,
+    "feasible": "True",
+    "runtime_s": "150.962644",
+    "evaluations": 17161,
+    "total_lightpaths": "40",
+    "energy_cost": "40.0",
+    "delay_cost": "2886.0",
+    "flow_violations": "0",
+    "capacity_violations": "0",
+    "capacity_excess": "0.0",
+    "mapping_violations": "0",
+    "spectrum_violations": "0",
+    "mbb_spectrum_violations": "0",
+    "mbb_capacity_violations": "0",
+    "reconfiguration_distance": "35",
+    "reconfiguration_violations": "0",
+    "added_lightpaths": "13",
+    "removed_lightpaths": "22",
+    "decode_failures": "0",
+    "violation_score": "0.0"
+  },
+  "allocations": [
+    {
+      "ip_arc": 2,
+      "optical_path": 1,
+      "slot": 14
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 5,
+      "slot": 10
+    },
+    {
+      "ip_arc": 7,
+      "optical_path": 6,
+      "slot": 8
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 0,
+      "slot": 2
+    },
+    {
+      "ip_arc": 7,
+      "optical_path": 5,
+      "slot": 6
+    },
+    {
+      "ip_arc": 7,
+      "optical_path": 7,
+      "slot": 5
+    },
+    {
+      "ip_arc": 10,
+      "optical_path": 5,
+      "slot": 0
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 1,
+      "slot": 1
+    },
+    {
+      "ip_arc": 7,
+      "optical_path": 6,
+      "slot": 11
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 4,
+      "slot": 13
+    },
+    {
+      "ip_arc": 3,
+      "optical_path": 7,
+      "slot": 2
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 6,
+      "slot": 1
+    },
+    {
+      "ip_arc": 8,
+      "optical_path": 6,
+      "slot": 6
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 5,
+      "slot": 0
+    },
+    {
+      "ip_arc": 8,
+      "optical_path": 6,
+      "slot": 7
+    },
+    {
+      "ip_arc": 8,
+      "optical_path": 2,
+      "slot": 2
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 4,
+      "slot": 15
+    },
+    {
+      "ip_arc": 8,
+      "optical_path": 1,
+      "slot": 0
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 1,
+      "slot": 2
+    },
+    {
+      "ip_arc": 10,
+      "optical_path": 0,
+      "slot": 0
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 7,
+      "slot": 4
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 0,
+      "slot": 1
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 9,
+      "slot": 5
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 5,
+      "slot": 3
+    },
+    {
+      "ip_arc": 10,
+      "optical_path": 0,
+      "slot": 3
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 7,
+      "slot": 17
+    },
+    {
+      "ip_arc": 3,
+      "optical_path": 5,
+      "slot": 0
+    },
+    {
+      "ip_arc": 7,
+      "optical_path": 8,
+      "slot": 18
+    },
+    {
+      "ip_arc": 3,
+      "optical_path": 8,
+      "slot": 3
+    },
+    {
+      "ip_arc": 4,
+      "optical_path": 0,
+      "slot": 6
+    },
+    {
+      "ip_arc": 4,
+      "optical_path": 0,
+      "slot": 9
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 1,
+      "slot": 2
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 5,
+      "slot": 4
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 5,
+      "slot": 20
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 5,
+      "slot": 1
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 1,
+      "slot": 6
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 5,
+      "slot": 6
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 5,
+      "slot": 1
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 7,
+      "slot": 9
+    },
+    {
+      "ip_arc": 8,
+      "optical_path": 9,
+      "slot": 4
+    }
+  ]
+}
