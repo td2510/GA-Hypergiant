@@ -1,0 +1,1880 @@
+{
+  "allocations": [
+    {
+      "ip_arc": 0,
+      "optical_path": 0,
+      "slot": 37
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 0,
+      "slot": 38
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 0,
+      "slot": 39
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 2,
+      "slot": 54
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 2,
+      "slot": 55
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 4,
+      "slot": 16
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 4,
+      "slot": 45
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 4,
+      "slot": 47
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 5,
+      "slot": 49
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 5,
+      "slot": 50
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 5,
+      "slot": 51
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 6,
+      "slot": 45
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 6,
+      "slot": 54
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 7,
+      "slot": 36
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 8,
+      "slot": 52
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 9,
+      "slot": 33
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 0,
+      "slot": 0
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 0,
+      "slot": 1
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 1,
+      "slot": 2
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 1,
+      "slot": 5
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 3,
+      "slot": 4
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 3,
+      "slot": 6
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 3,
+      "slot": 8
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 4,
+      "slot": 4
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 5,
+      "slot": 1
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 5,
+      "slot": 7
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 6,
+      "slot": 6
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 6,
+      "slot": 8
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 1,
+      "slot": 11
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 1,
+      "slot": 24
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 1,
+      "slot": 25
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 2,
+      "slot": 4
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 2,
+      "slot": 13
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 2,
+      "slot": 14
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 3,
+      "slot": 3
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 4,
+      "slot": 5
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 4,
+      "slot": 6
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 4,
+      "slot": 9
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 4,
+      "slot": 16
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 5,
+      "slot": 10
+    },
+    {
+      "ip_arc": 3,
+      "optical_path": 1,
+      "slot": 25
+    },
+    {
+      "ip_arc": 3,
+      "optical_path": 1,
+      "slot": 30
+    },
+    {
+      "ip_arc": 3,
+      "optical_path": 2,
+      "slot": 12
+    },
+    {
+      "ip_arc": 3,
+      "optical_path": 2,
+      "slot": 15
+    },
+    {
+      "ip_arc": 3,
+      "optical_path": 3,
+      "slot": 24
+    },
+    {
+      "ip_arc": 3,
+      "optical_path": 3,
+      "slot": 26
+    },
+    {
+      "ip_arc": 3,
+      "optical_path": 4,
+      "slot": 23
+    },
+    {
+      "ip_arc": 3,
+      "optical_path": 4,
+      "slot": 29
+    },
+    {
+      "ip_arc": 3,
+      "optical_path": 6,
+      "slot": 20
+    },
+    {
+      "ip_arc": 4,
+      "optical_path": 1,
+      "slot": 21
+    },
+    {
+      "ip_arc": 4,
+      "optical_path": 2,
+      "slot": 2
+    },
+    {
+      "ip_arc": 4,
+      "optical_path": 3,
+      "slot": 33
+    },
+    {
+      "ip_arc": 4,
+      "optical_path": 4,
+      "slot": 8
+    },
+    {
+      "ip_arc": 4,
+      "optical_path": 5,
+      "slot": 32
+    },
+    {
+      "ip_arc": 4,
+      "optical_path": 5,
+      "slot": 44
+    },
+    {
+      "ip_arc": 4,
+      "optical_path": 6,
+      "slot": 31
+    },
+    {
+      "ip_arc": 4,
+      "optical_path": 7,
+      "slot": 45
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 0,
+      "slot": 11
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 2,
+      "slot": 34
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 2,
+      "slot": 35
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 2,
+      "slot": 37
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 3,
+      "slot": 36
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 4,
+      "slot": 34
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 4,
+      "slot": 35
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 5,
+      "slot": 46
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 6,
+      "slot": 40
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 8,
+      "slot": 47
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 9,
+      "slot": 32
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 0,
+      "slot": 4
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 1,
+      "slot": 16
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 2,
+      "slot": 58
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 3,
+      "slot": 55
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 3,
+      "slot": 57
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 4,
+      "slot": 45
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 5,
+      "slot": 56
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 6,
+      "slot": 53
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 8,
+      "slot": 44
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 9,
+      "slot": 30
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 9,
+      "slot": 47
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 9,
+      "slot": 54
+    },
+    {
+      "ip_arc": 7,
+      "optical_path": 0,
+      "slot": 12
+    },
+    {
+      "ip_arc": 7,
+      "optical_path": 0,
+      "slot": 17
+    },
+    {
+      "ip_arc": 7,
+      "optical_path": 2,
+      "slot": 20
+    },
+    {
+      "ip_arc": 7,
+      "optical_path": 3,
+      "slot": 2
+    },
+    {
+      "ip_arc": 7,
+      "optical_path": 3,
+      "slot": 8
+    },
+    {
+      "ip_arc": 7,
+      "optical_path": 4,
+      "slot": 14
+    },
+    {
+      "ip_arc": 7,
+      "optical_path": 4,
+      "slot": 16
+    },
+    {
+      "ip_arc": 7,
+      "optical_path": 6,
+      "slot": 15
+    },
+    {
+      "ip_arc": 8,
+      "optical_path": 1,
+      "slot": 32
+    },
+    {
+      "ip_arc": 8,
+      "optical_path": 2,
+      "slot": 14
+    },
+    {
+      "ip_arc": 8,
+      "optical_path": 3,
+      "slot": 25
+    },
+    {
+      "ip_arc": 8,
+      "optical_path": 3,
+      "slot": 27
+    },
+    {
+      "ip_arc": 8,
+      "optical_path": 4,
+      "slot": 19
+    },
+    {
+      "ip_arc": 8,
+      "optical_path": 6,
+      "slot": 33
+    },
+    {
+      "ip_arc": 8,
+      "optical_path": 6,
+      "slot": 34
+    },
+    {
+      "ip_arc": 8,
+      "optical_path": 9,
+      "slot": 12
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 0,
+      "slot": 7
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 0,
+      "slot": 11
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 1,
+      "slot": 10
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 1,
+      "slot": 28
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 2,
+      "slot": 18
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 3,
+      "slot": 35
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 3,
+      "slot": 37
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 6,
+      "slot": 17
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 7,
+      "slot": 40
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 7,
+      "slot": 42
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 8,
+      "slot": 31
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 8,
+      "slot": 36
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 8,
+      "slot": 38
+    },
+    {
+      "ip_arc": 10,
+      "optical_path": 0,
+      "slot": 3
+    },
+    {
+      "ip_arc": 10,
+      "optical_path": 1,
+      "slot": 22
+    },
+    {
+      "ip_arc": 10,
+      "optical_path": 2,
+      "slot": 36
+    },
+    {
+      "ip_arc": 10,
+      "optical_path": 5,
+      "slot": 18
+    },
+    {
+      "ip_arc": 10,
+      "optical_path": 5,
+      "slot": 21
+    },
+    {
+      "ip_arc": 10,
+      "optical_path": 8,
+      "slot": 39
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 0,
+      "slot": 0
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 3,
+      "slot": 16
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 4,
+      "slot": 11
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 5,
+      "slot": 7
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 5,
+      "slot": 15
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 6,
+      "slot": 12
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 6,
+      "slot": 17
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 6,
+      "slot": 19
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 7,
+      "slot": 13
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 7,
+      "slot": 14
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 8,
+      "slot": 18
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 0,
+      "slot": 7
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 0,
+      "slot": 15
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 0,
+      "slot": 22
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 1,
+      "slot": 26
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 2,
+      "slot": 1
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 3,
+      "slot": 47
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 4,
+      "slot": 23
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 5,
+      "slot": 0
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 6,
+      "slot": 48
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 8,
+      "slot": 38
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 8,
+      "slot": 46
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 9,
+      "slot": 28
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 0,
+      "slot": 0
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 0,
+      "slot": 1
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 3,
+      "slot": 0
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 4,
+      "slot": 2
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 4,
+      "slot": 5
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 5,
+      "slot": 0
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 5,
+      "slot": 3
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 5,
+      "slot": 4
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 5,
+      "slot": 7
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 6,
+      "slot": 1
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 7,
+      "slot": 5
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 7,
+      "slot": 6
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 8,
+      "slot": 1
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 8,
+      "slot": 9
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 0,
+      "slot": 30
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 0,
+      "slot": 31
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 1,
+      "slot": 18
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 2,
+      "slot": 22
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 3,
+      "slot": 26
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 3,
+      "slot": 29
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 4,
+      "slot": 23
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 4,
+      "slot": 25
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 5,
+      "slot": 7
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 6,
+      "slot": 24
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 0,
+      "slot": 11
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 1,
+      "slot": 20
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 6,
+      "slot": 43
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 6,
+      "slot": 44
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 8,
+      "slot": 42
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 8,
+      "slot": 48
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 8,
+      "slot": 49
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 8,
+      "slot": 50
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 8,
+      "slot": 51
+    }
+  ],
+  "constraint_report": {
+    "added_lightpaths": 0,
+    "capacity_excess": 0.0,
+    "capacity_violations": 0,
+    "decode_failures": 0,
+    "delay_cost": 13191.0,
+    "energy_cost": 171.0,
+    "feasible": true,
+    "flow_violations": 0,
+    "mapping_violations": 0,
+    "mbb_capacity_violations": 0,
+    "mbb_spectrum_violations": 0,
+    "notes": [],
+    "reconfiguration_distance": 35,
+    "reconfiguration_violations": 0,
+    "removed_lightpaths": 35,
+    "spectrum_violations": 0,
+    "total_lightpaths": 171,
+    "violation_score": 0.0
+  },
+  "lightpath_genes": [
+    {
+      "ip_arc": 0,
+      "optical_path": 0,
+      "slot_hint": 37
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 0,
+      "slot_hint": 38
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 0,
+      "slot_hint": 39
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 2,
+      "slot_hint": 54
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 2,
+      "slot_hint": 55
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 4,
+      "slot_hint": 16
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 4,
+      "slot_hint": 45
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 4,
+      "slot_hint": 47
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 5,
+      "slot_hint": 49
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 5,
+      "slot_hint": 50
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 5,
+      "slot_hint": 51
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 6,
+      "slot_hint": 45
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 6,
+      "slot_hint": 54
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 7,
+      "slot_hint": 36
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 8,
+      "slot_hint": 52
+    },
+    {
+      "ip_arc": 0,
+      "optical_path": 9,
+      "slot_hint": 33
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 0,
+      "slot_hint": 0
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 0,
+      "slot_hint": 1
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 1,
+      "slot_hint": 2
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 1,
+      "slot_hint": 5
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 3,
+      "slot_hint": 4
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 3,
+      "slot_hint": 6
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 3,
+      "slot_hint": 8
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 4,
+      "slot_hint": 4
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 5,
+      "slot_hint": 1
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 5,
+      "slot_hint": 7
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 6,
+      "slot_hint": 6
+    },
+    {
+      "ip_arc": 1,
+      "optical_path": 6,
+      "slot_hint": 8
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 1,
+      "slot_hint": 11
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 1,
+      "slot_hint": 24
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 1,
+      "slot_hint": 25
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 2,
+      "slot_hint": 4
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 2,
+      "slot_hint": 13
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 2,
+      "slot_hint": 14
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 3,
+      "slot_hint": 3
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 4,
+      "slot_hint": 5
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 4,
+      "slot_hint": 6
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 4,
+      "slot_hint": 9
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 4,
+      "slot_hint": 16
+    },
+    {
+      "ip_arc": 2,
+      "optical_path": 5,
+      "slot_hint": 10
+    },
+    {
+      "ip_arc": 3,
+      "optical_path": 1,
+      "slot_hint": 25
+    },
+    {
+      "ip_arc": 3,
+      "optical_path": 1,
+      "slot_hint": 30
+    },
+    {
+      "ip_arc": 3,
+      "optical_path": 2,
+      "slot_hint": 12
+    },
+    {
+      "ip_arc": 3,
+      "optical_path": 2,
+      "slot_hint": 15
+    },
+    {
+      "ip_arc": 3,
+      "optical_path": 3,
+      "slot_hint": 24
+    },
+    {
+      "ip_arc": 3,
+      "optical_path": 3,
+      "slot_hint": 26
+    },
+    {
+      "ip_arc": 3,
+      "optical_path": 4,
+      "slot_hint": 23
+    },
+    {
+      "ip_arc": 3,
+      "optical_path": 4,
+      "slot_hint": 29
+    },
+    {
+      "ip_arc": 3,
+      "optical_path": 6,
+      "slot_hint": 20
+    },
+    {
+      "ip_arc": 4,
+      "optical_path": 1,
+      "slot_hint": 21
+    },
+    {
+      "ip_arc": 4,
+      "optical_path": 2,
+      "slot_hint": 2
+    },
+    {
+      "ip_arc": 4,
+      "optical_path": 3,
+      "slot_hint": 33
+    },
+    {
+      "ip_arc": 4,
+      "optical_path": 4,
+      "slot_hint": 8
+    },
+    {
+      "ip_arc": 4,
+      "optical_path": 5,
+      "slot_hint": 32
+    },
+    {
+      "ip_arc": 4,
+      "optical_path": 5,
+      "slot_hint": 44
+    },
+    {
+      "ip_arc": 4,
+      "optical_path": 6,
+      "slot_hint": 31
+    },
+    {
+      "ip_arc": 4,
+      "optical_path": 7,
+      "slot_hint": 45
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 0,
+      "slot_hint": 11
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 2,
+      "slot_hint": 34
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 2,
+      "slot_hint": 35
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 2,
+      "slot_hint": 37
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 3,
+      "slot_hint": 36
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 4,
+      "slot_hint": 34
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 4,
+      "slot_hint": 35
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 5,
+      "slot_hint": 46
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 6,
+      "slot_hint": 40
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 8,
+      "slot_hint": 47
+    },
+    {
+      "ip_arc": 5,
+      "optical_path": 9,
+      "slot_hint": 32
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 0,
+      "slot_hint": 4
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 1,
+      "slot_hint": 16
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 2,
+      "slot_hint": 58
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 3,
+      "slot_hint": 55
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 3,
+      "slot_hint": 57
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 4,
+      "slot_hint": 45
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 5,
+      "slot_hint": 56
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 6,
+      "slot_hint": 53
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 8,
+      "slot_hint": 44
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 9,
+      "slot_hint": 30
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 9,
+      "slot_hint": 47
+    },
+    {
+      "ip_arc": 6,
+      "optical_path": 9,
+      "slot_hint": 54
+    },
+    {
+      "ip_arc": 7,
+      "optical_path": 0,
+      "slot_hint": 12
+    },
+    {
+      "ip_arc": 7,
+      "optical_path": 0,
+      "slot_hint": 17
+    },
+    {
+      "ip_arc": 7,
+      "optical_path": 2,
+      "slot_hint": 20
+    },
+    {
+      "ip_arc": 7,
+      "optical_path": 3,
+      "slot_hint": 2
+    },
+    {
+      "ip_arc": 7,
+      "optical_path": 3,
+      "slot_hint": 8
+    },
+    {
+      "ip_arc": 7,
+      "optical_path": 4,
+      "slot_hint": 14
+    },
+    {
+      "ip_arc": 7,
+      "optical_path": 4,
+      "slot_hint": 16
+    },
+    {
+      "ip_arc": 7,
+      "optical_path": 6,
+      "slot_hint": 15
+    },
+    {
+      "ip_arc": 8,
+      "optical_path": 1,
+      "slot_hint": 32
+    },
+    {
+      "ip_arc": 8,
+      "optical_path": 2,
+      "slot_hint": 14
+    },
+    {
+      "ip_arc": 8,
+      "optical_path": 3,
+      "slot_hint": 25
+    },
+    {
+      "ip_arc": 8,
+      "optical_path": 3,
+      "slot_hint": 27
+    },
+    {
+      "ip_arc": 8,
+      "optical_path": 4,
+      "slot_hint": 19
+    },
+    {
+      "ip_arc": 8,
+      "optical_path": 6,
+      "slot_hint": 33
+    },
+    {
+      "ip_arc": 8,
+      "optical_path": 6,
+      "slot_hint": 34
+    },
+    {
+      "ip_arc": 8,
+      "optical_path": 9,
+      "slot_hint": 12
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 0,
+      "slot_hint": 7
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 0,
+      "slot_hint": 11
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 1,
+      "slot_hint": 10
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 1,
+      "slot_hint": 28
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 2,
+      "slot_hint": 18
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 3,
+      "slot_hint": 35
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 3,
+      "slot_hint": 37
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 6,
+      "slot_hint": 17
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 7,
+      "slot_hint": 40
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 7,
+      "slot_hint": 42
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 8,
+      "slot_hint": 31
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 8,
+      "slot_hint": 36
+    },
+    {
+      "ip_arc": 9,
+      "optical_path": 8,
+      "slot_hint": 38
+    },
+    {
+      "ip_arc": 10,
+      "optical_path": 0,
+      "slot_hint": 3
+    },
+    {
+      "ip_arc": 10,
+      "optical_path": 1,
+      "slot_hint": 22
+    },
+    {
+      "ip_arc": 10,
+      "optical_path": 2,
+      "slot_hint": 36
+    },
+    {
+      "ip_arc": 10,
+      "optical_path": 5,
+      "slot_hint": 18
+    },
+    {
+      "ip_arc": 10,
+      "optical_path": 5,
+      "slot_hint": 21
+    },
+    {
+      "ip_arc": 10,
+      "optical_path": 8,
+      "slot_hint": 39
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 0,
+      "slot_hint": 0
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 3,
+      "slot_hint": 16
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 4,
+      "slot_hint": 11
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 5,
+      "slot_hint": 7
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 5,
+      "slot_hint": 15
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 6,
+      "slot_hint": 12
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 6,
+      "slot_hint": 17
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 6,
+      "slot_hint": 19
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 7,
+      "slot_hint": 13
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 7,
+      "slot_hint": 14
+    },
+    {
+      "ip_arc": 11,
+      "optical_path": 8,
+      "slot_hint": 18
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 0,
+      "slot_hint": 7
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 0,
+      "slot_hint": 15
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 0,
+      "slot_hint": 22
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 1,
+      "slot_hint": 26
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 2,
+      "slot_hint": 1
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 3,
+      "slot_hint": 47
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 4,
+      "slot_hint": 23
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 5,
+      "slot_hint": 0
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 6,
+      "slot_hint": 48
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 8,
+      "slot_hint": 38
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 8,
+      "slot_hint": 46
+    },
+    {
+      "ip_arc": 12,
+      "optical_path": 9,
+      "slot_hint": 28
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 0,
+      "slot_hint": 0
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 0,
+      "slot_hint": 1
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 3,
+      "slot_hint": 0
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 4,
+      "slot_hint": 2
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 4,
+      "slot_hint": 5
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 5,
+      "slot_hint": 0
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 5,
+      "slot_hint": 3
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 5,
+      "slot_hint": 4
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 5,
+      "slot_hint": 7
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 6,
+      "slot_hint": 1
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 7,
+      "slot_hint": 5
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 7,
+      "slot_hint": 6
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 8,
+      "slot_hint": 1
+    },
+    {
+      "ip_arc": 13,
+      "optical_path": 8,
+      "slot_hint": 9
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 0,
+      "slot_hint": 30
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 0,
+      "slot_hint": 31
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 1,
+      "slot_hint": 18
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 2,
+      "slot_hint": 22
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 3,
+      "slot_hint": 26
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 3,
+      "slot_hint": 29
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 4,
+      "slot_hint": 23
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 4,
+      "slot_hint": 25
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 5,
+      "slot_hint": 7
+    },
+    {
+      "ip_arc": 14,
+      "optical_path": 6,
+      "slot_hint": 24
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 0,
+      "slot_hint": 11
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 1,
+      "slot_hint": 20
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 6,
+      "slot_hint": 43
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 6,
+      "slot_hint": 44
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 8,
+      "slot_hint": 42
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 8,
+      "slot_hint": 48
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 8,
+      "slot_hint": 49
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 8,
+      "slot_hint": 50
+    },
+    {
+      "ip_arc": 15,
+      "optical_path": 8,
+      "slot_hint": 51
+    }
+  ],
+  "routing_genes": [
+    1,
+    3,
+    0,
+    0,
+    0,
+    3,
+    0,
+    1,
+    0,
+    2,
+    0,
+    1,
+    0,
+    1,
+    4,
+    1,
+    0,
+    1,
+    1,
+    5,
+    0,
+    0,
+    0,
+    0,
+    1,
+    3,
+    1,
+    0,
+    4,
+    0,
+    0,
+    3,
+    0,
+    0,
+    1,
+    0,
+    3,
+    1,
+    5,
+    0,
+    4,
+    2,
+    1,
+    2,
+    3,
+    3,
+    0,
+    1,
+    0,
+    4,
+    4,
+    3,
+    2,
+    3,
+    0,
+    0,
+    0,
+    1,
+    2,
+    3,
+    4,
+    0,
+    0,
+    2,
+    1,
+    3,
+    2,
+    2,
+    0,
+    0,
+    1,
+    1,
+    3,
+    1,
+    4,
+    1,
+    2,
+    0,
+    4,
+    0,
+    2,
+    0,
+    4,
+    0,
+    2,
+    3,
+    3,
+    0,
+    0,
+    0,
+    2,
+    0,
+    2,
+    0,
+    2,
+    0,
+    1,
+    0,
+    0,
+    3
+  ],
+  "run": {
+    "accounting_basis": "instrumented_unique_decode_validate",
+    "added_lightpaths": 0,
+    "algorithm": "GA",
+    "algorithm_order": "lightpath_beam,SA,complete,lightpath_move",
+    "algorithm_seed": 920002,
+    "baseline_seed": 770000,
+    "baseline_strategy": "random-k-shortest",
+    "budget_completed": false,
+    "cache_hits": 39,
+    "candidate_requests": 161,
+    "case_id": "pilot_100d_uniform_random-k-shortest",
+    "checkpoint_io_s": 0.0,
+    "delay_cost": 13191.0,
+    "demand_seed": 720000,
+    "error": "",
+    "evaluations_to_bound": 119,
+    "feasible": true,
+    "full_evaluations": 122,
+    "gap_to_lower_bound": 0,
+    "generations": 6,
+    "initial_lightpaths": 206,
+    "initial_state_hash": "2a4bc623ff8596d7fdecdeb80e6eb4173248215bdba209e5ab911b3c7ea38364",
+    "instance_hash": "38ee4243ef8bd4bbdaabbd972800d17e239ddfab250469466f854ebb29e3160d",
+    "lightpath_lower_bound": 171,
+    "lightpaths": 171,
+    "num_demands": 100,
+    "optimality_certified": true,
+    "optimization_runtime_s": 0.6420263999998497,
+    "parallel_workers": 2,
+    "phase": "pilot",
+    "profile": "lightpath_beam",
+    "reconfiguration_distance": 35,
+    "removed_lightpaths": 35,
+    "runtime_to_bound_s": 0.6102814999999282,
+    "status": "ok",
+    "stop_reason": "optimal_bound",
+    "surrogate_proposals": 2496,
+    "traffic_profile": "uniform",
+    "validator_calls": 122,
+    "wall_clock_s": 0.6420290000000932
+  }
+}

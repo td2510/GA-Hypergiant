@@ -7,3 +7,5 @@ venv/
 .DS_Store
 EOF
 .claude/
+figures/ga_refinement/raw_results/
+figures/ga_refinement/ablation/checkpoints/

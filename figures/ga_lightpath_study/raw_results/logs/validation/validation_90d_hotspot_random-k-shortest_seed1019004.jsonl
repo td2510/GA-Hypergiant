@@ -1,0 +1,2 @@
+{"at_utc": "2026-09-11T05:49:07.876367+00:00", "best_lightpaths": 194, "evaluation_requests": 61, "full_evaluations": 51, "gap_to_lower_bound": 24, "generation": 1, "optimization_runtime_s": 0.21299379999982193, "profile": "lightpath_beam", "wall_clock_s": 0.21299469999939902}
+{"at_utc": "2026-09-11T05:49:18.185348+00:00", "best_lightpaths": 198, "evaluation_requests": 61, "full_evaluations": 51, "gap_to_lower_bound": 28, "generation": 1, "optimization_runtime_s": 0.3618514000008872, "profile": "complete", "wall_clock_s": 0.3618525000019872}

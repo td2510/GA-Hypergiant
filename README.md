@@ -19,6 +19,32 @@ the common strict-MBB validator.
 # Export exact SA topology, demands and initial state z0.
 python converter_sa_to_ga.py --sa-repo ..\Cross-Layer-Optimization_Hung_HUST --demand-points 2,10,20 --output-dir datasets\sa_repo_default
 
+```
+
+### Nghiên cứu GA giảm lightpath trên instance mới
+
+Lệnh dưới đây không dùng lại kết quả cũ. Nó tạo và khóa 12 instance pilot cùng 24 instance kiểm chứng trong `figures/ga_lightpath_study/`; mỗi instance có traffic `uniform` hoặc `hotspot` và baseline `random-k-shortest` hoặc `shortest-path` strict-valid.
+
+```powershell
+# Chỉ tạo, strict-validate và khóa manifest/input hashes
+python run_ga_lightpath_study.py --phase prepare
+
+# Pilot: 144 lượt (GA đối chứng, GA move, GA beam, SA); tối đa hai case song song
+python run_ga_lightpath_study.py --phase pilot --workers 2 --resume
+
+# Kiểm chứng: 216 lượt (GA đối chứng, GA beam, SA)
+python run_ga_lightpath_study.py --phase validation --workers 2 --resume
+
+# Vẽ GA mới nhất so với SA; tự dùng validation khi đủ 216 run, nếu chưa thì dùng pilot hoàn chỉnh
+python plot_lightpath_study.py --phase auto
+
+# Kiểm thử toàn bộ, gồm mutation move/beam và accounting hồi quy
+pytest -q
+```
+
+`--resume` chỉ nhận checkpoint có cùng instance hash, baseline hash, profile, budget và source hash. Kết quả raw, checkpoint, log, report và biểu đồ đều nằm dưới `figures/ga_lightpath_study/`; runtime được tách thành optimisation, checkpoint I/O và wall-clock.
+
+```powershell
 # Run the new GA on one shared instance.
 python strict_cli.py --input datasets\sa_repo_default\case_10d_seed_10042.json --eval-budget 10000
 
@@ -43,6 +69,46 @@ write raw CSV/JSON files to `results/`, and refresh `figures/`. The script runs
 both GA and SA and records their different evaluation budgets in the manifest
 and report. Add `--resume` to retain completed pairs and run only missing demand
 points.
+
+For a lightpath comparison with the same expensive-evaluation budget, use:
+
+```powershell
+python run_ga_experiment.py --eval-budget 33409 --generations 2500 --population 20 --local-search 0 --demand-points 100,120,140,160,180,200 --results-dir results/equal_budget --figures-dir figures/equal_budget
+```
+
+### GA refinement (reuse stored SA results)
+
+Run the bounded ablation study first:
+
+```powershell
+python run_ga_ablation.py --resume
+```
+
+Then run only the refined GA. The command validates and imports SA artifacts from the previous run; it never starts SA:
+
+```powershell
+python run_ga_experiment.py `
+  --algorithms GA `
+  --reuse-sa-results results/equal_budget `
+  --ga-profile complete `
+  --demand-points 100,120,140,160,180,200 `
+  --population 20 `
+  --generations 10000 `
+  --eval-budget 33409 `
+  --checkpoint-evaluations 33177,33409 `
+  --no-stop-on-bound `
+  --results-dir figures/ga_refinement/raw_results `
+  --figures-dir figures/ga_refinement `
+  --resume
+```
+
+All GA initialization and operator evaluations consume the same full-evaluation budget. A cache hit does not. The main run records snapshots at 33,177 and 33,409 evaluations and can resume from an atomic checkpoint whose fingerprint includes the instance, baseline, profile, seed, budget, and SHA-256 hashes of every strict GA/decoder/model implementation module. Checkpoints produced by different code are rejected.
+
+Here `--generations` is only a safety ceiling. Both algorithms stop at 33,409
+reported full evaluations per instance; GA cache hits do not consume that
+budget. This common budget is the first SA-reachable budget above the largest
+GA full-evaluation count in the 2,000-generation reference runs (33,350).
+Equal-budget raw data and plots are kept separate from that reference experiment.
 
 The commands write reproducible raw data under `results/` and generated plots
 under `figures/`.  A result is reported feasible only if directed capacity,

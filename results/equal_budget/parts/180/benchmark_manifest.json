@@ -1,0 +1,25 @@
+{
+  "algorithms": [
+    "GA",
+    "SA"
+  ],
+  "demand_points": [
+    180
+  ],
+  "seeds": {
+    "180": 180042
+  },
+  "ga": {
+    "max_generations": 2500,
+    "population": 20,
+    "local_search_trials": 0,
+    "full_evaluation_budget": 33409
+  },
+  "sa": {
+    "full_evaluations_by_demand": {
+      "180": 33409
+    },
+    "iterations_per_temperature": 232
+  },
+  "comparison_note": "Equal full-evaluation budget: 33409 evaluations per algorithm and instance."
+}

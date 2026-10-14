@@ -24,6 +24,10 @@ DEFAULT_RESULTS = ROOT / "results"
 DEFAULT_FIGURES = ROOT / "figures"
 DEFAULT_SA_REPO = ROOT.parent / "Cross-Layer-Optimization_Hung_HUST"
 DEFAULT_COUNTS = (20, 40, 60, 80, 100, 120)
+SA_T_MAX = 1500.0
+SA_T_MIN = 1.0
+SA_COOLING_RATE = 0.95
+DEFAULT_SA_ITERATIONS = 3
 
 RUN_FIELDS = [
     "algorithm", "num_demands", "seed", "instance_hash", "initial_state_hash",
@@ -70,6 +74,34 @@ def seed_for(count: int) -> int:
     return 1000 * count + 42
 
 
+def sa_temperature_levels(t_max: float = SA_T_MAX, t_min: float = SA_T_MIN,
+                          cooling_rate: float = SA_COOLING_RATE) -> int:
+    levels = 0
+    temperature = t_max
+    while temperature > t_min:
+        levels += 1
+        temperature *= cooling_rate
+    return levels
+
+
+def aligned_equal_budget(requested_budget: int) -> tuple[int, int]:
+    """Return (reported full-evaluation budget, SA iterations per level).
+
+    ``run_sa`` reports ``1 + len(history) * iterations`` evaluations, where
+    history contains the initial point plus one point per temperature level.
+    Consequently SA can only hit budgets of ``1 + (levels + 1) * k``.  The
+    requested budget is aligned up to the closest reachable value and the
+    same value is then imposed as GA's real decoder/validator budget.
+    """
+    levels = sa_temperature_levels()
+    stride = levels + 1
+    iterations = (requested_budget - 2 + stride) // stride
+    if iterations < 1:
+        minimum = 1 + stride
+        raise ValueError(f"eval budget must be at least {minimum} for the SA schedule")
+    return 1 + stride * iterations, iterations
+
+
 def report_row(algorithm: str, count: int, seed: int, instance, report, runtime: float,
                generations: int, requests: int, evaluations: int, cache_hits: int) -> Dict:
     details = report.as_dict()
@@ -101,13 +133,18 @@ def ga_history_row(count: int, seed: int, item) -> Dict:
     }
 
 
-def sa_history_rows(count: int, seed: int, history: List[float], iterations: int) -> List[Dict]:
-    return [{
+def sa_history_rows(count: int, seed: int, history: List[float], iterations: int,
+                    total_evaluations: int) -> List[Dict]:
+    rows = [{
         "algorithm": "SA", "num_demands": count, "seed": seed, "generation": generation,
         "evaluations": 1 + generation * iterations, "evaluation_requests": 1 + generation * iterations,
         "cache_hits": 0, "best_lightpaths": value, "best_rank": "", "feasible_rate": "",
         "diversity": "", "mutation_rate": "", "stagnant_generations": "", "immigrants": "",
     } for generation, value in enumerate(history)]
+    if rows:
+        rows[-1]["evaluations"] = total_evaluations
+        rows[-1]["evaluation_requests"] = total_evaluations
+    return rows
 
 
 def save_solution(path: Path, row: Dict, chromosome, decoded, report) -> None:
@@ -147,12 +184,17 @@ def write_report(target: Path, runs: List[Dict], counts: List[int]) -> None:
     for count in counts:
         ga, sa = by_key[("GA", count)], by_key[("SA", count)]
         lines.append(f"| {count} | {ga['lightpaths']} | {sa['lightpaths']} | {ga['runtime_s']} | {sa['runtime_s']} | {ga['full_evaluations']} | {sa['full_evaluations']} |")
+    ga_evaluations = [int(by_key[("GA", count)]["full_evaluations"]) for count in counts]
     sa_evaluations = [int(by_key[("SA", count)]["full_evaluations"]) for count in counts]
+    all_evaluations = ga_evaluations + sa_evaluations
+    equal_budget = len(set(all_evaluations)) == 1
     lines.extend([
         "",
         "All reported solutions passed the common strict validator.",
         "",
-        f"Runtime and convergence are descriptive only: GA uses 2,000 generations while SA uses {min(sa_evaluations)}-{max(sa_evaluations)} full evaluations. This is not an equal-budget comparison.",
+        (f"Equal-budget comparison: GA and SA each use {all_evaluations[0]} full evaluations per instance."
+         if equal_budget else
+         f"Different budgets: GA uses {min(ga_evaluations)}-{max(ga_evaluations)} and SA uses {min(sa_evaluations)}-{max(sa_evaluations)} full evaluations."),
     ])
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -162,6 +204,9 @@ def save_figures(runs: List[Dict], history: List[Dict], figures: Path, counts: L
     blue, red = "#2563eb", "#dc2626"
     by_key = {(row["algorithm"], int(row["num_demands"])): row for row in runs}
     palette = plt.cm.viridis([index / max(1, len(counts) - 1) for index in range(len(counts))])
+    full_evaluations = {int(row["full_evaluations"]) for row in runs}
+    equal_budget = len(full_evaluations) == 1
+    budget = next(iter(full_evaluations)) if equal_budget else None
 
     def values(algorithm: str, field: str) -> List[float]:
         return [1.0 if as_bool(by_key[(algorithm, count)][field]) else 0.0 for count in counts] if field == "feasible" else [float(by_key[(algorithm, count)][field]) for count in counts]
@@ -178,8 +223,10 @@ def save_figures(runs: List[Dict], history: List[Dict], figures: Path, counts: L
         ax.grid(alpha=.25); ax.legend(); fig.tight_layout()
         fig.savefig(figures / filename, dpi=180); plt.close(fig)
 
-    comparison("comparison_lightpaths.png", "lightpaths", "Lightpath comparison", "Lightpaths")
-    comparison("comparison_runtime.png", "runtime_s", "Runtime comparison (different budgets)", "Seconds", log=True)
+    lightpath_title = f"Equal-budget lightpath comparison ({budget} full evaluations each)" if equal_budget else "Lightpath comparison (different budgets)"
+    runtime_title = "Runtime comparison (equal full-evaluation budget)" if equal_budget else "Runtime comparison (different budgets)"
+    comparison("comparison_lightpaths.png", "lightpaths", lightpath_title, "Lightpaths")
+    comparison("comparison_runtime.png", "runtime_s", runtime_title, "Seconds", log=True)
     comparison("comparison_reconfiguration.png", "reconfiguration_distance", "Reconfiguration distance", "q+ + q-")
     comparison("comparison_feasibility.png", "feasible", "Strict-MBB feasibility", "Feasible (1=yes)", limits=(0, 1.05))
 
@@ -229,7 +276,8 @@ def save_figures(runs: List[Dict], history: List[Dict], figures: Path, counts: L
         xs = [max(1.0, float(row["evaluations"])) for row in rows]
         ys = [float(row["best_lightpaths"]) for row in rows]
         ax.step(xs, ys, where="post", color=color, marker=marker, markevery=max(1, len(xs) // 15), label=algorithm)
-    ax.set(title=f"Convergence at {max(counts)} demands (different budgets)", xlabel="Full evaluations", ylabel="Best lightpaths", xscale="log")
+    convergence_budget = "equal budget" if equal_budget else "different budgets"
+    ax.set(title=f"Convergence at {max(counts)} demands ({convergence_budget})", xlabel="Full evaluations", ylabel="Best lightpaths", xscale="log")
     ax.grid(alpha=.25); ax.legend(); fig.tight_layout(); fig.savefig(figures / "comparison_convergence_by_evaluations.png", dpi=180); plt.close(fig)
 
 
@@ -267,39 +315,73 @@ def write_artifacts(results: Path, figures: Path, runs: List[Dict], history: Lis
 
 def run_experiment(args, results: Path, figures: Path) -> None:
     counts = args.demand_points
+    if args.eval_budget is None:
+        common_budget = None
+        sa_iterations = DEFAULT_SA_ITERATIONS
+    else:
+        common_budget, sa_iterations = aligned_equal_budget(args.eval_budget)
+        if common_budget != args.eval_budget:
+            print(f"Aligned requested budget {args.eval_budget} up to {common_budget} for the SA schedule", flush=True)
     instances = {count: load_instance(Path(args.instances_dir) / f"case_{count}d_seed_{seed_for(count)}.json") for count in counts}
     runs: List[Dict] = read_csv(results / "runs.csv") if args.resume and (results / "runs.csv").exists() else []
     history: List[Dict] = read_csv(results / "convergence.csv") if args.resume and (results / "convergence.csv").exists() else []
     runs = [row for row in runs if int(row["num_demands"]) in counts]
     history = [row for row in history if int(row["num_demands"]) in counts]
     best_dir = results / "best_solutions"; best_dir.mkdir(parents=True, exist_ok=True)
-    completed = {(row["algorithm"], int(row["num_demands"])) for row in runs}
+    def checkpoint_raw() -> None:
+        write_csv(results / "runs.csv", sorted(runs, key=lambda item: (int(item["num_demands"]), item["algorithm"])), RUN_FIELDS)
+        write_csv(results / "convergence.csv", sorted(history, key=lambda item: (int(item["num_demands"]), item["algorithm"], int(item["generation"]))), HISTORY_FIELDS)
+
     for count in counts:
         seed, instance = seed_for(count), instances[count]
+        existing = [row for row in runs if int(row["num_demands"]) == count]
+        if common_budget is not None and any(int(row["full_evaluations"]) != common_budget for row in existing):
+            runs = [row for row in runs if int(row["num_demands"]) != count]
+            history = [row for row in history if int(row["num_demands"]) != count]
+
+        # Recover an algorithm-level checkpoint from its solution JSON when a
+        # process was interrupted after save_solution() but before runs.csv.
+        if args.resume:
+            for algorithm in ("GA", "SA"):
+                if any(row["algorithm"] == algorithm and int(row["num_demands"]) == count for row in runs):
+                    continue
+                checkpoint = best_dir / f"{algorithm.lower()}_{count}d_seed_{seed}.json"
+                if checkpoint.exists():
+                    saved = json.loads(checkpoint.read_text(encoding="utf-8")).get("run")
+                    if saved and (common_budget is None or int(saved["full_evaluations"]) == common_budget):
+                        runs.append(saved)
+                        print(f"Recovered {algorithm} checkpoint: {count} demands", flush=True)
+                        checkpoint_raw()
+
+        completed = {(row["algorithm"], int(row["num_demands"])) for row in runs}
         if ("GA", count) in completed and ("SA", count) in completed:
             print(f"Skipping completed pair: {count} demands", flush=True)
             continue
-        runs = [row for row in runs if int(row["num_demands"]) != count]
-        history = [row for row in history if int(row["num_demands"]) != count]
-        print(f"Starting GA: {count} demands, seed={seed}", flush=True)
-        ga = StrictGAEngine(instance, StrictGAConfig(population_size=args.population, evaluation_budget=None, max_generations=args.generations, local_search_trials=args.local_search, mutation_rate=.25, immigrant_fraction=.08, stagnation_window=20, restart_interval=100, seed=seed)).run()
-        ga_row = report_row("GA", count, seed, instance, ga.best_report, ga.runtime_s, ga.generations, ga.evaluation_requests, ga.evaluations, ga.cache_hits)
-        runs.append(ga_row); history.extend(ga_history_row(count, seed, item) for item in ga.history)
-        save_solution(best_dir / f"ga_{count}d_seed_{seed}.json", ga_row, ga.best_chromosome, ga.best_decoded, ga.best_report)
-        print(f"Finished GA: {count} demands, LP={ga.best_report.total_lightpaths}, feasible={ga.best_report.feasible}, runtime={ga.runtime_s:.3f}s", flush=True)
-        print(f"Starting SA: {count} demands, seed={seed}", flush=True)
-        sa = run_sa(instance, args.sa_repo, seed=seed, t_max=1500.0, t_min=1.0, cooling_rate=.95, iterations_per_temperature=3)
-        sa_row = report_row("SA", count, seed, instance, sa.report, sa.runtime_s, len(sa.history), sa.evaluations, sa.evaluations, 0)
-        runs.append(sa_row); history.extend(sa_history_rows(count, seed, sa.history, 3))
-        save_solution(best_dir / f"sa_{count}d_seed_{seed}.json", sa_row, sa.decoded.chromosome, sa.decoded, sa.report)
-        print(f"Finished SA: {count} demands, LP={sa.report.total_lightpaths}, feasible={sa.report.feasible}, runtime={sa.runtime_s:.3f}s", flush=True)
-        write_csv(results / "runs.csv", sorted(runs, key=lambda item: (int(item["num_demands"]), item["algorithm"])), RUN_FIELDS)
-        write_csv(results / "convergence.csv", sorted(history, key=lambda item: (int(item["num_demands"]), item["algorithm"], int(item["generation"]))), HISTORY_FIELDS)
+
+        if ("GA", count) not in completed:
+            print(f"Starting GA: {count} demands, seed={seed}", flush=True)
+            ga = StrictGAEngine(instance, StrictGAConfig(population_size=args.population, evaluation_budget=common_budget, max_generations=args.generations, local_search_trials=args.local_search, mutation_rate=.25, immigrant_fraction=.08, stagnation_window=20, restart_interval=100, seed=seed)).run()
+            ga_row = report_row("GA", count, seed, instance, ga.best_report, ga.runtime_s, ga.generations, ga.evaluation_requests, ga.evaluations, ga.cache_hits)
+            runs.append(ga_row); history.extend(ga_history_row(count, seed, item) for item in ga.history)
+            save_solution(best_dir / f"ga_{count}d_seed_{seed}.json", ga_row, ga.best_chromosome, ga.best_decoded, ga.best_report)
+            checkpoint_raw()
+            print(f"Finished GA: {count} demands, LP={ga.best_report.total_lightpaths}, feasible={ga.best_report.feasible}, runtime={ga.runtime_s:.3f}s", flush=True)
+
+        if ("SA", count) not in completed:
+            print(f"Starting SA: {count} demands, seed={seed}", flush=True)
+            sa = run_sa(instance, args.sa_repo, seed=seed, t_max=SA_T_MAX, t_min=SA_T_MIN, cooling_rate=SA_COOLING_RATE, iterations_per_temperature=sa_iterations)
+            sa_row = report_row("SA", count, seed, instance, sa.report, sa.runtime_s, len(sa.history), sa.evaluations, sa.evaluations, 0)
+            runs.append(sa_row); history.extend(sa_history_rows(count, seed, sa.history, sa_iterations, sa.evaluations))
+            save_solution(best_dir / f"sa_{count}d_seed_{seed}.json", sa_row, sa.decoded.chromosome, sa.decoded, sa.report)
+            checkpoint_raw()
+            print(f"Finished SA: {count} demands, LP={sa.report.total_lightpaths}, feasible={sa.report.feasible}, runtime={sa.runtime_s:.3f}s", flush=True)
     manifest = {
         "algorithms": ["GA", "SA"], "demand_points": counts, "seeds": {count: seed_for(count) for count in counts},
-        "ga": {"generations": args.generations, "population": args.population, "local_search_trials": args.local_search},
-        "sa": {"full_evaluations_by_demand": {int(row["num_demands"]): int(row["full_evaluations"]) for row in runs if row["algorithm"] == "SA"}, "iterations_per_temperature": 3},
-        "comparison_note": "Different full-evaluation budgets; runtime and convergence are descriptive only.",
+        "ga": {"max_generations": args.generations, "population": args.population, "local_search_trials": args.local_search, "full_evaluation_budget": common_budget},
+        "sa": {"full_evaluations_by_demand": {int(row["num_demands"]): int(row["full_evaluations"]) for row in runs if row["algorithm"] == "SA"}, "iterations_per_temperature": sa_iterations},
+        "comparison_note": (f"Equal full-evaluation budget: {common_budget} evaluations per algorithm and instance."
+                            if common_budget is not None else
+                            "Different full-evaluation budgets; runtime and convergence are descriptive only."),
     }
     write_artifacts(results, figures, runs, history, manifest, counts)
     save_topology(instances[counts[0]], figures)
@@ -307,9 +389,22 @@ def run_experiment(args, results: Path, figures: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run canonical GA and SA experiment")
+    parser.add_argument("--algorithms", default="GA,SA",
+                        help="GA, SA, or GA,SA; GA-only refinement can reuse stored SA results")
+    parser.add_argument("--reuse-sa-results", default=None,
+                        help="validated historical SA result directory; SA is never executed when supplied")
+    parser.add_argument("--ga-profile", choices=("reference", "budget_repair", "guided", "grouped", "resource_crossover", "complete"),
+                        default="reference")
+    parser.add_argument("--checkpoint-evaluations", type=parse_points, default=[33177, 33409])
+    bound_group = parser.add_mutually_exclusive_group()
+    bound_group.add_argument("--stop-on-bound", dest="stop_on_bound", action="store_true")
+    bound_group.add_argument("--no-stop-on-bound", dest="stop_on_bound", action="store_false")
+    parser.set_defaults(stop_on_bound=False)
     parser.add_argument("--generations", type=int, default=2000)
     parser.add_argument("--population", type=int, default=20)
     parser.add_argument("--local-search", type=int, default=0)
+    parser.add_argument("--eval-budget", type=int, default=None,
+                        help="common GA/SA full-evaluation budget; aligned upward to the SA temperature schedule")
     parser.add_argument("--demand-points", type=parse_points, default=list(DEFAULT_COUNTS))
     parser.add_argument("--resume", action="store_true", help="reuse completed GA/SA pairs in the output directory")
     parser.add_argument("--sa-repo", default=str(DEFAULT_SA_REPO))
@@ -319,6 +414,31 @@ def main() -> None:
     args = parser.parse_args()
     results, figures = Path(args.results_dir).resolve(), Path(args.figures_dir).resolve()
     results.mkdir(parents=True, exist_ok=True); figures.mkdir(parents=True, exist_ok=True)
+    selected = {item.strip().upper() for item in args.algorithms.split(",") if item.strip()}
+    if not selected or not selected <= {"GA", "SA"}:
+        parser.error("--algorithms must be GA, SA, or GA,SA")
+    if args.reuse_sa_results is not None:
+        if selected != {"GA"}:
+            parser.error("--reuse-sa-results requires --algorithms GA")
+        if args.eval_budget is None:
+            parser.error("GA refinement requires --eval-budget")
+        from ga_refinement import run_main_experiment
+        run_main_experiment(
+            instances_dir=Path(args.instances_dir).resolve(),
+            sa_source=Path(args.reuse_sa_results).resolve(),
+            results=results,
+            figures=figures,
+            counts=args.demand_points,
+            profile=args.ga_profile,
+            population=args.population,
+            generations=args.generations,
+            budget=args.eval_budget,
+            checkpoints=args.checkpoint_evaluations,
+            resume=args.resume,
+        )
+        return
+    if selected != {"GA", "SA"}:
+        parser.error("single-algorithm legacy runs require --reuse-sa-results; use GA,SA otherwise")
     run_experiment(args, results, figures)
 
 

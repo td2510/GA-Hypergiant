@@ -59,6 +59,13 @@ class StrictPipelineTests(unittest.TestCase):
         self.assertEqual(2, engine.evaluation_requests)
         self.assertEqual(1, engine.cache_hits)
 
+    def test_cache_keeps_report_not_discarded_candidate_allocations(self):
+        engine = StrictGAEngine(tiny_instance(), StrictGAConfig(population_size=4, evaluation_budget=5))
+        engine.evaluate(engine.instance.baseline)
+        cached = next(iter(engine.cache.values()))
+        self.assertFalse(isinstance(cached, tuple))
+        self.assertTrue(cached.feasible)
+
     def test_repair_prunes_surplus_lightpaths(self):
         instance = tiny_instance()
         engine = StrictGAEngine(instance, StrictGAConfig(population_size=4, evaluation_budget=5))

@@ -11,7 +11,7 @@ from pathlib import Path
 import math
 import sys
 from time import perf_counter
-from typing import Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import networkx as nx
 
@@ -92,10 +92,24 @@ def _strict_cost_class(CostCalculator, instance: StrictInstance):
     validator = StrictValidator(instance)
 
     class StrictSACost(CostCalculator):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.instrumentation: Dict[str, int] = {
+                "candidate_requests": 0,
+                "strict_validator_calls": 0,
+                "full_evaluations": 0,
+                "feasibility_checks": 0,
+            }
+            self.last_report = None
+
         def calculate_objective(self, state, return_details: bool = False):
+            self.instrumentation["candidate_requests"] += 1
             value, details = super().calculate_objective(state, return_details=True)
             if math.isfinite(value):
+                self.instrumentation["strict_validator_calls"] += 1
+                self.instrumentation["full_evaluations"] += 1
                 report = validator.evaluate(_decoded_from_state(instance, state))
+                self.last_report = report
                 details["strict_mbb_report"] = report.as_dict()
                 if not report.feasible:
                     value = math.inf
@@ -103,6 +117,7 @@ def _strict_cost_class(CostCalculator, instance: StrictInstance):
             return (value, details) if return_details else value
 
         def is_feasible(self, state, check_reconfiguration: bool = True):
+            self.instrumentation["feasibility_checks"] += 1
             if not check_reconfiguration:
                 return super().is_feasible(state, check_reconfiguration=False)
             return math.isfinite(self.calculate_objective(state))
@@ -121,7 +136,8 @@ class SAAdapterResult:
 
 def run_sa(instance: StrictInstance, sa_repo: str | Path, *, seed: int = 42,
            t_max: float = 1000.0, t_min: float = 1.0, cooling_rate: float = 0.95,
-           iterations_per_temperature: int = 80) -> SAAdapterResult:
+           iterations_per_temperature: int = 80, evaluation_budget: Optional[int] = None,
+           stop_on_bound: bool = False) -> SAAdapterResult:
     CrossLayerSA, SpectrumAllocator, Demand, Lightpath, MultiLayerState, CostCalculator = _import_sa(sa_repo)
     ip, optical = _graphs(instance)
     demands, initial = _state_from_baseline(instance, Demand, Lightpath, MultiLayerState)
@@ -137,10 +153,56 @@ def run_sa(instance: StrictInstance, sa_repo: str | Path, *, seed: int = 42,
         lightpath_capacity=instance.capacity, T_max=t_max, T_min=t_min,
         cooling_rate=cooling_rate, iterations_per_temperature=iterations_per_temperature, seed=seed,
     )
+    # This is the original SA schedule, written out here solely to expose
+    # direct counters and a certified-bound stop.  Neighbour generation and
+    # Metropolis acceptance remain methods of the unchanged SA class.
     start = perf_counter()
-    best = sa.run()
+    current_cost = cost.calculate_objective(sa.current_state)
+    best_cost = cost.calculate_objective(sa.best_state)
+    if not math.isfinite(current_cost):
+        raise ValueError("Initial state is infeasible. SA needs a feasible baseline.")
+    sa.history.append(best_cost)
+    lower_bound = max(0, len(instance.baseline.lightpaths) - instance.rho)
+    stop_reason = "temperature_schedule"
+    bound_hit = bool(cost.last_report and cost.last_report.feasible
+                     and cost.last_report.total_lightpaths == lower_bound)
+    while sa.T > sa.T_min and not (stop_on_bound and bound_hit):
+        for _ in range(sa.iterations_per_temperature):
+            if evaluation_budget is not None and cost.instrumentation["full_evaluations"] >= evaluation_budget:
+                stop_reason = "evaluation_budget"
+                break
+            new_state = sa.generate_neighbor(sa.current_state)
+            new_cost = cost.calculate_objective(new_state)
+            if not math.isfinite(new_cost):
+                sa.stats["rejected_infeasible_moves"] += 1
+                continue
+            delta = new_cost - current_cost
+            if sa._accept(delta):
+                sa.current_state = new_state
+                current_cost = new_cost
+                sa.stats["accepted_moves"] += 1
+                if current_cost < best_cost:
+                    sa.best_state = new_state.deepcopy()
+                    best_cost = current_cost
+                    report_now = cost.last_report
+                    bound_hit = bool(report_now and report_now.feasible
+                                      and report_now.total_lightpaths == lower_bound)
+                    if stop_on_bound and bound_hit:
+                        stop_reason = "optimal_bound"
+                        break
+        sa.history.append(best_cost)
+        if stop_reason in {"evaluation_budget", "optimal_bound"}:
+            break
+        sa.T *= sa.cooling_rate
+    best = sa.best_state
     decoded = _decoded_from_state(instance, best)
     report = StrictValidator(instance).evaluate(decoded)
-    evaluations = 1 + len(sa.history) * iterations_per_temperature
-    return SAAdapterResult(decoded, report, list(sa.history), evaluations, perf_counter() - start, dict(sa.stats))
+    stats: Dict[str, Any] = dict(sa.stats)
+    stats.update(cost.instrumentation)
+    stats["stop_reason"] = stop_reason
+    stats["optimality_certified"] = report.feasible and report.total_lightpaths == lower_bound
+    return SAAdapterResult(
+        decoded, report, list(sa.history), int(cost.instrumentation["full_evaluations"]),
+        perf_counter() - start, stats,
+    )
 

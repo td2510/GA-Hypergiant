@@ -1,0 +1,3 @@
+algorithm,num_demands,runs,feasibility_rate,lightpaths,runtime_s,reconfiguration_distance,full_evaluations
+GA,120,1,1.0,292,120.024970,50,33409
+SA,120,1,1.0,294,1132.635558,50,33409
