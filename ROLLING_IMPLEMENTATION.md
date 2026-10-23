@@ -47,7 +47,7 @@ toàn phát biểu bằng Gbps·đơn-vị-thời-gian, không phải số reque
 | **M0** | Golden snapshot hành vi GA + test ổn định hash dataset | ✅ **xong** |
 | **M1** | `dynamic/{paths,ids,timeline,topology,requests}.py` + fixture tí hon | ✅ **xong** |
 | **M2** | `strict_eon`/`strict_decoder`: transceiver, local_collocation, reroute, rank có trọng số, linkModel vô hướng | ✅ **xong** |
-| M3 | `dynamic/peering.py` + test đối chiếu `alg1_feasible` | ⬜ |
+| **M3** | `dynamic/peering.py` + test đối chiếu `alg1_feasible` | ✅ **xong** |
 | M4 | `dynamic/instance.py` (vật chất hoá z⁰) | ⬜ |
 | M5 | `dynamic/simulator.py` + test bảo toàn | ⬜ |
 | M6 | `strict_rolling.py` + `strict_warm_start.py` + baselines + metrics + runner | ⬜ |
@@ -190,6 +190,36 @@ lower bound 226 (flow)                     <- công thức cũ cho 0
 ```
 
 Suite: **153 passed**.
+
+## M3 — đã làm gì
+
+`dynamic/peering.py`: fork Algorithm 1 cho tầng user–CDN. Request H chỉ nêu HG
+và router người dùng; **chọn peering nào là một quyết định**, và module này ra
+quyết định đó bằng tham lam, bên ngoài GA. Chỉ sau bước này request mới trở
+thành demand có nguồn cụ thể để GA định tuyến.
+
+Fork chứ không gọi, vì cả hai bản gốc đều không dùng được:
+`generate_h_demands` tự sinh demand riêng và không nhận tham số;
+`_greedy_feasible` chỉ trả `bool`, **vứt mất assignment**, và dựng lại cache
+Dijkstra mỗi lần gọi. Bản fork thêm hai thứ cả hai đều thiếu: **trả về
+assignment** và **giải phóng được** khi kết nối kết thúc.
+
+- Điều kiện nhận **nguyên văn**: `total ≤ capacity` và
+  `ceil(total/50) ≤ transceivers // 2`.
+- Thứ tự theo `generate_h_demands` (tất định): demand `(-gbps, id)`, peering
+  `(khoảng_cách, cdn_id)`. `_greedy_feasible` xếp peering chỉ theo khoảng cách
+  nên phụ thuộc thứ tự dòng CSV khi hoà.
+- `OpticalDistanceCache` dựng **một lần cho cả study** thay vì mỗi lần gọi.
+- `PeeringAllocator.release` kẹp về 0 thay vì tin vào số học dấu phẩy động —
+  cộng/trừ lặp lại sẽ trôi vĩnh viễn.
+
+**Không viết `genbridge.py`.** Cột `alg1_feasible` trong `snapshot_windows.csv`
+*chính là* đầu ra Algorithm 1 của bộ sinh, nên đối chiếu với nó kiểm chứng bản
+fork đầy đủ mà không cần bộ máy import nào. Test khớp **cả 12 cửa sổ**, và
+thêm một test nữa cho thứ pipeline thật sự dùng: tập request đang sống ở cả 12
+slot đều gán được, max peering utilization < 1.0.
+
+Suite: **170 passed**.
 
 ## Chạy lại
 
