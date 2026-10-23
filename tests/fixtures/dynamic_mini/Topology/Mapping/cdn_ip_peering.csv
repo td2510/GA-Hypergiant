@@ -1,0 +1,5 @@
+cdn_node_id,hypergiant_id,peering_ip_node_id,peering_pop_id,peering_capacity_gbps,distance_to_ip
+cdn_0,hg_0,ip_0,pop_0,150,10.000
+cdn_1,hg_0,ip_3,pop_3,100,10.000
+cdn_2,hg_1,ip_0,pop_0,100,10.000
+cdn_3,hg_1,ip_3,pop_3,150,10.000

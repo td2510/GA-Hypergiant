@@ -1,0 +1,7 @@
+optical_link_id,src_optical_node_id,dst_optical_node_id,length_km,fiber_capacity_lightpaths
+of_0,opt_0,opt_1,111.803,10
+of_1,opt_1,opt_2,111.803,10
+of_2,opt_2,opt_3,141.421,10
+of_3,opt_3,opt_4,111.803,10
+of_4,opt_0,opt_2,223.607,10
+of_5,opt_1,opt_3,206.155,10

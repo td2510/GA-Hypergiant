@@ -1,0 +1,8 @@
+ip_link_id,src_ip_node_id,dst_ip_node_id,length_geo,link_role
+ip_link_0,ip_0,ip_1,111.803,initial_topology
+ip_link_1,ip_1,ip_2,111.803,initial_topology
+ip_link_2,ip_2,ip_3,141.421,initial_topology
+ip_link_3,ip_3,ip_4,111.803,initial_topology
+ip_link_4,ip_0,ip_2,223.607,initial_topology
+ip_link_5,ip_1,ip_5,300.000,initial_topology
+ip_link_6,ip_4,ip_5,0.000,initial_topology

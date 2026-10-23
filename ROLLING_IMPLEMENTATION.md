@@ -45,7 +45,7 @@ toàn phát biểu bằng Gbps·đơn-vị-thời-gian, không phải số reque
 | Mốc | Nội dung | Trạng thái |
 |---|---|---|
 | **M0** | Golden snapshot hành vi GA + test ổn định hash dataset | ✅ **xong** |
-| M1 | `dynamic/{paths,ids,timeline,topology,requests}.py` + fixture tí hon | ⬜ |
+| **M1** | `dynamic/{paths,ids,timeline,topology,requests}.py` + fixture tí hon | ✅ **xong** |
 | M2 | `strict_eon`/`strict_decoder`: transceiver, local_collocation, reroute, rank có trọng số, linkModel vô hướng | ⬜ |
 | M3 | `dynamic/peering.py` + test đối chiếu `alg1_feasible` | ⬜ |
 | M4 | `dynamic/instance.py` (vật chất hoá z⁰) | ⬜ |
@@ -96,10 +96,60 @@ nó *sẽ* làm đổi golden ở các trường `lightpath_lower_bound`,
 đổi**, còn `rng_state_sha256` và toàn bộ `history_*` phải y nguyên. Nếu digest
 RNG đổi thì refactor đã làm hỏng quỹ đạo tìm kiếm.
 
+## M1 — đã làm gì
+
+Package `dynamic/` nạp bộ dữ liệu động. **Chỉ đọc CSV, không import code bộ
+sinh** — module của nó là tên phẳng (`Config`, `topology_common`, …) và trên
+Windows việc nhét thư mục đó vào `sys.path` làm `import config` của bất kỳ thư
+viện nào cũng có thể bắt nhầm.
+
+| Module | Vai trò |
+|---|---|
+| `dynamic/paths.py` | Phân giải vị trí dataset, 13 file bắt buộc + 3 tuỳ chọn, hash nội dung |
+| `dynamic/timeline.py` | Số học cửa sổ: warm-up 126, horizon 222, 12 slot × 8 đơn vị |
+| `dynamic/ids.py` | `ip_13 → 13` theo hậu tố, song ánh, có lưu + digest |
+| `dynamic/topology.py` | 70 arc chính tắc, 29 cạnh quang, k-shortest đường quang, 11 local arc |
+| `dynamic/requests.py` | `active_at(t)`, `events_in(t0,t1)` |
+
+Quyết định đáng ghi lại:
+
+- **Nguồn nào được cấu hình thì nguồn đó có thẩm quyền.** Ban đầu tôi để
+  `resolve_dataset_root` dò lần lượt rồi rơi về mặc định; test phát hiện điều
+  đó nghĩa là `--dataset-root sai/đường/dẫn` sẽ âm thầm chạy trên dataset khác
+  và gán kết quả cho đầu vào sai. Giờ chỉ vị trí sibling-repo mặc định mới là
+  fallback thật.
+- **Ánh xạ id lấy hậu tố số, id sai dạng thì `raise`.** Rơi về thứ tự liệt kê
+  sẽ làm mọi kết quả đã lưu thành rác mà không có lỗi nào.
+- **Chéo kiểm `ip_path` vs `ip_link_path`.** Hai cột độc lập trong dataset; nếu
+  một lần sinh lại làm chúng lệch nhau thì mọi con số tải phía sau trượt theo.
+  Loader đối chiếu từng hop và `raise` khi lệch (có test với CSV bị bóp méo).
+- **Đường quang:** index 0 luôn là đường của bộ sinh ⇒ `optical_k=1` tái lập
+  chính xác dữ liệu gốc. Trên dataset thật, `k=3` + chặn giãn `2.0×` cho
+  `{1 đường: 20 arc, 2: 5, 3: 45}` — 20 arc một đường gồm 11 local và 9 link
+  một-hop mà mọi đường vòng đều vượt ngân sách giãn.
+
+Fixture tí hon `tests/fixtures/dynamic_mini/` (sinh bởi `make_dynamic_mini.py`,
+CSV được commit): 5 node quang / 6 fiber, 6 router / 7 IP link **trong đó
+ip_4–ip_5 cùng PoP** để phủ `local_collocation`, 10 transceiver, 2 HG × 2
+peering, 40 request, 4 slot, **y⁰ = 9 lightpath cố ý thiếu** để blocking thật
+sự xảy ra.
+
+Kiểm chứng trên dataset thật, khớp từng con số đã đo trước đó: 70 arc, 29 cạnh
+quang, 11 local arc, y⁰ = 175, 12 user router, mọi khoá đường ứng viên đều có
+đúng 10 đường, **0 lỗ hổng** cho mọi cặp (peering, user router), và tập request
+đang sống tái lập đúng 374/371/…/412 với tải 5353/5403/…/5810 Gbps.
+
+Suite: **120 passed** khi có dataset, **110 passed + 10 skipped** khi không —
+tức CI vẫn xanh mà không cần repo bộ sinh.
+
 ## Chạy lại
 
 ```bash
 pytest -q
+```
+
+```bash
+python tests/fixtures/make_dynamic_mini.py --write
 ```
 
 ```bash

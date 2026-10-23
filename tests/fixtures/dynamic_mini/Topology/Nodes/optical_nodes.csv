@@ -1,0 +1,6 @@
+optical_node_id,pop_id,x,y,node_type
+opt_0,pop_0,0.000,0.000,roadm
+opt_1,pop_1,100.000,50.000,roadm
+opt_2,pop_2,200.000,100.000,roadm
+opt_3,pop_3,300.000,0.000,roadm
+opt_4,pop_4,400.000,50.000,roadm

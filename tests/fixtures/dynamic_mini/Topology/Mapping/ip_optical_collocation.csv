@@ -1,0 +1,7 @@
+ip_node_id,pop_id,optical_node_id,collocation_type,distance_to_optical
+ip_0,pop_0,opt_0,same_pop,2.830
+ip_1,pop_1,opt_1,same_pop,2.830
+ip_2,pop_2,opt_2,same_pop,2.830
+ip_3,pop_3,opt_3,same_pop,2.830
+ip_4,pop_4,opt_4,same_pop,2.830
+ip_5,pop_4,opt_4,same_pop,2.830

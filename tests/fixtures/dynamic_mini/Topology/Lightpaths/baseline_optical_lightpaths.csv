@@ -1,0 +1,12 @@
+lightpath_id,ip_link_id,segment_order,optical_link_id,src_optical_node_id,dst_optical_node_id,slot_index,status
+lp_0,ip_link_0,0,of_0,opt_0,opt_1,,planned
+lp_1,ip_link_0,0,of_0,opt_0,opt_1,,planned
+lp_2,ip_link_1,0,of_1,opt_1,opt_2,,planned
+lp_3,ip_link_1,0,of_1,opt_1,opt_2,,planned
+lp_4,ip_link_2,0,of_2,opt_2,opt_3,,planned
+lp_5,ip_link_3,0,of_3,opt_3,opt_4,,planned
+lp_6,ip_link_4,0,of_0,opt_0,opt_1,,planned
+lp_6,ip_link_4,1,of_1,opt_1,opt_2,,planned
+lp_7,ip_link_5,0,of_5,opt_1,opt_3,,planned
+lp_7,ip_link_5,1,of_3,opt_3,opt_4,,planned
+lp_8,ip_link_6,0,local_collocation,opt_4,opt_4,,local

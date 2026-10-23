@@ -1,0 +1,7 @@
+ip_node_id,pop_id,optical_node_id,role,x,y,transceivers
+ip_0,pop_0,opt_0,cdn_peering,2.000,2.000,10
+ip_1,pop_1,opt_1,core,102.000,52.000,10
+ip_2,pop_2,opt_2,user_access,202.000,102.000,10
+ip_3,pop_3,opt_3,cdn_peering,302.000,2.000,10
+ip_4,pop_4,opt_4,user_access,402.000,52.000,10
+ip_5,pop_4,opt_4,core,402.000,52.000,10

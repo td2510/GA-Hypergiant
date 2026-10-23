@@ -1,0 +1,4 @@
+end_user_node_id,ip_node_id,pop_id,user_group_size,demand_scale_gbps,distance_to_ip
+user_0,ip_2,pop_2,400000,120,15.000
+user_1,ip_4,pop_4,250000,80,15.000
+user_2,ip_5,pop_4,600000,160,15.000

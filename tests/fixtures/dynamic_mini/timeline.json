@@ -1,0 +1,6 @@
+{
+  "warmup": 10.0,
+  "horizon": 26.0,
+  "window": 4.0,
+  "minutes_per_unit": 15.0
+}

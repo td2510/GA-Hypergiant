@@ -1,0 +1,8 @@
+ip_link_id,src_ip_node_id,dst_ip_node_id,selected_path_id,initial_lightpaths,num_lightpaths,added_lightpaths,capacity_gbps,usable_capacity_gbps,load_gbps,utilization_of_allowed_capacity
+ip_link_0,ip_0,ip_1,ip_0_ip_1_p0,1,2,1,100,50.000,0.000,0.000
+ip_link_1,ip_1,ip_2,ip_1_ip_2_p0,1,2,1,100,50.000,0.000,0.000
+ip_link_2,ip_2,ip_3,ip_2_ip_3_p0,1,1,0,100,50.000,0.000,0.000
+ip_link_3,ip_3,ip_4,ip_3_ip_4_p0,1,1,0,100,50.000,0.000,0.000
+ip_link_4,ip_0,ip_2,ip_0_ip_2_p0,1,1,0,100,50.000,0.000,0.000
+ip_link_5,ip_1,ip_5,ip_1_ip_5_p0,1,1,0,100,50.000,0.000,0.000
+ip_link_6,ip_4,ip_5,ip_4_ip_5_p0,1,1,0,100,50.000,0.000,0.000
