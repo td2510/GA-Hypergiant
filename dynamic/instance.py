@@ -68,6 +68,10 @@ Z0_FIELDS = [
 class SlotDemands:
     """Requests turned into routable demands for one slot."""
 
+    # Everything active at the instant, including anything that could not be
+    # placed.  Conservation accounting needs these: a request nobody could
+    # route is still offered traffic.
+    offered_records: List[RequestRecord] = field(default_factory=list)
     records: List[RequestRecord] = field(default_factory=list)
     specs: List[DemandSpec] = field(default_factory=list)
     paths: List[List[List[int]]] = field(default_factory=list)
@@ -83,7 +87,7 @@ class SlotDemands:
 
     @property
     def offered_gbps(self) -> float:
-        return sum(record.bandwidth_gbps for record in self.records)
+        return sum(record.bandwidth_gbps for record in self.offered_records)
 
     @property
     def dropped(self) -> List[str]:
@@ -170,7 +174,11 @@ def build_slot_demands(
             else:
                 assignment[record.request_id] = chosen
 
-    result = SlotDemands(unassignable=list(unassignable), allocator=allocator)
+    result = SlotDemands(
+        offered_records=list(records),
+        unassignable=list(unassignable),
+        allocator=allocator,
+    )
     dropped = set(unassignable)
     for record in records:
         if record.request_id in dropped:

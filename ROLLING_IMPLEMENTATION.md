@@ -49,7 +49,7 @@ toàn phát biểu bằng Gbps·đơn-vị-thời-gian, không phải số reque
 | **M2** | `strict_eon`/`strict_decoder`: transceiver, local_collocation, reroute, rank có trọng số, linkModel vô hướng | ✅ **xong** |
 | **M3** | `dynamic/peering.py` + test đối chiếu `alg1_feasible` | ✅ **xong** |
 | **M4** | `dynamic/instance.py` (vật chất hoá z⁰) | ✅ **xong** |
-| M5 | `dynamic/simulator.py` + test bảo toàn | ⬜ |
+| **M5** | `dynamic/simulator.py` + test bảo toàn | ✅ **xong** |
 | M6 | `strict_rolling.py` + `strict_warm_start.py` + baselines + metrics + runner | ⬜ |
 | M7 | `strict_ga.py`: lower bound, biên an toàn, warm-start, churn hook | ⬜ |
 | M8 | Biểu đồ + quét `r`/`s` + lưới đầy đủ | ⬜ |
@@ -247,6 +247,38 @@ phải là bootstrap. `schemaVersion` của instance động là **3**, hash rou
 qua `save_instance`/`load_instance` khớp.
 
 Suite: **190 passed**.
+
+## M5 — đã làm gì
+
+`dynamic/simulator.py`: admission control trên cấu hình **đóng băng**. Giữa hai
+lần tối ưu không lightpath nào được mở hay gỡ; request mới không tìm được
+đường còn chỗ thì bị **chặn và đếm**. Đây chính là thứ tạo ra khoảng cách giữa
+offered load và throughput.
+
+**Một bộ mô phỏng dùng chung cho cả ba phương pháp** — mỗi phương pháp chỉ có
+một việc là sinh ra `FrozenConfig` + route cho demand đang sống. Dùng chung là
+điều kiện để ba đường trên cùng một trục so sánh được.
+
+Luật chính xác: nhận ở đường ứng viên **hạng thấp nhất** mà **mọi** arc thoả
+`load + b ≤ lp_count[arc]·50 − 1e-9`. Hết 10 đường thì blocked, **không thử lại
+trước lần tối ưu kế tiếp**, và departure của nó là no-op.
+
+Ba chi tiết dễ sai đã được khoá bằng test:
+
+1. **Departure của request bị chặn phải là no-op.** Nếu trả lại băng thông nó
+   chưa bao giờ chiếm thì sẽ giải phóng dung lượng không tồn tại và cho request
+   kế tiếp vào bằng chỗ ảo.
+2. **Request H bị chặn phải hoàn lại chỗ peering đã đặt tạm**, nếu không
+   allocator trôi dần.
+3. **Bảo toàn tính bằng Gbps·đơn-vị-thời-gian**, không phải số request, vì một
+   request bị chặn vẫn là traffic được chào. `offered_records` giữ cả những
+   request không ai định tuyến được.
+
+Kiểm chứng trên dữ liệu thật, cửa sổ đầu với y⁰-frozen: **182/374 demand không
+cài đặt nổi ngay tại thời điểm tối ưu**, blocking **52 %** theo tải, và
+`offered == carried + blocked` đúng tới 1e-6 ở cả 12 cửa sổ.
+
+Suite: **205 passed**.
 
 ## Chạy lại
 
