@@ -48,7 +48,7 @@ toàn phát biểu bằng Gbps·đơn-vị-thời-gian, không phải số reque
 | **M1** | `dynamic/{paths,ids,timeline,topology,requests}.py` + fixture tí hon | ✅ **xong** |
 | **M2** | `strict_eon`/`strict_decoder`: transceiver, local_collocation, reroute, rank có trọng số, linkModel vô hướng | ✅ **xong** |
 | **M3** | `dynamic/peering.py` + test đối chiếu `alg1_feasible` | ✅ **xong** |
-| M4 | `dynamic/instance.py` (vật chất hoá z⁰) | ⬜ |
+| **M4** | `dynamic/instance.py` (vật chất hoá z⁰) | ✅ **xong** |
 | M5 | `dynamic/simulator.py` + test bảo toàn | ⬜ |
 | M6 | `strict_rolling.py` + `strict_warm_start.py` + baselines + metrics + runner | ⬜ |
 | M7 | `strict_ga.py`: lower bound, biên an toàn, warm-start, churn hook | ⬜ |
@@ -220,6 +220,33 @@ thêm một test nữa cho thứ pipeline thật sự dùng: tập request đang
 slot đều gán được, max peering utilization < 1.0.
 
 Suite: **170 passed**.
+
+## M4 — đã làm gì
+
+`dynamic/instance.py` lắp `StrictInstance` cho một slot. Chỉ `demands`,
+`demand_paths`, `baseline` và `rhoLimit` đổi giữa các slot.
+
+- **`materialize_y0`** — bộ sinh để **trống toàn bộ 154 dòng `slot_index`**, nên
+  175 lightpath phải được gán slot trước khi dùng làm z⁰. First-fit tất định là
+  đủ: fiber đông nhất của y⁰ chỉ dùng 29/100 bước sóng, và thực tế slot cao
+  nhất là **28**. 21 lightpath nội bộ PoP nhận `LOCAL_SLOT`.
+- **`build_slot_demands`** — gán peering tham lam trước, rồi mới thành
+  `DemandSpec`. Đường ứng viên lấy theo `scope` của chính request (BG hay HG),
+  vì luật trung chuyển khác nhau. `cdn_node_id` ghi trong CSV là lựa chọn của
+  bộ sinh và **bị ghi đè**.
+- **`build_slot_instance`** — nạp `lightpathCapacityGbps = 50.0` chứ không phải
+  100. Đây là **G4**: validator so tải với `instance.capacity` mà không có hệ số
+  utilization nào, nên nạp 100 sẽ under-provision đúng gấp đôi **và không test
+  nào hiện có bắt được** — vì thế có một test riêng chỉ để khoá con số này.
+- Persistence z⁰ ra CSV + đọc lại.
+
+Kiểm chứng trên dữ liệu thật, **cả 12 slot**: 374–412 demand, 0 request bị rớt,
+z⁰ decode với 0 vi phạm decode/mapping/spectrum/transceiver và
+`reconfiguration_distance = 0`, chỉ còn vi phạm capacity — đúng lý do slot 0
+phải là bootstrap. `schemaVersion` của instance động là **3**, hash round-trip
+qua `save_instance`/`load_instance` khớp.
+
+Suite: **190 passed**.
 
 ## Chạy lại
 
