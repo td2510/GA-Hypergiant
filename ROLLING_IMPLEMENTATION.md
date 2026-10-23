@@ -46,7 +46,7 @@ toàn phát biểu bằng Gbps·đơn-vị-thời-gian, không phải số reque
 |---|---|---|
 | **M0** | Golden snapshot hành vi GA + test ổn định hash dataset | ✅ **xong** |
 | **M1** | `dynamic/{paths,ids,timeline,topology,requests}.py` + fixture tí hon | ✅ **xong** |
-| M2 | `strict_eon`/`strict_decoder`: transceiver, local_collocation, reroute, rank có trọng số, linkModel vô hướng | ⬜ |
+| **M2** | `strict_eon`/`strict_decoder`: transceiver, local_collocation, reroute, rank có trọng số, linkModel vô hướng | ✅ **xong** |
 | M3 | `dynamic/peering.py` + test đối chiếu `alg1_feasible` | ⬜ |
 | M4 | `dynamic/instance.py` (vật chất hoá z⁰) | ⬜ |
 | M5 | `dynamic/simulator.py` + test bảo toàn | ⬜ |
@@ -141,6 +141,55 @@ quang, 11 local arc, y⁰ = 175, 12 user router, mọi khoá đường ứng vi�
 
 Suite: **120 passed** khi có dataset, **110 passed + 10 skipped** khi không —
 tức CI vẫn xanh mà không cần repo bộ sinh.
+
+## M2 — đã làm gì
+
+Mở rộng mô hình lõi. **Mọi tính năng mới mặc định tắt, và khi tắt thì hành vi
+giống hệt tới từng bit** — chứng minh bằng golden của M0.
+
+| Thay đổi | Chi tiết |
+|---|---|
+| 🐛 **local_collocation** | `_assign_new` trả `LOCAL_SLOT = -1` cho arc nội bộ PoP thay vì `None`. Trước đó 11/70 link sinh `decode_failure` nên **không nghiệm nào có thể feasible**. Lightpath nội bộ không chiếm bước sóng nhưng vẫn tiêu 2 transceiver và vẫn vào `q⁺/q⁻`. |
+| **Transceiver** | `_transceivers` + `_mbb_transceivers` (peak trên `z⁰ ∪ q⁺`). Ràng buộc **cứng**. `transceivers` rỗng = không áp ⇒ instance cũ không đổi. |
+| **Reroute** | `_reroutes` đếm demand có trong `previous_routes` mà đổi đường. **Mềm** — chỉ vào objective, không vào `feasible` hay `violation_score`. |
+| **Objective có trọng số** | `objective_cost = α·LP + γ·dist + δ·reroute`. Với mặc định `α=1, γ=δ=0` thì `1.0*n` chính xác và `+0.0` không đổi gì ⇒ `rank()` ra **đúng tuple cũ**, không cần rẽ nhánh. |
+| **linkModel vô hướng** | `arc_lookup()` nhận hop cả hai chiều, dùng chung bởi validator **và** engine nên không thể lệch nhau. |
+| **Cache** | `baseline_signatures()` được cache (trước bị gọi 3 lần/evaluation). |
+| **Cận dưới** | `flow_lightpath_lower_bound` + `lightpath_lower_bound(mode)` đặt trong `strict_eon` để engine, `sa_row` và controller không báo số khác nhau. Chưa nối vào engine (M7). |
+| **Schema** | `instance_to_dict` chỉ phát khoá mới khi khác mặc định ⇒ v2 giữ nguyên; v3 chỉ khi có extras. |
+
+### Bằng chứng không đổi hành vi
+
+Diff golden sau toàn bộ M2: **40 khác biệt, 100 % là khoá MỚI trong
+`report`, 0 trường bị đổi giá trị.** `rng_state_sha256`, toàn bộ `history_*`
+và số evaluation giống hệt ở cả 4 case. Hash của **116 instance đã commit**
+không đổi.
+
+### Hai lỗi mô hình vô hướng mà chỉ chạy thật mới lộ ra
+
+Chạy validator trên y⁰ thật cho **147 mapping violation**. Nguyên nhân: dataset
+liệt kê mỗi fiber một lần (dạng chính tắc) nhưng lightpath đi qua nó theo cả
+hai chiều.
+
+1. `optical_edges_for` trả hop thô ⇒ hop `(15,4)` không khớp cạnh `(4,15)`.
+2. Nghiêm trọng hơn: hai lightpath đi **ngược chiều** trên cùng sợi cáp rơi vào
+   hai khoá khác nhau trong bản đồ chiếm dụng ⇒ **đụng độ bước sóng không bị
+   phát hiện**.
+
+Sửa: `optical_edges_for` chuẩn hoá cạnh khi `linkModel="undirected"`, và
+`_mapping` dùng chính hàm đó thay vì tự `zip` lại. Có test khoá cả hai.
+
+### Kiểm chứng trên dữ liệu thật (y⁰, 374 demand tại t=126)
+
+```
+decode_failures 0 | mapping 0 | spectrum 0 | mbb_spectrum 0 | transceiver 0
+capacity_violations 26, excess 5165 Gbps   <- đúng: y⁰ 175 LP không chở nổi 5.3 Tbps
+reconfiguration_distance 0                 <- z⁰ decode về chính nó
+local_lightpaths 21
+lower bound 226 (flow)                     <- công thức cũ cho 0
+```
+
+Suite: **153 passed**.
 
 ## Chạy lại
 

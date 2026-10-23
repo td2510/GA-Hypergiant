@@ -9,7 +9,7 @@ from typing import DefaultDict, Dict, Iterable, List, Optional, Tuple
 
 from strict_eon import (
     Arc, ConstraintReport, DecodedSolution, LightpathAllocation, LightpathGene,
-    Signature, StrictChromosome, StrictInstance,
+    LOCAL_SLOT, ObjectiveWeights, Signature, StrictChromosome, StrictInstance,
 )
 
 
@@ -74,6 +74,12 @@ class SpectrumDecoder:
             return None
         if gene.optical_path < 0 or gene.optical_path >= len(self.instance.optical_paths[gene.ip_arc]):
             return None
+        if gene.ip_arc in self.instance.local_arcs:
+            # Both routers sit on the same optical node, so the lightpath
+            # crosses no fibre and holds no wavelength.  Without this it would
+            # fall into the empty-edge branch below and be counted as a decode
+            # failure, which no amount of search could ever repair.
+            return LightpathAllocation(gene.ip_arc, gene.optical_path, LOCAL_SLOT)
         candidate = LightpathAllocation(gene.ip_arc, gene.optical_path, 0)
         edges = self.instance.optical_edges_for(candidate)
         if not edges:
@@ -104,23 +110,33 @@ class SpectrumDecoder:
 class StrictValidator:
     """Checks the ATC provisioning and strict-MBB constraints independently."""
 
-    def __init__(self, instance: StrictInstance):
+    def __init__(self, instance: StrictInstance, weights: Optional[ObjectiveWeights] = None):
         self.instance = instance
-        self.arc_index = {arc: i for i, arc in enumerate(instance.ip_arcs)}
+        # Shared helper so the validator and the engine can never disagree
+        # about which arc a hop charges under the undirected link model.
+        self.arc_index = instance.arc_lookup()
+        self.weights = weights if weights is not None else instance.objective_weights
+        self._limits = instance.transceivers
+        self._physical = {(u, v) for u, v, _ in instance.optical_edges}
+        if instance.is_undirected:
+            self._physical |= {(v, u) for u, v, _ in instance.optical_edges}
 
     def evaluate(self, decoded: DecodedSolution) -> ConstraintReport:
         flow_v, loads, delay = self._route_loads(decoded.chromosome)
         cap_v, excess = self._capacity(loads, decoded.allocations)
         mapping_v = self._mapping(decoded.allocations)
         spectrum_v = self._spectrum(decoded.allocations)
+        tx_v, tx_excess = self._transceivers(decoded.allocations)
         qplus, qminus = self._changes(decoded.allocations)
         mbb_spectrum_v = self._mbb_spectrum(qplus)
         mbb_cap_v = self._mbb_capacity(loads, qplus)
+        mbb_tx_v, mbb_tx_excess = self._mbb_transceivers(qplus)
+        reroutes = self._reroutes(decoded.chromosome)
         distance = sum(qplus.values()) + sum(qminus.values())
         rho_v = max(0, distance - self.instance.rho)
         feasible = all(v == 0 for v in (
             flow_v, cap_v, mapping_v, spectrum_v, mbb_spectrum_v, mbb_cap_v,
-            rho_v, decoded.decode_failures,
+            tx_v, mbb_tx_v, rho_v, decoded.decode_failures,
         ))
         return ConstraintReport(
             feasible=feasible,
@@ -140,7 +156,85 @@ class StrictValidator:
             removed_lightpaths=sum(qminus.values()),
             decode_failures=decoded.decode_failures,
             notes=list(decoded.decode_notes),
+            transceiver_violations=tx_v,
+            transceiver_excess=tx_excess,
+            mbb_transceiver_violations=mbb_tx_v,
+            mbb_transceiver_excess=mbb_tx_excess,
+            local_lightpaths=sum(
+                1 for alloc in decoded.allocations
+                if alloc.ip_arc in self.instance.local_arcs
+            ),
+            reroute_count=reroutes,
+            weights=self.weights,
         )
+
+    def _transceiver_usage(self, allocations: Iterable[LightpathAllocation]) -> Dict[int, int]:
+        """One transceiver at each endpoint, matching the legacy evaluator.
+
+        An intra-PoP lightpath holds no wavelength but still terminates on a
+        transceiver at both routers, so it is counted here like any other.
+        """
+        usage: DefaultDict[int, int] = defaultdict(int)
+        for alloc in allocations:
+            if not 0 <= alloc.ip_arc < len(self.instance.ip_arcs):
+                continue
+            u, v = self.instance.ip_arcs[alloc.ip_arc]
+            usage[u] += 1
+            usage[v] += 1
+        return usage
+
+    def _over_limit(self, usage: Dict[int, int]) -> Tuple[int, int]:
+        violations = 0
+        excess = 0
+        for node, used in usage.items():
+            limit = self._limits.get(node)
+            if limit is None:
+                continue
+            if used > limit:
+                violations += 1
+                excess += used - limit
+        return violations, excess
+
+    def _transceivers(self, allocations: List[LightpathAllocation]) -> Tuple[int, int]:
+        if not self._limits:
+            return 0, 0
+        return self._over_limit(self._transceiver_usage(allocations))
+
+    def _mbb_transceivers(self, qplus: Counter[Signature]) -> Tuple[int, int]:
+        """Peak over ``baseline union q+``, mirroring ``_mbb_spectrum``."""
+        if not self._limits:
+            return 0, 0
+        transient = [
+            LightpathAllocation(arc, path, slot)
+            for arc, path, slot in self.instance.baseline_signatures().elements()
+        ]
+        transient.extend(
+            LightpathAllocation(arc, path, slot) for arc, path, slot in qplus.elements()
+        )
+        return self._over_limit(self._transceiver_usage(transient))
+
+    def _reroutes(self, chrom: StrictChromosome) -> int:
+        """Demands carried in both slots whose chosen IP path changed.
+
+        Soft: it feeds the objective only.  An out-of-range gene is already a
+        flow violation, so it contributes nothing here rather than being
+        penalised twice.
+        """
+        previous = self.instance.previous_routes
+        if not previous:
+            return 0
+        count = 0
+        for index, demand in enumerate(self.instance.demands):
+            old = previous.get(demand.id)
+            if old is None or index >= len(chrom.routing_genes):
+                continue
+            route = chrom.routing_genes[index]
+            candidates = self.instance.demand_paths[index]
+            if not 0 <= route < len(candidates):
+                continue
+            if tuple(candidates[route]) != tuple(old):
+                count += 1
+        return count
 
     def _route_loads(self, chrom: StrictChromosome) -> Tuple[int, Dict[int, float], float]:
         loads: Dict[int, float] = defaultdict(float)
@@ -185,7 +279,7 @@ class StrictValidator:
 
     def _mapping(self, allocations: List[LightpathAllocation]) -> int:
         violations = 0
-        physical = {(u, v) for u, v, _ in self.instance.optical_edges}
+        physical = self._physical
         for alloc in allocations:
             if alloc.ip_arc < 0 or alloc.ip_arc >= len(self.instance.ip_arcs):
                 violations += 1
@@ -198,9 +292,19 @@ class StrictValidator:
             if not path or path[0] != self.instance.ip_to_optical[u] or path[-1] != self.instance.ip_to_optical[v]:
                 violations += 1
                 continue
-            if alloc.slot < 0 or alloc.slot >= self.instance.slots:
+            if alloc.ip_arc in self.instance.local_arcs:
+                # The sentinel slot is valid here and only here.
+                if alloc.slot != LOCAL_SLOT:
+                    violations += 1
+            elif alloc.slot < 0 or alloc.slot >= self.instance.slots:
                 violations += 1
-            violations += sum(1 for edge in zip(path, path[1:]) if edge not in physical)
+            # Same helper the spectrum check uses, so the two can never
+            # disagree about a hop's orientation.
+            violations += sum(
+                1
+                for edge in self.instance.optical_edges_for(alloc)
+                if edge not in physical
+            )
         return violations
 
     def _spectrum(self, allocations: Iterable[LightpathAllocation]) -> int:

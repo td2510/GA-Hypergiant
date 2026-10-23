@@ -145,7 +145,11 @@ class StrictGAEngine:
         self._next_checkpoint_at: Optional[float] = None
         self._next_progress_at: Optional[float] = None
         self.checkpoint_io_s = 0.0
-        self._arc_index = {arc: i for i, arc in enumerate(self.instance.ip_arcs)}
+        # Shared with the validator: under the undirected link model a hop in
+        # either orientation must charge the same arc, and the two must never
+        # disagree about which.  Identical to the old comprehension for a
+        # directed instance.
+        self._arc_index = self.instance.arc_lookup()
         self._route_arcs: List[List[set[int]]] = [
             [
                 {self._arc_index[arc] for arc in zip(path, path[1:]) if arc in self._arc_index}
