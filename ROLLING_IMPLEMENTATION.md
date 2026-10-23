@@ -1,0 +1,107 @@
+# Rolling re-optimization 24h — tiến độ triển khai
+
+Mục tiêu: cho GA chạy lặp theo thời gian trên bộ dữ liệu động của
+`Cross-Layer-Optimization_Data_Gen/Data_Generation`. Cứ 2 giờ tối ưu một lần,
+lấy cấu hình vừa tối ưu làm z⁰ cho lần sau; giữa hai lần mạng đứng yên trong
+khi request đến/rời tự nhiên (blocking được đo).
+
+File này là điểm resume nếu phiên làm việc bị ngắt giữa chừng.
+
+## Quyết định đã chốt
+
+| # | Quyết định |
+|---|---|
+| D1 | Demand = **tập request đang sống tại t** (`arrival ≤ t < end`), không dùng ma trận snapshot gộp 2h |
+| D2 | Tầng user–CDN (chọn peering) = **tham lam** (Algorithm 1), ngoài GA |
+| D3 | Hai tầng dưới (định tuyến IP + lightpath/RSA) = **GA** nhánh `strict_*` |
+| D4 | Giữa hai lần tối ưu: **không mở lightpath**, hết chỗ thì **blocked** và được đếm |
+| D5 | Slot 0 bootstrap `ρ = RHO_UNLIMITED` (loại khỏi kết quả); slot 1–11 `ρ = ⌈r·\|L_{n-1}\|⌉`, quét `r ∈ {0.05, 0.10, 0.15, 0.20, 0.30}` |
+| D6 | Phạt đổi đường flow đang chạy: tham số `δ`, **mặc định 0** |
+| D7 | Baseline: **cả hai** — `y0-frozen` và `greedy-incremental` |
+| D8 | Đường quang ứng viên: **tự sinh k-shortest**, `k=3`, chặn giãn `≤ 2.0×` |
+| D9 | Chưa chạy SA đợt này |
+| D10 | **Mô hình lightpath vô hướng**, trung thành bộ sinh: 1 lightpath trên `{u,v}` = 50 Gbps dùng chung hai chiều |
+| D11 | Pilot trước (1 seed × 2 ρ), rồi lưới đầy đủ |
+
+Hai quyết định phụ: request bị chặn **được cứu** ở lần tối ưu kế tiếp (nên bảo
+toàn phát biểu bằng Gbps·đơn-vị-thời-gian, không phải số request);
+`RHO_UNLIMITED = 10**9` chứ không `float("inf")` vì `StrictInstance.rho` làm `int(...)`.
+
+## Số liệu nền (đã đo trên bộ data thật)
+
+- Request đang sống tại 12 mốc: **374–412**, giữ lại **78–86 %** mỗi slot, tải 5.35–5.87 Tbps.
+- y⁰ = **175 lightpath**; slot 0 cần ~239–291 ⇒ **bắt buộc bootstrap `ρ=∞`**.
+- Shortest-path ngây thơ: 239–259 LP nhưng **113/100 transceiver** ở `ip_14` ⇒ **INFEASIBLE**.
+  Tham lam có ý thức transceiver: 267–286 LP, 46–50/100 ⇒ khả thi.
+  **Tiêu chí thành công: GA đạt feasible với `|L| < 267–286`.**
+- `q⁺+q⁻` thực tế giữa hai slot: 54–64 ⇒ `r` cần ≈ 0.19–0.22 (cận trên).
+- Blocking cửa sổ đầu: y⁰-frozen **58.1 %**, tham lam **25.7 %**.
+- Biên an toàn `s`: `s=0.05` → +4.8 % lightpath nhưng blocking **25.7 % → 12.2 %**.
+- `decode+validate` ở quy mô mới: **1.33 ms/evaluation** ⇒ ngân sách không phải nút thắt.
+- Đồ thị quang: 11/70 IP link **nội bộ PoP**, 57/59 link liên-PoP có ≥5 đường.
+
+## Mốc
+
+| Mốc | Nội dung | Trạng thái |
+|---|---|---|
+| **M0** | Golden snapshot hành vi GA + test ổn định hash dataset | ✅ **xong** |
+| M1 | `dynamic/{paths,ids,timeline,topology,requests}.py` + fixture tí hon | ⬜ |
+| M2 | `strict_eon`/`strict_decoder`: transceiver, local_collocation, reroute, rank có trọng số, linkModel vô hướng | ⬜ |
+| M3 | `dynamic/peering.py` + test đối chiếu `alg1_feasible` | ⬜ |
+| M4 | `dynamic/instance.py` (vật chất hoá z⁰) | ⬜ |
+| M5 | `dynamic/simulator.py` + test bảo toàn | ⬜ |
+| M6 | `strict_rolling.py` + `strict_warm_start.py` + baselines + metrics + runner | ⬜ |
+| M7 | `strict_ga.py`: lower bound, biên an toàn, warm-start, churn hook | ⬜ |
+| M8 | Biểu đồ + quét `r`/`s` + lưới đầy đủ | ⬜ |
+
+## M0 — đã làm gì
+
+Nhánh strict trước đây **không có một golden test nào**: trong 7 file test chỉ 2
+file chạm `strict_*`, và không snapshot nào trong `tests/snapshots/` phủ nó. Các
+phép sửa sắp tới ở `strict_ga.py` (tách công thức capacity dùng chung cho repair
+và surrogate, tái cấu trúc `_adaptive_parameters`, hook `_initial_population`)
+được lập luận là "đồng nhất theo cấu trúc" — nhưng lập luận bằng mắt không phải
+bằng chứng.
+
+Đã thêm (thuần bổ sung, không sửa file nguồn nào):
+
+- `tests/strict_golden.py` — 4 case GA tất định (`tiny_reference`,
+  `threshold_guided`, `grouped_complete`, `grouped_beam`), ghi lại quỹ đạo tìm
+  kiếm đầy đủ **và digest trạng thái RNG của engine**. Digest RNG là công cụ sắc
+  nhất: nó gãy khi có bất kỳ lần rút ngẫu nhiên thừa hoặc thiếu.
+- `tests/snapshots/strict_ga_golden.json` — sinh trên code **chưa sửa**.
+- `tests/test_strict_ga_golden.py` — khoá snapshot, cộng thêm: capture lặp lại
+  trong cùng tiến trình phải trùng, và capture không được chạm `random` toàn cục.
+- `tests/test_strict_instance_schema.py` — với **116 instance đã commit** trong
+  `datasets/` và `results/instances/`: `assign_hashes` tái tạo đúng hash đã lưu,
+  **và `instance_to_dict` tái tạo đúng payload từng khoá**. Đây là bằng chứng cho
+  mẹo ổn định hash sắp dùng ở M2 (chỉ phát khoá mới khi khác mặc định).
+- `tests/generate_snapshots.py` — thêm cờ `--only` để sinh lại một snapshot mà
+  không ghi đè 15 snapshot legacy.
+
+Giá trị chốt được (để đối chiếu sau M2/M7):
+
+| case | LP | feasible | evaluations | generations | lower bound |
+|---|---|---|---|---|---|
+| `tiny_reference` | 1 | True | 6 | 40 | 0 |
+| `threshold_guided` | 3 | True | 43 | 40 | 3 |
+| `grouped_complete` | 3 | True | 71 | 40 | 3 |
+| `grouped_beam` | 3 | True | 62 | 40 | 3 |
+
+⚠️ **Lưu ý cho M7.** Sửa cận dưới (G3) là thay đổi hành vi **có chủ đích**, nên
+nó *sẽ* làm đổi golden ở các trường `lightpath_lower_bound`,
+`gap_to_lower_bound`, `optimality_certified`, `evaluations_to_bound`. Dự kiến
+`tiny_reference` đổi `0 → 1` (cận dòng chảy `⌈80/80⌉ = 1`), ba case còn lại giữ
+`3`. Khi sinh lại golden ở M7 **phải diff và xác nhận chỉ đúng những trường đó
+đổi**, còn `rng_state_sha256` và toàn bộ `history_*` phải y nguyên. Nếu digest
+RNG đổi thì refactor đã làm hỏng quỹ đạo tìm kiếm.
+
+## Chạy lại
+
+```bash
+pytest -q
+```
+
+```bash
+python tests/generate_snapshots.py --write --only strict_ga_golden
+```

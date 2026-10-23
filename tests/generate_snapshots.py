@@ -1,5 +1,6 @@
 import argparse
 import contextlib
+import hashlib
 import io
 import json
 import random
@@ -29,6 +30,7 @@ from visualization import (
 )
 
 from tests.snapshot_utils import normalize, random_state_digest, write_snapshot
+from tests.strict_golden import capture_all as strict_ga_golden
 from tests.test_cli_visualization_characterization import (
     figure_signature,
     fixed_ga_result,
@@ -150,7 +152,22 @@ def visualization_snapshot():
         }
 
 
-def generate_all():
+SELECTABLE = {"strict_ga_golden"}
+
+
+def generate_all(only=None):
+    if only is not None:
+        unknown = only - SELECTABLE
+        if unknown:
+            raise ValueError(
+                f"--only supports {sorted(SELECTABLE)}; got {sorted(unknown)}"
+            )
+
+    if only is None or "strict_ga_golden" in only:
+        write_snapshot("strict_ga_golden", strict_ga_golden())
+    if only is not None:
+        return
+
     for name in ("small", "medium", "large"):
         write_snapshot(f"network_{name}", network_snapshot(create_network(name)))
 
@@ -174,10 +191,18 @@ def generate_all():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
+    parser.add_argument(
+        "--only",
+        default=None,
+        help="Comma separated snapshot names; regenerates only those.",
+    )
     args = parser.parse_args()
     if not args.write:
         parser.error("Pass --write to regenerate characterization snapshots")
-    generate_all()
+    only = None
+    if args.only:
+        only = {name.strip() for name in args.only.split(",") if name.strip()}
+    generate_all(only)
     print("Characterization snapshots written.")
 
 
