@@ -52,7 +52,7 @@ toàn phát biểu bằng Gbps·đơn-vị-thời-gian, không phải số reque
 | **M5** | `dynamic/simulator.py` + test bảo toàn | ✅ **xong** |
 | **M6** | `strict_rolling.py` + `strict_warm_start.py` + baselines + metrics + runner | ✅ **xong** |
 | **M7** | `strict_ga.py`: lower bound, biên an toàn, warm-start, churn hook | ✅ **xong** (gộp vào M6a vì M6 phụ thuộc) |
-| **M8** | Biểu đồ + quét `r`/`s` + lưới đầy đủ | 🔄 biểu đồ xong, đang chạy pilot |
+| **M8** | Biểu đồ + quét `r`/`s` + lưới đầy đủ | 🔄 biểu đồ xong, pilot xong, **đang xử lý slot `held`** |
 
 ## M0 — đã làm gì
 
@@ -366,6 +366,48 @@ không ⇒ `offered` khác nhau (461 vs 375 Gbps·giờ) và **không so sánh �
 Slot 0 giờ bị loại với mọi phương pháp: đó là cửa sổ đưa mạng từ y⁰ lên mức
 tải quan sát. Ngoài ra chỉ GA phản ứng với ρ / biên an toàn / seed, nên
 baseline chạy một lần thay vì một lần mỗi ô của lưới quét.
+
+## Pilot 12 slot trên dữ liệu thật — kết quả và vấn đề còn mở
+
+`--rho-ratios 0.10,0.20 --safety-margins 0.10 --seeds 42 --eval-budget 3000`,
+báo cáo slot 1–11 (slot 0 là bootstrap, loại khỏi mọi tổng hợp):
+
+| run | LP-giờ | blocking | meanLP | tổng tái cấu hình | **held** |
+|---|---|---|---|---|---|
+| GA r=0.10 | 6806 | **4.2 %** | 309.4 | 195 | **4** |
+| GA r=0.20 | 6658 | 5.4 % | 302.6 | 169 | **6** |
+| Tham lam tăng dần | 6664 | 6.9 % | 302.9 | 0 | 0 |
+| y⁰ đóng băng | 3850 | **54.8 %** | 175.0 | 0 | 0 |
+
+**Điều đã chứng minh được:**
+
+- y⁰ đóng băng chặn **54.8 %** lưu lượng — khớp dự đoán ~58 % ở §3.5, và là
+  bằng chứng định lượng cho giá trị của việc tái tối ưu.
+- Ở `r = 0.20`, GA dùng **cùng số lightpath** như tham lam (302.6 vs 302.9)
+  nhưng chặn **ít hơn 22 %** (5.4 % vs 6.9 %).
+- Bảo toàn `offered = carried + blocked` đúng tới 1e-6 ở mọi slot, mọi phương
+  pháp; cả ba thấy **cùng một lượng lưu lượng chào**.
+
+**Vấn đề còn mở — 4–6 slot `held`.** Hình chủ lực cho thấy rõ: từ giờ 16 đường
+GA tụt **xuống dưới** tham lam, vì slot bị `held` không tái cấu hình được nên
+cấu hình đứng yên trong khi demand đã đổi. Tệ hơn, nó **kẹt**: một khi tụt lại,
+|L| không tăng nên ρ = r·|L| cũng không tăng, và slot sau càng khó.
+
+Quan sát bổ trợ: GA liên tục **chạm sát trần ρ** (30/30, 29/31, 30/31, 57/58),
+nên ρ là ràng buộc hoạt động thật. Nhưng `r = 0.20` lại cho *nhiều* slot held
+hơn `r = 0.10`, nghĩa là kết quả phụ thuộc mạnh vào chuỗi chứ không đơn điệu
+theo ρ. Ba giả thuyết đang kiểm:
+
+1. **Ngân sách evaluation** (3000) quá nhỏ cho slot khó — đang chạy chẩn đoán
+   3000 / 8000 / 20000.
+2. **Biên an toàn đối kháng với transceiver**: `margin = 0.10` cấp thêm 10 %
+   lightpath, mà mỗi lightpath tốn 2 transceiver, nên nó tự làm chặt ràng buộc
+   MBB-transceiver.
+3. **Chính sách `hold` tự khoá**: `relax` có thể là mặc định đúng hơn cho vận
+   hành, và cần đo xem nó phá được vòng kẹt không.
+
+Chưa chạy lưới đầy đủ cho tới khi xử lý xong điểm này — một bảng kết quả có
+4–6 slot held không phát biểu được điều gì sạch sẽ về ρ.
 
 ## Chạy lại
 
