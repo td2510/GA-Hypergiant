@@ -50,9 +50,9 @@ toàn phát biểu bằng Gbps·đơn-vị-thời-gian, không phải số reque
 | **M3** | `dynamic/peering.py` + test đối chiếu `alg1_feasible` | ✅ **xong** |
 | **M4** | `dynamic/instance.py` (vật chất hoá z⁰) | ✅ **xong** |
 | **M5** | `dynamic/simulator.py` + test bảo toàn | ✅ **xong** |
-| M6 | `strict_rolling.py` + `strict_warm_start.py` + baselines + metrics + runner | ⬜ |
-| M7 | `strict_ga.py`: lower bound, biên an toàn, warm-start, churn hook | ⬜ |
-| M8 | Biểu đồ + quét `r`/`s` + lưới đầy đủ | ⬜ |
+| **M6** | `strict_rolling.py` + `strict_warm_start.py` + baselines + metrics + runner | ✅ **xong** |
+| **M7** | `strict_ga.py`: lower bound, biên an toàn, warm-start, churn hook | ✅ **xong** (gộp vào M6a vì M6 phụ thuộc) |
+| **M8** | Biểu đồ + quét `r`/`s` + lưới đầy đủ | 🔄 biểu đồ xong, đang chạy pilot |
 
 ## M0 — đã làm gì
 
@@ -279,6 +279,93 @@ cài đặt nổi ngay tại thời điểm tối ưu**, blocking **52 %** theo 
 `offered == carried + blocked` đúng tới 1e-6 ở cả 12 cửa sổ.
 
 Suite: **205 passed**.
+
+## M6 + M7 — đã làm gì
+
+Ba commit: `M6a` (hỗ trợ engine), `M6b` (chuỗi slot), `M6c` (chạy đầu-cuối).
+
+### Sửa cận dưới — thay đổi hành vi **có chủ đích** duy nhất
+
+`max(0, |z⁰| − ρ)` giả định nghiệm tối ưu ít lightpath hơn trạng thái ban đầu.
+Đúng với bài toán một thời điểm (z⁰ được over-provision), **sai hẳn khi tải
+tăng**: trên bộ data động công thức cũ cho **0** còn cận dòng chảy cho **226**.
+Giờ lấy max của hai cái, và `ga_refinement.sa_row` dùng chung hàm thay vì tính
+lại — trước đó GA và SA trong cùng `runs.csv` mang bound khác nhau cho cùng
+instance. Chạm cận dưới chỉ là tối ưu khi không có gì khác được tính vào hàm
+mục tiêu, nên `stop_on_bound` / `evaluations_to_bound` / `objective_certified`
+đều bị gate theo trọng số.
+
+Diff golden sau toàn bộ: **4 khác biệt, đều thuộc nhóm cận dưới trên
+`tiny_reference`, 0 trường khác đổi**; RNG digest, history rank, mutation rate,
+immigrant count, số evaluation giống hệt ở cả 4 case. Đây là bằng chứng rằng
+việc tách `_required_from_loads` (nằm trên hot path của surrogate) và tái cấu
+trúc `_adaptive_parameters` không đổi hành vi.
+
+### Điểm đúng-sai quan trọng nhất của chuỗi
+
+**z⁰ của slot n phải dựng từ `previous_decoded.allocations`, không phải
+`chromosome.lightpaths`.** `baseline_signatures()` chỉ giữ gene có slot, mà
+`_repair` tự do tạo gene `slot_hint=None` để decoder gán. Chain từ gene thô sẽ
+làm mọi lightpath như vậy biến mất khỏi z⁰ ⇒ q⁻ đếm thiếu, ρ tiêu thiếu, và
+|L| truyền sang slot sau bị sai. Có test dựng đúng tình huống đó.
+
+### Ba lỗi chỉ lộ ra khi chạy thật — GA mù transceiver
+
+Chạy chuỗi trên dữ liệu thật thì **mọi slot đều `held`**: GA không tìm nổi
+nghiệm feasible. Chẩn đoán cho thấy `repair` ra nghiệm **260 lightpath, 0 vi
+phạm capacity, nhưng thừa 9 transceiver ở đúng một hub** — và không bộ phận
+nào của tìm kiếm nhìn thấy điều đó.
+
+1. **Surrogate mù transceiver** ⇒ không toán tử nào có gradient để định tuyến
+   vòng qua hub. Đã đưa độ vượt vào số hạng dẫn đầu. Phải **gộp vào** số hạng
+   đó chứ không đặt trước nó: sáu chỗ gate bằng `score[0] < current[0]` với
+   nghĩa "rẻ hơn hẳn", nên một trường dẫn đầu riêng biến phép so thành `0 < 0`
+   và **âm thầm từ chối mọi đề xuất** — golden bắt được đúng lỗi này.
+2. **`_target_arcs` mù transceiver** ⇒ đã ưu tiên arc chạm router quá tải.
+3. **`violation_score` chỉ đếm SỐ NÚT vi phạm, không đếm ĐỘ LỚN** ⇒ `rank()`
+   không phân biệt excess 23 với excess 15, quần thể mất sạch áp lực chọn lọc
+   và trôi ngẫu nhiên. Đã thêm số hạng độ lớn, đúng vai trò `capacity_excess`
+   vốn đã có.
+
+Sau đó vẫn `held` ở slot ≥1, và quét ρ cho thấy kết quả **giống hệt nhau với
+mọi ρ từ 38 đến 200** với `q⁺+q⁻ = 28` — tức **ρ không phải ràng buộc chặn**.
+Thủ phạm là **transceiver ở trạng thái transient MBB**: trong lúc `z⁰ ∪ q⁺`
+cùng tồn tại, một router thiếu 2 transceiver. Surrogate chỉ nhìn trạng thái ổn
+định. Đã thêm ước lượng transient `max(z⁰_arc, required_arc)`.
+
+Cả ba đều **bằng 0 khi không cấu hình giới hạn transceiver**, nên golden không
+đổi và mọi instance một-thời-điểm vẫn chấm điểm y như cũ.
+
+### Kết quả trên dữ liệu thật
+
+Slot 0, so với tiêu chí nghiệm thu §3.3:
+
+| | lightpath | feasible |
+|---|---|---|
+| Shortest-path ngây thơ | 239 | ❌ (113/100 transceiver) |
+| Tham lam có ý thức transceiver | 267 | ✅ |
+| **GA** | **250** | ✅ |
+
+Chuỗi 6 slot, `r = 0.15`, margin 0:
+
+| slot | ρ | LP | q⁺+q⁻ | gap | churn |
+|---|---|---|---|---|---|
+| 0 (bootstrap) | ∞ | 251 | 136 | 17 | – |
+| 1 | 38 | 261 | **38** (chạm trần) | 25 | 0.31 |
+| 2 | 40 | 254 | 37 | 21 | 0.31 |
+| 3 | 39 | 273 | 35 | 24 | 0.33 |
+| 4 | 41 | 272 | 17 | 24 | 0.31 |
+| 5 | 41 | 278 | 20 | 25 | 0.27 |
+
+~23 giây mỗi slot ở ngân sách 3000 evaluation.
+
+### Công bằng khi so sánh
+
+Lần chạy đầu-cuối đầu tiên lộ ra GA loại slot 0 khỏi tổng hợp còn baseline thì
+không ⇒ `offered` khác nhau (461 vs 375 Gbps·giờ) và **không so sánh được**.
+Slot 0 giờ bị loại với mọi phương pháp: đó là cửa sổ đưa mạng từ y⁰ lên mức
+tải quan sát. Ngoài ra chỉ GA phản ứng với ρ / biên an toàn / seed, nên
+baseline chạy một lần thay vì một lần mỗi ô của lưới quét.
 
 ## Chạy lại
 
