@@ -145,13 +145,18 @@ def plot_timeline(
     if y0_lightpaths:
         bottom.axhline(y0_lightpaths, color="#6b7280", linestyle=":",
                        linewidth=1.4, label=f"y⁰ ban đầu ({y0_lightpaths})")
-    reroutes = [(_number(r, "hour_start"), _number(r, "reroute_count")) for r in rows]
-    active = [(h, v) for h, v in reroutes if v > 0]
+    # Service-disruption markers sit on the step curve at their own slot, with
+    # area proportional to how many live flows were rerouted there.
+    active = [
+        (_number(row, "hour_start"), _number(row, "lightpaths"), _number(row, "reroute_count"))
+        for row in rows
+        if _number(row, "reroute_count") > 0
+    ]
     if active:
         bottom.scatter(
-            [h for h, _ in active],
-            [lightpaths[rows.index(rows[0])] for _ in active][: len(active)],
-            s=[min(240.0, 12.0 + 3.0 * v) for _, v in active],
+            [hour for hour, _, _ in active],
+            [count for _, count, _ in active],
+            s=[min(240.0, 12.0 + 3.0 * value) for _, _, value in active],
             color=C_REROUTE, alpha=0.65, zorder=5,
             label="Gián đoạn (đổi đường)",
         )
