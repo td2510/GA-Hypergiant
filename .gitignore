@@ -9,3 +9,5 @@ EOF
 .claude/
 figures/ga_refinement/raw_results/
 figures/ga_refinement/ablation/checkpoints/
+figures/dynamic_study/raw_results/
+results/dynamic/

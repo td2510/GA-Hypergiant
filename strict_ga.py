@@ -163,6 +163,9 @@ class StrictGAEngine:
         # is priced into the objective.
         self._lightpath_only = instance.objective_weights.is_lightpath_only
         self._transceiver_limits = instance.transceivers
+        self._baseline_arc_counts = Counter(
+            gene.ip_arc for gene in instance.baseline.lightpaths
+        )
         self.best_chromosome: Optional[StrictChromosome] = None
         self.best_decoded: Optional[DecodedSolution] = None
         self.best_report: Optional[ConstraintReport] = None
@@ -744,15 +747,32 @@ class StrictGAEngine:
             usage[v] = usage.get(v, 0) + count
         return usage
 
-    def _transceiver_excess(self, required: Dict[int, int]) -> int:
-        if not self._transceiver_limits:
-            return 0
+    def _over_limit(self, usage: Dict[int, int]) -> int:
         total = 0
-        for node, used in self._transceiver_pressure(required).items():
+        for node, used in usage.items():
             limit = self._transceiver_limits.get(node)
             if limit is not None and used > limit:
                 total += used - limit
         return total
+
+    def _transceiver_excess(self, required: Dict[int, int]) -> int:
+        """Steady state plus the make-before-break transient.
+
+        The transient matters on its own: a slot can be comfortable both
+        before and after and still be infeasible in between, because z0's
+        lightpaths are only released once the new ones are up.  Approximating
+        the transient count on an arc as ``max(z0, required)`` is enough to
+        give the operators a gradient; the validator checks it exactly.
+        """
+        if not self._transceiver_limits:
+            return 0
+        steady = self._over_limit(self._transceiver_pressure(required))
+        transient_counts = {
+            arc: max(self._baseline_arc_counts.get(arc, 0), required.get(arc, 0))
+            for arc in set(required) | set(self._baseline_arc_counts)
+        }
+        transient = self._over_limit(self._transceiver_pressure(transient_counts))
+        return steady + transient
 
     def _surrogate_score(self, chrom: StrictChromosome) -> Tuple[int, int, float]:
         return self._surrogate_score_from_loads(chrom, self._route_loads(chrom))
@@ -808,7 +828,12 @@ class StrictGAEngine:
             )
         # Arcs touching an over-subscribed router come first: that is where a
         # reroute can remove a violation rather than merely shave cost.
-        usage = self._transceiver_pressure(self._required_from_loads(loads))
+        required = self._required_from_loads(loads)
+        transient_counts = {
+            arc: max(self._baseline_arc_counts.get(arc, 0), required.get(arc, 0))
+            for arc in set(required) | set(self._baseline_arc_counts)
+        }
+        usage = self._transceiver_pressure(transient_counts)
         over = {
             node: used - limit
             for node, limit in self._transceiver_limits.items()
