@@ -23,7 +23,10 @@ def _import_sa(sa_repo: str | Path):
     root = str(Path(sa_repo).resolve())
     if root not in sys.path:
         sys.path.insert(0, root)
-    from src_hung.algorithms.sa import CrossLayerSA
+    # The module is SA.py upstream.  It used to be importable as `sa` on a
+    # case-insensitive filesystem; spell it as it is so the import does not
+    # depend on that.
+    from src_hung.algorithms.SA import CrossLayerSA
     from src_hung.algorithms.spectrum import SpectrumAllocator
     from src_hung.main import compute_traffic_on_ip_link
     from src_hung.model.demand import Demand
@@ -34,14 +37,28 @@ def _import_sa(sa_repo: str | Path):
 
 
 def _graphs(instance: StrictInstance):
+    """Directed working graphs for the SA.
+
+    An undirected instance stores one canonical arc per link and one canonical
+    edge per fibre; both have to be expanded here, or the optical graph is
+    disconnected and half the IP links simply do not exist for the SA.
+    """
+    both_ways = instance.is_undirected
     optical = nx.DiGraph()
     optical.add_nodes_from(instance.optical_nodes)
     for u, v, weight in instance.optical_edges:
         optical.add_edge(u, v, weight=weight, capacity=instance.capacity)
+        if both_ways:
+            optical.add_edge(v, u, weight=weight, capacity=instance.capacity)
     ip = nx.DiGraph()
     ip.add_nodes_from(instance.ip_nodes)
     for u, v in instance.ip_arcs:
-        ip.add_edge(u, v, weight=nx.shortest_path_length(optical, instance.ip_to_optical[u], instance.ip_to_optical[v], weight="weight"))
+        length = nx.shortest_path_length(
+            optical, instance.ip_to_optical[u], instance.ip_to_optical[v], weight="weight"
+        )
+        ip.add_edge(u, v, weight=length)
+        if both_ways:
+            ip.add_edge(v, u, weight=length)
     return ip, optical
 
 
@@ -60,7 +77,10 @@ def _state_from_baseline(instance: StrictInstance, Demand, Lightpath, MultiLayer
 
 
 def _decoded_from_state(instance: StrictInstance, state) -> DecodedSolution:
-    arc_idx = {arc: i for i, arc in enumerate(instance.ip_arcs)}
+    # Shared helper, so a lightpath the SA placed on the reverse orientation of
+    # an undirected link resolves to that link rather than being discarded as
+    # a decode failure.
+    arc_idx = instance.arc_lookup()
     routing: List[int] = []
     for demand in instance.demands:
         outgoing = {u: v for (d, u, v), value in state.x.items() if d == demand.id and value == 1}

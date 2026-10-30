@@ -25,7 +25,10 @@ from dynamic.plots import (
     plot_timeline_methods,
     render_all,
 )
-from dynamic.study import METHODS, StudyInputs, run_method
+from dynamic.study import StudyInputs, run_method
+
+# "sa" needs the sibling repository; the plots do not care which solver ran.
+PLOT_METHODS = ("ga", "greedy", "y0")
 
 from tests.dynamic_fixtures import (
     mini_paths,
@@ -57,7 +60,7 @@ def study_rows():
         dataset_hash=mini_paths().hash(),
     )
     slot_rows, run_rows = [], []
-    for method in METHODS:
+    for method in PLOT_METHODS:
         for ratio, margin in ((0.1, 0.0), (0.2, 0.1)):
             run = run_method(
                 inputs,

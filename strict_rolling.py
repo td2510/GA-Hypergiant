@@ -77,6 +77,14 @@ class RhoPolicy:
 class RollingConfig:
     ga: StrictGAConfig
     rho_policy: RhoPolicy
+    # "ga" or "sa".  The SA shares the chaining, the rho policy and the
+    # fallback; only the per-slot solve differs.
+    solver: str = "ga"
+    sa_repo: Optional[Path] = None
+    sa_t_max: float = 1000.0
+    sa_t_min: float = 1.0
+    sa_cooling_rate: float = 0.95
+    sa_iterations_per_temperature: int = 80
     reroute_delta: float = 0.0
     reconfiguration_gamma: float = 0.0
     capacity_safety_margin: float = 0.0
@@ -305,6 +313,87 @@ def _evaluate(instance: StrictInstance, chromosome: StrictChromosome, seed: int)
     return decoded, StrictValidator(instance).evaluate(decoded)
 
 
+@dataclass
+class SolveOutput:
+    """What the controller needs from a solver, whichever one ran."""
+
+    chromosome: StrictChromosome
+    decoded: DecodedSolution
+    report: ConstraintReport
+    evaluations: int = 0
+    generations: int = 0
+    runtime_s: float = 0.0
+    stop_reason: str = ""
+    lightpath_lower_bound: int = 0
+    lower_bound_source: str = ""
+    optimality_certified: bool = False
+    final_population: List[StrictChromosome] = field(default_factory=list)
+
+
+def _solve_once(
+    instance: StrictInstance, config: RollingConfig, ga_config: StrictGAConfig
+) -> SolveOutput:
+    if config.solver == "ga":
+        result = StrictGAEngine(instance, ga_config).run()
+        return SolveOutput(
+            chromosome=result.best_chromosome,
+            decoded=result.best_decoded,
+            report=result.best_report,
+            evaluations=result.evaluations,
+            generations=result.generations,
+            runtime_s=result.runtime_s,
+            stop_reason=result.stop_reason,
+            lightpath_lower_bound=result.lightpath_lower_bound,
+            lower_bound_source=result.lower_bound_source,
+            optimality_certified=result.optimality_certified,
+            final_population=list(result.final_population),
+        )
+    if config.solver != "sa":
+        raise ValueError(f"Unknown solver: {config.solver}")
+    if config.sa_repo is None:
+        raise ValueError("solver='sa' needs sa_repo")
+
+    from sa_adapter import run_sa
+
+    bound, source = lightpath_lower_bound(instance, ga_config.lower_bound_mode)
+    try:
+        result = run_sa(
+            instance,
+            config.sa_repo,
+            seed=ga_config.seed,
+            t_max=config.sa_t_max,
+            t_min=config.sa_t_min,
+            cooling_rate=config.sa_cooling_rate,
+            iterations_per_temperature=config.sa_iterations_per_temperature,
+            evaluation_budget=ga_config.evaluation_budget,
+        )
+    except ValueError as exc:
+        # The SA refuses to start from an infeasible state, where the GA will
+        # search from one.  Report it as an infeasible solve so the usual
+        # fallback holds the previous configuration, rather than crashing the
+        # chain -- and so the difference is visible in the results.
+        decoded, report = _evaluate(instance, instance.baseline, ga_config.seed)
+        return SolveOutput(
+            chromosome=instance.baseline,
+            decoded=decoded,
+            report=replace(report, feasible=False),
+            stop_reason=f"sa_refused: {exc}",
+            lightpath_lower_bound=bound,
+            lower_bound_source=source,
+        )
+    return SolveOutput(
+        chromosome=result.decoded.chromosome,
+        decoded=result.decoded,
+        report=result.report,
+        evaluations=result.evaluations,
+        runtime_s=result.runtime_s,
+        stop_reason=str(result.stats.get("stop_reason", "")),
+        lightpath_lower_bound=bound,
+        lower_bound_source=source,
+        optimality_certified=bool(result.stats.get("optimality_certified", False)),
+    )
+
+
 def _slot_config(
     config: RollingConfig,
     slot_index: int,
@@ -331,7 +420,16 @@ def run_rolling(
     config: RollingConfig,
     *,
     progress: Optional[Callable[[Dict[str, Any]], None]] = None,
+    bootstrap: Optional[SlotOutcome] = None,
 ) -> RollingResult:
+    """Chain one solver across the slots.
+
+    ``bootstrap`` reuses an already-computed slot 0 instead of solving it.
+    That is how the GA and the SA are compared: slot 0 brings the network up
+    from y0 and is excluded from every aggregate anyway, and the SA cannot
+    start from an infeasible state at all, so sharing it compares the two
+    re-optimizers rather than their ability to bootstrap.
+    """
     if config.infeasible_policy not in {"hold", "relax", "abort"}:
         raise ValueError(f"Unknown infeasible policy: {config.infeasible_policy}")
     started = perf_counter()
@@ -343,6 +441,19 @@ def run_rolling(
     aborted_at: Optional[int] = None
 
     for slot_index, raw in enumerate(instances):
+        if slot_index == 0 and bootstrap is not None:
+            outcomes.append(bootstrap)
+            previous = bootstrap
+            if progress is not None:
+                progress({
+                    "slot": 0, "status": bootstrap.status, "rho": bootstrap.rho,
+                    "lightpaths": bootstrap.total_lightpaths,
+                    "feasible": bootstrap.report.feasible,
+                    "reconfiguration_distance": bootstrap.report.reconfiguration_distance,
+                    "evaluations": bootstrap.evaluations,
+                    "runtime_s": 0.0, "shared_bootstrap": True,
+                })
+            continue
         if previous is None:
             rho = config.rho_policy.rho_for(slot_index, 0)
             instance = replace(
@@ -420,11 +531,11 @@ def _solve_slot(
     chain: str,
 ) -> SlotOutcome:
     ga_config = _slot_config(config, slot_index, churn, seeds)
-    result = StrictGAEngine(instance, ga_config).run()
+    result = _solve_once(instance, config, ga_config)
     notes: List[str] = []
     status = STATUS_SOLVED
 
-    if not result.best_report.feasible and config.infeasible_policy == "relax":
+    if not result.report.feasible and config.infeasible_policy == "relax":
         for attempt in range(1, config.max_relax_attempts + 1):
             relaxed_rho = min(
                 RHO_UNLIMITED,
@@ -437,31 +548,31 @@ def _solve_slot(
                 initial_state_hash="",
             )
             assign_hashes(relaxed)
-            retry = StrictGAEngine(
-                relaxed, replace(ga_config, seed=ga_config.seed + attempt)
-            ).run()
-            if retry.best_report.feasible:
+            retry = _solve_once(
+                relaxed, config, replace(ga_config, seed=ga_config.seed + attempt)
+            )
+            if retry.report.feasible:
                 notes.append(
                     f"relaxed rho {instance.rho} -> {relaxed_rho} on attempt {attempt}"
                 )
                 instance, result, status = relaxed, retry, STATUS_RELAXED
                 break
 
-    if not result.best_report.feasible and config.infeasible_policy == "abort":
+    if not result.report.feasible and config.infeasible_policy == "abort":
         return SlotOutcome(
             slot_index=slot_index,
             bootstrap=slot_index == 0 and config.rho_policy.bootstrap_unlimited,
             status=STATUS_ABORTED,
             rho=instance.rho,
             instance=instance,
-            chromosome=result.best_chromosome,
-            decoded=result.best_decoded,
-            report=result.best_report,
+            chromosome=result.chromosome,
+            decoded=result.decoded,
+            report=result.report,
             churn=churn,
             notes=["no feasible solution and infeasible_policy=abort"],
         )
 
-    if not result.best_report.feasible:
+    if not result.report.feasible:
         # Reached by "hold", and by "relax" once every retry has failed.  It
         # must not be conditional on the policy name: falling through here
         # with an infeasible result would chain the next slot from a
@@ -501,9 +612,7 @@ def _solve_slot(
 
     bound, source = lightpath_lower_bound(instance, ga_config.lower_bound_mode)
     gap = (
-        result.best_report.total_lightpaths - bound
-        if result.best_report.feasible
-        else None
+        result.report.total_lightpaths - bound if result.report.feasible else None
     )
     return SlotOutcome(
         slot_index=slot_index,
@@ -511,9 +620,9 @@ def _solve_slot(
         status=status,
         rho=instance.rho,
         instance=instance,
-        chromosome=result.best_chromosome,
-        decoded=result.best_decoded,
-        report=result.best_report,
+        chromosome=result.chromosome,
+        decoded=result.decoded,
+        report=result.report,
         churn=churn,
         evaluations=result.evaluations,
         generations=result.generations,

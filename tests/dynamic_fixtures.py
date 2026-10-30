@@ -51,3 +51,15 @@ def real_paths() -> DatasetPaths:
 requires_real_dataset = unittest.skipUnless(
     dataset_available(), "Generator dataset not available"
 )
+
+# The simulated-annealing comparison needs the sibling SA repository.
+SA_REPO = ROOT.parent / "Cross-Layer-Optimization_Hung_HUST"
+
+
+def sa_repo_available() -> bool:
+    return (SA_REPO / "src_hung" / "algorithms" / "SA.py").is_file()
+
+
+requires_sa_repo = unittest.skipUnless(
+    sa_repo_available(), "SA repository not available"
+)

@@ -38,7 +38,7 @@ from dynamic.metrics import (
 from dynamic.paths import ENV_VAR, load_dataset_paths
 from dynamic.peering import OpticalDistanceCache
 from dynamic.requests import load_requests
-from dynamic.study import METHODS, StudyInputs, run_id_for, run_method
+from dynamic.study import DEFAULT_METHODS, METHODS, StudyInputs, run_id_for, run_method
 from dynamic.timeline import Timeline
 from dynamic.topology import (
     DEFAULT_OPTICAL_K,
@@ -98,6 +98,7 @@ def task_fingerprint(args: argparse.Namespace, dataset_hash: str, idmap: str) ->
         "warm_start": not args.no_warm_start,
         "infeasible_policy": args.infeasible_policy,
         "mbb_transceiver_check": not args.no_mbb_transceivers,
+        "sa_repo": bool(args.sa_repo),
         "slots": args.slots,
         "implementation": _implementation_hashes(),
     }
@@ -110,7 +111,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--dataset-root", default=None, help=f"overrides ${ENV_VAR}")
     parser.add_argument("--study-dir", default=str(DEFAULT_STUDY_DIR))
     parser.add_argument("--timeline", default=None, help="timeline.json override")
-    parser.add_argument("--methods", type=parse_methods, default=list(METHODS))
+    parser.add_argument("--methods", type=parse_methods, default=list(DEFAULT_METHODS))
     parser.add_argument("--rho-ratios", type=parse_floats, default=[0.15])
     parser.add_argument("--safety-margins", type=parse_floats, default=[0.0])
     parser.add_argument("--seeds", type=parse_ints, default=[42])
@@ -128,6 +129,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--infeasible-policy", default="hold",
                         choices=("hold", "relax", "abort"))
     parser.add_argument("--no-warm-start", action="store_true")
+    parser.add_argument(
+        "--sa-repo",
+        default=None,
+        help="path to Cross-Layer-Optimization_Hung_HUST; required for --methods sa",
+    )
     parser.add_argument(
         "--no-mbb-transceivers",
         action="store_true",
@@ -183,6 +189,36 @@ def main(argv: Sequence[str] | None = None) -> int:
         timeline=timeline,
         dataset_hash=dataset_hash,
     )
+
+    if "sa" in args.methods and not args.sa_repo:
+        raise ValueError("--methods sa needs --sa-repo")
+
+    # One bootstrap for every solver.  Slot 0 brings the network up from y0
+    # and is excluded from every aggregate; the SA additionally cannot start
+    # from an infeasible state at all, so computing it once compares the two
+    # re-optimizers rather than their ability to bootstrap.
+    shared_bootstrap = None
+    if "sa" in args.methods:
+        print("computing the shared bootstrap slot", flush=True)
+        seed_run = run_method(
+            inputs,
+            "ga",
+            rho_ratio=args.rho_ratios[0],
+            safety_margin=args.safety_margins[0],
+            seed=args.seeds[0],
+            population=args.population,
+            eval_budget=args.eval_budget,
+            max_generations=args.generations,
+            profile=args.profile,
+            mbb_transceiver_check=not args.no_mbb_transceivers,
+            slot_count=1,
+        )
+        shared_bootstrap = seed_run.bootstrap_outcome
+        print(
+            f"  bootstrap: {shared_bootstrap.total_lightpaths} lightpaths, "
+            f"feasible={shared_bootstrap.report.feasible}",
+            flush=True,
+        )
 
     slot_rows: List[Dict[str, Any]] = []
     block_rows: List[Dict[str, Any]] = []
@@ -241,8 +277,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                         warm_start=not args.no_warm_start,
                         infeasible_policy=args.infeasible_policy,
                         mbb_transceiver_check=not args.no_mbb_transceivers,
+                        sa_repo=args.sa_repo,
+                        bootstrap=shared_bootstrap,
                         slot_count=args.slots,
-                        progress=progress if method == "ga" else None,
+                        progress=progress if method in ("ga", "sa") else None,
                     )
                     atomic_json(
                         task_file,

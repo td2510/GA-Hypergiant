@@ -1,5 +1,5 @@
 {
-  "created_utc": "2026-10-30T17:51:30.289873+00:00",
+  "created_utc": "2026-10-30T18:36:49.900179+00:00",
   "dataset_files": {
     "baseline_optical_lightpaths": "05a56ea310bda2893c0834a9370605c96384ff337a8b5199f64b8a5057a830b1",
     "candidate_ip_paths": "c4ecfb74c575d48d454bc5fa4aba88804b901b7cf53f9e99637d3c11ac15d583",
@@ -65,7 +65,9 @@
     0.3
   ],
   "seeds": [
-    42
+    42,
+    43,
+    44
   ],
   "timeline": {
     "horizon": 222.0,

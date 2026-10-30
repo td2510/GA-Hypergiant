@@ -43,7 +43,10 @@ from dynamic.simulator import AdmissionSimulator, config_from_counts
 from dynamic.timeline import Timeline
 from dynamic.topology import StaticTopology
 
-METHODS = ("ga", "greedy", "y0")
+METHODS = ("ga", "sa", "greedy", "y0")
+SOLVERS = ("ga", "sa")
+# "sa" is opt-in: it needs the sibling SA repository, which may not exist.
+DEFAULT_METHODS = ("ga", "greedy", "y0")
 
 
 @dataclass
@@ -73,6 +76,8 @@ class MethodRun:
     block_rows: List[Dict[str, Any]] = field(default_factory=list)
     summary: Dict[str, Any] = field(default_factory=dict)
     chain_fingerprint: str = ""
+    # Slot 0, so another solver can share it instead of bootstrapping itself.
+    bootstrap_outcome: Optional[SlotOutcome] = None
 
 
 def run_id_for(method: str, rho_ratio: float, safety_margin: float, seed: int) -> str:
@@ -82,10 +87,13 @@ def run_id_for(method: str, rho_ratio: float, safety_margin: float, seed: int) -
     )
 
 
-def _ga_plans(
+def _solver_plans(
     inputs: StudyInputs,
     slots: Sequence[SlotDemands],
     *,
+    solver: str,
+    sa_repo: Optional[str],
+    bootstrap: Optional[SlotOutcome],
     rho_ratio: float,
     safety_margin: float,
     seed: int,
@@ -116,6 +124,8 @@ def _ga_plans(
         for index, demands in enumerate(slots)
     ]
     config = RollingConfig(
+        solver=solver,
+        sa_repo=sa_repo,
         ga=StrictGAConfig(
             population_size=population,
             evaluation_budget=eval_budget,
@@ -130,7 +140,7 @@ def _ga_plans(
         warm_start=warm_start,
         infeasible_policy=infeasible_policy,
     )
-    result = run_rolling(instances, config, progress=progress)
+    result = run_rolling(instances, config, progress=progress, bootstrap=bootstrap)
     plans = [
         SlotPlan(
             lp_count=outcome.lightpath_counts,
@@ -179,11 +189,15 @@ def run_method(
     warm_start: bool = True,
     infeasible_policy: str = "hold",
     mbb_transceiver_check: bool = True,
+    sa_repo: Optional[str] = None,
+    bootstrap: Optional[SlotOutcome] = None,
     slot_count: Optional[int] = None,
     progress: Optional[Callable[[Dict[str, Any]], None]] = None,
 ) -> MethodRun:
     if method not in METHODS:
         raise ValueError(f"Unknown method {method!r}; expected one of {METHODS}")
+    if method == "sa" and not sa_repo:
+        raise ValueError("method='sa' needs sa_repo")
     from time import perf_counter
 
     started = perf_counter()
@@ -191,10 +205,13 @@ def run_method(
     outcomes: List[Optional[SlotOutcome]] = [None] * len(slots)
     chain = ""
 
-    if method == "ga":
-        plans, result = _ga_plans(
+    if method in SOLVERS:
+        plans, result = _solver_plans(
             inputs,
             slots,
+            solver=method,
+            sa_repo=sa_repo,
+            bootstrap=bootstrap,
             rho_ratio=rho_ratio,
             safety_margin=safety_margin,
             seed=seed,
@@ -211,12 +228,20 @@ def run_method(
         )
         outcomes = list(result.outcomes) + [None] * (len(slots) - len(result.outcomes))
         chain = result.chain_fingerprint
+        shared_bootstrap = result.outcomes[0] if result.outcomes else None
+        run_bootstrap = shared_bootstrap
     else:
         plans = _baseline_plans(inputs, slots, method)
+        run_bootstrap = None
 
     simulator = AdmissionSimulator(inputs.topology, usable_per_lp=inputs.usable_per_lp)
     identifier = run_id_for(method, rho_ratio, safety_margin, seed)
-    run = MethodRun(run_id=identifier, method=method, chain_fingerprint=chain)
+    run = MethodRun(
+        run_id=identifier,
+        method=method,
+        chain_fingerprint=chain,
+        bootstrap_outcome=run_bootstrap,
+    )
 
     for index, (demands, plan) in enumerate(zip(slots, plans)):
         config = config_from_counts(

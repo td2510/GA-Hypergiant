@@ -24,14 +24,19 @@ from dynamic.metrics import (
     write_csv,
 )
 from dynamic.peering import USABLE_PER_LIGHTPATH_GBPS, OpticalDistanceCache
-from dynamic.study import METHODS, StudyInputs, run_id_for, run_method
+from dynamic.study import METHODS, SOLVERS, StudyInputs, run_id_for, run_method
 
 from tests.dynamic_fixtures import (
+    SA_REPO,
     mini_paths,
     mini_stream,
     mini_timeline,
     mini_topology,
+    requires_sa_repo,
 )
+
+# The methods every test can run; "sa" needs the sibling repository.
+BASE_METHODS = ("ga", "greedy", "y0")
 
 
 def inputs():
@@ -192,7 +197,7 @@ class StudyTests(unittest.TestCase):
         cls.inputs = inputs()
         cls.runs = {
             method: run_method(cls.inputs, method, rho_ratio=0.2, **SMALL)
-            for method in METHODS
+            for method in BASE_METHODS
         }
 
     def test_run_id_encodes_the_configuration(self):
@@ -201,6 +206,35 @@ class StudyTests(unittest.TestCase):
     def test_unknown_method_raises(self):
         with self.assertRaises(ValueError):
             run_method(self.inputs, "milp")
+
+    def test_sa_requires_its_repository(self):
+        with self.assertRaises(ValueError) as caught:
+            run_method(self.inputs, "sa", **SMALL)
+        self.assertIn("sa_repo", str(caught.exception))
+
+    @requires_sa_repo
+    def test_sa_runs_and_shares_the_bootstrap(self):
+        ga = run_method(self.inputs, "ga", rho_ratio=0.2, **SMALL)
+        self.assertIsNotNone(ga.bootstrap_outcome)
+        sa = run_method(
+            self.inputs,
+            "sa",
+            rho_ratio=0.2,
+            sa_repo=str(SA_REPO),
+            bootstrap=ga.bootstrap_outcome,
+            **SMALL,
+        )
+        self.assertEqual(len(ga.slot_rows), len(sa.slot_rows))
+        # Sharing slot 0 is the point: it is excluded from every aggregate and
+        # the SA cannot bootstrap itself from an infeasible state.
+        self.assertEqual(
+            ga.slot_rows[0]["lightpaths"], sa.slot_rows[0]["lightpaths"]
+        )
+        self.assertAlmostEqual(
+            float(ga.summary["offered_gbps_hours"]),
+            float(sa.summary["offered_gbps_hours"]),
+            places=6,
+        )
 
     def test_every_method_produces_a_row_per_slot(self):
         for method, run in self.runs.items():
