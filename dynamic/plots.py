@@ -331,18 +331,44 @@ def plot_safety_pareto(run_rows: Sequence[Dict[str, Any]], output: Path):
     if len({_number(row, "safety_margin") for row in ga}) < 2:
         return None
     ga.sort(key=lambda row: _number(row, "safety_margin"))
+    # A margin so large that the network cannot be built is not a point on the
+    # trade-off curve; joining it to the front would draw a smooth line down to
+    # a configuration that does not exist.
+    front = [row for row in ga if not int(_number(row, "slots_held"))]
+    collapsed = [row for row in ga if int(_number(row, "slots_held"))]
+
     figure, axis = plt.subplots(figsize=(8.2, 5.4))
-    axis.plot(
-        [_number(row, "mean_lightpaths") for row in ga],
-        [_number(row, "blocking_rate_volume") for row in ga],
-        marker="o", markersize=6.0, linewidth=2.0, color=METHOD_COLOR["ga"],
-    )
+    if front:
+        axis.plot(
+            [_number(row, "mean_lightpaths") for row in front],
+            [_number(row, "blocking_rate_volume") for row in front],
+            marker="o", markersize=6.0, linewidth=2.0, color=METHOD_COLOR["ga"],
+            label="Đánh đổi khả thi",
+        )
+    if collapsed:
+        axis.scatter(
+            [_number(row, "mean_lightpaths") for row in collapsed],
+            [_number(row, "blocking_rate_volume") for row in collapsed],
+            marker="x", s=90, linewidths=2.2, color=C_BLOCKED,
+            label="Biên quá lớn — mạng không dựng nổi",
+        )
+        axis.legend(loc="center right", frameon=False, fontsize=9)
     for row in ga:
+        held = int(_number(row, "slots_held"))
         axis.annotate(
             f"s={_number(row, 'safety_margin'):.2f}",
             xy=(_number(row, "mean_lightpaths"), _number(row, "blocking_rate_volume")),
             xytext=(0, 8), textcoords="offset points", fontsize=8, ha="center",
         )
+        if held:
+            # A collapsed point is not a trade-off, it is a configuration the
+            # network could not build at all; it must not read as one.
+            axis.annotate(
+                f"{held} held",
+                xy=(_number(row, "mean_lightpaths"), _number(row, "blocking_rate_volume")),
+                xytext=(0, -16), textcoords="offset points",
+                fontsize=8, ha="center", color=C_BLOCKED,
+            )
     axis.set_xlabel("Số lightpath trung bình")
     axis.set_ylabel("Tỉ lệ chặn (theo tải)")
     axis.grid(alpha=0.25)

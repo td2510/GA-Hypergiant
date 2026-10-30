@@ -7,7 +7,31 @@ khi request đến/rời tự nhiên (blocking được đo).
 
 File này là điểm resume nếu phiên làm việc bị ngắt giữa chừng.
 
-## ⏸ ĐIỂM DỪNG — tiếp tục từ đây
+## ✅ HOÀN TẤT — kết quả ở [RESULTS.md](RESULTS.md)
+
+Toàn bộ M0–M8 đã xong. Lưới đầy đủ đã chạy: quét ρ (5 giá trị × 3 seed) và
+quét biên an toàn (6 giá trị). Bảng kết quả, hình và phần tái lập nằm trong
+[RESULTS.md](RESULTS.md); luồng dữ liệu và cách tạo input nằm trong
+[DYNAMIC_DATA_FLOW.md](DYNAMIC_DATA_FLOW.md).
+
+Ba kết quả chính:
+
+1. **GA tốt hơn tham lam trên cả hai trục**: ít hơn 9.3 % lightpath và chặn ít
+   hơn 40 % lưu lượng. Không tái tối ưu thì chặn **54.8 %**.
+2. **ρ bão hoà tại `r = 0.15`**; `r = 0.20` và `0.30` cho kết quả giống hệt
+   nhau tới từng con số. Dưới `r = 0.10` có một vùng chuyển tiếp mà kết quả
+   phụ thuộc seed (3.91 %–14.88 %), nên **một seed sẽ cho kết luận sai**.
+3. **Biên an toàn là đòn bẩy mạnh**: `+7 %` lightpath giảm `−53 %` blocking,
+   nhưng **sụp đổ hoàn toàn** từ `s ≥ 0.20`.
+
+### Đính chính một kết luận trung gian
+
+Báo cáo giữa chừng kết luận "biên an toàn hầu như không mua được gì". Sai —
+phép so đó chạy **khi ràng buộc MBB-transceiver còn bật**, ở đó biên an toàn
+làm tăng lightpath nên làm chặt chính ràng buộc đó, hai hiệu ứng triệt tiêu
+nhau. Với mô hình paper, biên an toàn rất hiệu quả (Bảng 3 trong RESULTS.md).
+
+## ⏸ Điểm dừng cũ (đã vượt qua)
 
 Tạm dừng ngày 2026-10-30. **Toàn bộ code đã xong và commit (14 commit), 298
 test xanh, cây git sạch.** Pipeline chạy được đầu-cuối trên dữ liệu thật và đã
@@ -121,7 +145,7 @@ toàn phát biểu bằng Gbps·đơn-vị-thời-gian, không phải số reque
 | **M5** | `dynamic/simulator.py` + test bảo toàn | ✅ **xong** |
 | **M6** | `strict_rolling.py` + `strict_warm_start.py` + baselines + metrics + runner | ✅ **xong** |
 | **M7** | `strict_ga.py`: lower bound, biên an toàn, warm-start, churn hook | ✅ **xong** (gộp vào M6a vì M6 phụ thuộc) |
-| **M8** | Biểu đồ + quét `r`/`s` + lưới đầy đủ | 🔄 biểu đồ xong, pilot xong, **đang xử lý slot `held`** |
+| **M8** | Biểu đồ + quét `r`/`s` + lưới đầy đủ | ✅ **xong** — xem [RESULTS.md](RESULTS.md) |
 
 ## M0 — đã làm gì
 
