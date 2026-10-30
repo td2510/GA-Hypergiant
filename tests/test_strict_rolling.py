@@ -383,6 +383,32 @@ class FallbackTests(unittest.TestCase):
         self.assertEqual(STATUS_ABORTED, result.outcomes[-1].status)
         self.assertEqual(2, len(result.outcomes))
 
+    def test_no_slot_is_ever_reported_solved_while_infeasible(self):
+        # The chain must never continue from a configuration that was not
+        # realisable, under any policy.
+        for policy in ("hold", "relax"):
+            config = replace(
+                rolling_config(infeasible_policy=policy),
+                rho_policy=RhoPolicy(ratio=0.0, minimum=1),
+            )
+            result = run_rolling(self.impossible(), config)
+            for outcome in result.outcomes:
+                with self.subTest(policy=policy, slot=outcome.slot_index):
+                    if outcome.status == STATUS_SOLVED:
+                        self.assertTrue(outcome.report.feasible)
+
+    def test_relax_falls_back_to_hold_when_every_retry_fails(self):
+        config = replace(
+            rolling_config(infeasible_policy="relax"),
+            rho_policy=RhoPolicy(ratio=0.0, minimum=1),
+            relax_rho_factor=1.0,  # retrying at the same budget cannot help
+            max_relax_attempts=1,
+        )
+        result = run_rolling(self.impossible(), config)
+        second = result.outcomes[1]
+        self.assertEqual(STATUS_HELD, second.status)
+        self.assertEqual(0, second.report.reconfiguration_distance)
+
     def test_relax_retries_with_a_larger_budget(self):
         config = replace(
             rolling_config(infeasible_policy="relax"),

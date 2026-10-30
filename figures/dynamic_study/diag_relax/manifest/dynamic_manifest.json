@@ -1,0 +1,71 @@
+{
+  "created_utc": "2026-10-30T11:08:29.212484+00:00",
+  "dataset_files": {
+    "baseline_optical_lightpaths": "05a56ea310bda2893c0834a9370605c96384ff337a8b5199f64b8a5057a830b1",
+    "candidate_ip_paths": "c4ecfb74c575d48d454bc5fa4aba88804b901b7cf53f9e99637d3c11ac15d583",
+    "candidate_optical_paths": "508427277cdb566491f9829e6f3625f8bfc7a33e6c3d219d0099cb32f1dd8813",
+    "cdn_peering": "4438aa8787d0a5123fd13c23d15052d2acc4aeb43562bce994855356e8eab2f6",
+    "dynamic_requests": "cb9f31a5a07ee109d83b3f4a53216e0e72f724723655908c1f566442381dda4b",
+    "end_user_mapping": "53dfcd3f0b2ea232777d9cd36d6e79b39def8096052c2e3b4ba46d99f5087b28",
+    "h_snapshot_demands": "1d584a78a7fede9e3fbc1b0f5533966b8a8469428da1b7db696efc6bc9241ca8",
+    "initial_lightpath_loads": "dcd40db3a01f7bcede995c587c9fd2d71deb3c826dcfcc33652d5ab29d4e5089",
+    "initial_routing": "c5a700fe884938e9ad9a701f238eaa5d30134766734ec57992af4b5dfa15dad6",
+    "ip_links": "1f43bc3514de0174dcb34a0f741170e10dea4350a0467002c18715f5e55eb28f",
+    "ip_nodes": "ba138e5f1c3eb8347567ea214b2df95fd348fb49ff67b9f4620879c2c221451c",
+    "ip_optical": "d3176e0c6baafc959790d65fba7422af9f6121e7cbf65c8f5da0211ba3cecb72",
+    "optical_links": "2292ed97cd5002069ea56c50efffb736056a2932f34460c51d6e379eaa99502f",
+    "optical_nodes": "fb04f58ad51f8d37c7670deba98f66154cb54c2a62156c3a1587869760a227bd",
+    "snapshot_windows": "859ee5a0f8b7b3df91890ada9cf269c6e6d13945c607dfa54184ad700924c9ae"
+  },
+  "dataset_hash": "d1bbac9e94fbc2d06c0ff2eb347cb7d77b15eaae40dc52c4da9aa8895523b8c4",
+  "dataset_root": "D:\\workspace\\Hypergiant-isp\\Cross-Layer-Optimization_Data_Gen\\Data_Generation\\Output",
+  "fingerprint": {
+    "dataset_hash": "d1bbac9e94fbc2d06c0ff2eb347cb7d77b15eaae40dc52c4da9aa8895523b8c4",
+    "eval_budget": 3000,
+    "generations": 2000,
+    "id_map_digest": "bb883a7c721957c660b5c1b425fc661138631608b6b07fa7a50a824e0e79f57d",
+    "implementation": {
+      "strict_decoder.py": "c7e11fd1c608f1e0b2be9f78df8e935cf6544dea2244263d1f1ffa50a40f6a05",
+      "strict_eon.py": "e6adc88d9efc44c825847080c453b69d46270ff44720fbdd3fc1fe57c2d84aa2",
+      "strict_ga.py": "fc5c22d86542ceffb0ab99427a622d535f24f2fc5ec8b96df1200cdc5464bb1e",
+      "strict_rolling.py": "6ab5d017463256aa823687e4c2a04dd19d2102ff7ecc4211efef479d47f87a1e",
+      "strict_warm_start.py": "cf5eb9db59ca15cf4670c57d6e11c8e38c6b12a80207b2b908c61874418e8b9e"
+    },
+    "infeasible_policy": "relax",
+    "optical_k": 3,
+    "optical_stretch_max": 2.0,
+    "population": 20,
+    "profile": "complete",
+    "reconfiguration_gamma": 0.0,
+    "reroute_delta": 0.0,
+    "slots": null,
+    "warm_start": true
+  },
+  "id_map_digest": "bb883a7c721957c660b5c1b425fc661138631608b6b07fa7a50a824e0e79f57d",
+  "implementation_files": [
+    "strict_ga.py",
+    "strict_decoder.py",
+    "strict_eon.py",
+    "strict_warm_start.py",
+    "strict_rolling.py"
+  ],
+  "methods": [
+    "ga"
+  ],
+  "rho_ratios": [
+    0.1,
+    0.2
+  ],
+  "safety_margins": [
+    0.1
+  ],
+  "seeds": [
+    42
+  ],
+  "timeline": {
+    "horizon": 222.0,
+    "minutes_per_unit": 15.0,
+    "warmup": 126.0,
+    "window": 8.0
+  }
+}

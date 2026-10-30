@@ -461,7 +461,13 @@ def _solve_slot(
             notes=["no feasible solution and infeasible_policy=abort"],
         )
 
-    if not result.best_report.feasible and config.infeasible_policy == "hold":
+    if not result.best_report.feasible:
+        # Reached by "hold", and by "relax" once every retry has failed.  It
+        # must not be conditional on the policy name: falling through here
+        # with an infeasible result would chain the next slot from a
+        # configuration that was never realisable, which is the one thing the
+        # controller exists to prevent.
+        #
         # Keep running the configuration we already had.  Every baseline gene
         # carries an exact slot, so the decoder reuses all of them: q+ = q- = 0
         # and no rho or MBB violation.  What can remain is a capacity shortfall,
