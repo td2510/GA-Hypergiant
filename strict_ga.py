@@ -17,6 +17,12 @@ from strict_eon import (
 )
 
 
+# One transceiver over a router's limit outweighs any plausible lightpath
+# saving, so the surrogate always prefers a feasible shape to a cheaper
+# infeasible one.  Integer, so the leading score term stays exact.
+TRANSCEIVER_EXCESS_PENALTY = 1000
+
+
 @dataclass
 class StrictGAConfig:
     population_size: int = 80
@@ -156,6 +162,7 @@ class StrictGAEngine:
         # Hitting the lightpath bound is only rank-optimality when nothing else
         # is priced into the objective.
         self._lightpath_only = instance.objective_weights.is_lightpath_only
+        self._transceiver_limits = instance.transceivers
         self.best_chromosome: Optional[StrictChromosome] = None
         self.best_decoded: Optional[DecodedSolution] = None
         self.best_report: Optional[ConstraintReport] = None
@@ -727,19 +734,51 @@ class StrictGAEngine:
             if source in self.operator_stats:
                 self.operator_stats[source]["generated"] = self.operator_stats[source].get("generated", 0) + 1
 
+    def _transceiver_pressure(self, required: Dict[int, int]) -> Dict[int, int]:
+        """Transceivers each node would terminate under ``required``."""
+        usage: Dict[int, int] = {}
+        arcs = self.instance.ip_arcs
+        for arc, count in required.items():
+            u, v = arcs[arc]
+            usage[u] = usage.get(u, 0) + count
+            usage[v] = usage.get(v, 0) + count
+        return usage
+
+    def _transceiver_excess(self, required: Dict[int, int]) -> int:
+        if not self._transceiver_limits:
+            return 0
+        total = 0
+        for node, used in self._transceiver_pressure(required).items():
+            limit = self._transceiver_limits.get(node)
+            if limit is not None and used > limit:
+                total += used - limit
+        return total
+
     def _surrogate_score(self, chrom: StrictChromosome) -> Tuple[int, int, float]:
         return self._surrogate_score_from_loads(chrom, self._route_loads(chrom))
 
     def _surrogate_score_from_loads(self, chrom: StrictChromosome,
                                     loads: Dict[int, float]) -> Tuple[int, int, float]:
         required = self._required_from_loads(loads)
+        # Transceiver excess is folded into the leading term rather than put
+        # ahead of it, because several operators gate on `score[0] <
+        # current[0]` meaning "this costs strictly less"; a separate leading
+        # field would make that comparison 0 < 0 and silently reject every
+        # proposal.  Without the term the operators are blind to the one
+        # constraint a minimum-lightpath solution actually breaks here: repair
+        # lands on 260 lightpaths with no capacity violation at all and nine
+        # transceivers too many at a single hub, and nothing in the search
+        # would ever steer traffic around it.  The term is identically zero
+        # when no limits are configured, so every single-period instance
+        # scores exactly as before.
+        excess = self._transceiver_excess(required)
         baseline = Counter(g.ip_arc for g in self.instance.baseline.lightpaths)
         additions = sum(max(0, count - baseline.get(arc, 0)) for arc, count in required.items())
         delay = 0.0
         for d_idx, route_idx in enumerate(chrom.routing_genes):
             if 0 <= route_idx < len(self.instance.demand_paths[d_idx]):
                 delay += self.instance.demands[d_idx].bandwidth * (len(self.instance.demand_paths[d_idx][route_idx]) - 1)
-        return sum(required.values()), additions, delay
+        return sum(required.values()) + TRANSCEIVER_EXCESS_PENALTY * excess, additions, delay
 
     def _incremental_loads(self, loads: Dict[int, float], demand_index: int,
                            old_route: int, new_route: int) -> Dict[int, float]:
@@ -762,9 +801,32 @@ class StrictGAEngine:
     def _target_arcs(self, chrom: StrictChromosome) -> List[int]:
         loads = self._route_loads(chrom)
         capacity = self.instance.capacity
+        if not self._transceiver_limits:
+            return sorted(
+                loads,
+                key=lambda arc: (loads[arc] - max(0, math.ceil(loads[arc] / capacity) - 1) * capacity, -loads[arc], arc),
+            )
+        # Arcs touching an over-subscribed router come first: that is where a
+        # reroute can remove a violation rather than merely shave cost.
+        usage = self._transceiver_pressure(self._required_from_loads(loads))
+        over = {
+            node: used - limit
+            for node, limit in self._transceiver_limits.items()
+            if (used := usage.get(node, 0)) > limit
+        }
+
+        def pressure(arc: int) -> int:
+            u, v = self.instance.ip_arcs[arc]
+            return max(over.get(u, 0), over.get(v, 0))
+
         return sorted(
             loads,
-            key=lambda arc: (loads[arc] - max(0, math.ceil(loads[arc] / capacity) - 1) * capacity, -loads[arc], arc),
+            key=lambda arc: (
+                -pressure(arc),
+                loads[arc] - max(0, math.ceil(loads[arc] / capacity) - 1) * capacity,
+                -loads[arc],
+                arc,
+            ),
         )
 
     def _mutate_guided(self, chrom: StrictChromosome) -> StrictChromosome:

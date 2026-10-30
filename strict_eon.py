@@ -139,6 +139,13 @@ class ConstraintReport:
             + self.reconfiguration_violations
             + self.decode_failures
             + self.capacity_excess / 80.0
+            # Magnitude gradient, the same role capacity_excess plays above.
+            # Without it a hub over its limit by nine transceivers ranks
+            # identically to the same hub over by one, so selection cannot
+            # tell an almost-repaired solution from a hopeless one and the
+            # population drifts.  Zero whenever no limits are configured.
+            + self.transceiver_excess / 10.0
+            + self.mbb_transceiver_excess / 10.0
         )
 
     @property
