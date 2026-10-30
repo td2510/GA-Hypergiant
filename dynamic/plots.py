@@ -291,16 +291,34 @@ def plot_rho_sweep(run_rows: Sequence[Dict[str, Any]], output: Path):
         ("total_reconfiguration", "Tổng q⁺+q⁻"),
         ("lightpath_hours", "Lightpath-giờ"),
     )
+    held = [int(_number(row, "slots_held")) for row in ga]
     figure, axes = plt.subplots(2, 2, figsize=(11.5, 7.2), sharex=True)
     for axis, (key, label) in zip(axes.flat, panels):
-        axis.plot(ratios, [_number(row, key) for row in ga], marker="o",
-                  markersize=5.5, linewidth=2.2, color=METHOD_COLOR["ga"])
+        values = [_number(row, key) for row in ga]
+        axis.plot(ratios, values, marker="o", markersize=5.5, linewidth=2.2,
+                  color=METHOD_COLOR["ga"])
+        # A chain containing held slots is not "rho = r|L|" but "rho = r|L|
+        # where it was achievable", so the count has to travel with the point.
+        for ratio, value, count in zip(ratios, values, held):
+            if count:
+                axis.annotate(
+                    f"{count} held",
+                    xy=(ratio, value), xytext=(0, -14),
+                    textcoords="offset points", ha="center",
+                    fontsize=8, color=C_BLOCKED,
+                )
         axis.set_ylabel(label)
         axis.grid(alpha=0.25)
     for axis in axes[-1]:
         axis.set_xlabel("r  (ρ = ⌈r·|L|⌉)")
-    figure.suptitle("Ảnh hưởng của ngân sách tái cấu hình ρ", y=0.995)
-    figure.tight_layout(rect=(0, 0, 1, 0.92))
+    note = (
+        "điểm có nhãn 'held' chứa slot không tái cấu hình được trong ρ"
+        if any(held)
+        else "mọi slot đều tái cấu hình được trong ρ"
+    )
+    figure.suptitle(f"Ảnh hưởng của ngân sách tái cấu hình ρ\n{note}", y=0.995,
+                    fontsize=11)
+    figure.tight_layout(rect=(0, 0, 1, 0.90))
     output.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(output, dpi=FACET_DPI)
     plt.close(figure)
