@@ -11,7 +11,10 @@ from time import perf_counter
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from strict_decoder import SpectrumDecoder, StrictValidator
-from strict_eon import ConstraintReport, DecodedSolution, LightpathGene, StrictChromosome, StrictInstance
+from strict_eon import (
+    ConstraintReport, DecodedSolution, LightpathGene, StrictChromosome, StrictInstance,
+    lightpath_lower_bound,
+)
 
 
 @dataclass
@@ -38,6 +41,24 @@ class StrictGAConfig:
     checkpoint_evaluations: Tuple[int, ...] = ()
     guided_seed_budget: int = 40
     max_surrogate_proposals: int = 12
+    # --- rolling extensions; every default reproduces the single-period run.
+    # Headroom reserved by repair, as a fraction of lightpath capacity.  The
+    # point of a dynamic run is that provisioning exactly ceil(load/C) leaves a
+    # configuration with no room for the requests that arrive before the next
+    # re-optimization.
+    capacity_safety_margin: float = 0.0
+    lower_bound_mode: str = "auto"
+    # Chromosomes projected from the previous slot.  Empty consumes no random
+    # draws at all, so a default run's stream is unchanged.
+    warm_start_seeds: Tuple[StrictChromosome, ...] = field(default=(), repr=False)
+    warm_start_policy: str = "elite"
+    retain_final_population: bool = False
+    # Measured demand churn versus the previous slot, in [0, 1].  None leaves
+    # the stagnation ladder exactly as it was.
+    churn_ratio: Optional[float] = None
+    churn_mutation_gain: float = 0.6
+    churn_immigrant_gain: float = 0.5
+    churn_immigrant_floor: float = 0.0
     # Periodic checkpoints are time based: serialising a large decoded-cache
     # every few generations dominated the previous long runs.
     checkpoint_interval: int = 50
@@ -91,6 +112,12 @@ class StrictGAResult:
     checkpoint_io_s: float
     wall_clock_s: float
     validator_calls: int
+    lower_bound_source: str = ""
+    # True only when the incumbent is rank-optimal, which requires the
+    # objective to be lightpath-only; ``optimality_certified`` keeps its
+    # narrower meaning of "attains the proven lightpath lower bound".
+    objective_certified: bool = False
+    final_population: List[StrictChromosome] = field(default_factory=list)
 
 
 class StrictGAEngine:
@@ -119,7 +146,16 @@ class StrictGAEngine:
         # of RAM and made checkpoints unnecessarily large.  The incumbent is
         # retained separately with its full decoded allocation.
         self.cache: Dict[Tuple[object, ...], ConstraintReport] = {}
-        self.lightpath_lower_bound = max(0, len(instance.baseline.lightpaths) - instance.rho)
+        if not 0.0 <= self.cfg.capacity_safety_margin < 1.0:
+            raise ValueError(
+                f"capacity_safety_margin must be in [0, 1): {self.cfg.capacity_safety_margin}"
+            )
+        self.lightpath_lower_bound, self.lower_bound_source = lightpath_lower_bound(
+            instance, self.cfg.lower_bound_mode
+        )
+        # Hitting the lightpath bound is only rank-optimality when nothing else
+        # is priced into the objective.
+        self._lightpath_only = instance.objective_weights.is_lightpath_only
         self.best_chromosome: Optional[StrictChromosome] = None
         self.best_decoded: Optional[DecodedSolution] = None
         self.best_report: Optional[ConstraintReport] = None
@@ -220,12 +256,17 @@ class StrictGAEngine:
             self.best_decoded = decoded
             self.best_report = report
             source = self._candidate_sources.get(key)
-            if source:
-                self.operator_stats[source]["best_improving"] += 1
+            # A source outside operator_stats (a warm-start seed) must not
+            # crash the incumbent update.
+            stats = self.operator_stats.get(source) if source else None
+            if stats is not None:
+                stats["best_improving"] += 1
         source = self._candidate_sources.get(key)
-        if source and report.feasible:
-            self.operator_stats[source]["feasible"] += 1
-        if (report.feasible and report.total_lightpaths == self.lightpath_lower_bound
+        stats = self.operator_stats.get(source) if source else None
+        if stats is not None and report.feasible:
+            stats["feasible"] += 1
+        if (self._lightpath_only and report.feasible
+                and report.total_lightpaths == self.lightpath_lower_bound
                 and self.evaluations_to_bound is None):
             self.evaluations_to_bound = self.full_evaluations
             self.runtime_to_bound_s = self._elapsed()
@@ -246,6 +287,11 @@ class StrictGAEngine:
             "lightpath_lower_bound": self.lightpath_lower_bound,
             "gap_to_lower_bound": report.total_lightpaths - self.lightpath_lower_bound if report.feasible else None,
             "optimality_certified": report.feasible and report.total_lightpaths == self.lightpath_lower_bound,
+            "objective_certified": (
+                self._lightpath_only and report.feasible
+                and report.total_lightpaths == self.lightpath_lower_bound
+            ),
+            "lower_bound_source": self.lower_bound_source,
             "evaluations_to_bound": self.evaluations_to_bound,
             "runtime_to_bound_s": self.runtime_to_bound_s,
         }
@@ -267,7 +313,8 @@ class StrictGAEngine:
                 return False
         if self.cfg.evaluation_budget is not None and self.full_evaluations >= self.cfg.evaluation_budget:
             return False
-        if (self.cfg.stop_on_bound and self.best_report is not None and self.best_report.feasible
+        if (self.cfg.stop_on_bound and self._lightpath_only and self.best_report is not None
+                and self.best_report.feasible
                 and self.best_report.total_lightpaths == self.lightpath_lower_bound):
             return False
         return True
@@ -387,12 +434,24 @@ class StrictGAEngine:
             checkpoint_io_s=self.checkpoint_io_s,
             wall_clock_s=self._wall_elapsed(),
             validator_calls=self.validator_calls,
+            lower_bound_source=self.lower_bound_source,
+            objective_certified=(
+                self._lightpath_only and self.best_report.feasible and gap == 0
+            ),
+            # Only retained on request: a few hundred chromosomes per slot
+            # would otherwise ride along in every pickled result.
+            final_population=(
+                [chrom.copy() for chrom in population]
+                if self.cfg.retain_final_population
+                else []
+            ),
         )
 
     def _initial_population(self) -> List[StrictChromosome]:
         baseline = self._repair(self.instance.baseline.copy())
         population = [baseline]
         seen = {self.instance.chromosome_key(population[0])}
+        self._seed_warm_start(population, seen)
         demand_count = len(self.instance.demands)
         if self.cfg.profile in {"complete", "lightpath_beam"}:
             seed_operators = ("guided", "grouped") if self.cfg.profile == "complete" else ("lightpath_move", "beam_search")
@@ -445,6 +504,28 @@ class StrictGAEngine:
             seen.add(self.instance.chromosome_key(child))
         return population
 
+    def _seed_warm_start(self, population: List[StrictChromosome], seen: set) -> None:
+        """Insert chromosomes projected from the previous slot.
+
+        Returns before touching ``self.rng`` when there are no seeds, so a
+        default run draws exactly the random sequence it always did.  Each seed
+        is repaired against *this* slot's demands, which prunes lightpaths left
+        over from demands that have since departed.
+        """
+        if not self.cfg.warm_start_seeds:
+            return
+        limit = max(1, self.cfg.population_size - 1)
+        if self.cfg.warm_start_policy == "replace":
+            limit = max(1, int(0.75 * self.cfg.population_size))
+        for seed in self.cfg.warm_start_seeds[:limit]:
+            child = self._repair(seed.copy())
+            key = self.instance.chromosome_key(child)
+            if key in seen:
+                continue
+            self._mark_candidate(child, "warm_start")
+            population.append(child)
+            seen.add(key)
+
     def _route_loads(self, chrom: StrictChromosome) -> Dict[int, float]:
         key = tuple(chrom.routing_genes)
         cached = self._routing_load_cache.get(key)
@@ -463,16 +544,31 @@ class StrictGAEngine:
         self._routing_load_cache[key] = dict(loads)
         return loads
 
-    def _required_counts(self, chrom: StrictChromosome) -> Dict[int, int]:
-        loads = self._route_loads(chrom)
-        # Match the validator's 1e-9 capacity tolerance.  Without it, a load
-        # represented as 80.00000000000001 could spuriously require two
-        # lightpaths even though it is feasible on one 80-Gbps lightpath.
+    def _required_from_loads(self, loads: Dict[int, float]) -> Dict[int, int]:
+        """Lightpaths each arc needs.  Shared by repair and the surrogate.
+
+        The two used to carry identical inline copies of this expression; a
+        drift between them would change every search trajectory silently.
+        """
+        if self.cfg.capacity_safety_margin <= 0.0:
+            # Match the validator's 1e-9 capacity tolerance.  Without it, a
+            # load represented as 80.00000000000001 could spuriously require
+            # two lightpaths even though it is feasible on one 80-Gbps
+            # lightpath.
+            return {
+                arc: max(0, math.ceil((load - 1e-9) / self.instance.capacity))
+                for arc, load in loads.items()
+                if load > 1e-9
+            }
+        effective = self.instance.capacity * (1.0 - self.cfg.capacity_safety_margin)
         return {
-            arc: max(0, math.ceil((load - 1e-9) / self.instance.capacity))
+            arc: max(0, math.ceil((load - 1e-9) / effective))
             for arc, load in loads.items()
             if load > 1e-9
         }
+
+    def _required_counts(self, chrom: StrictChromosome) -> Dict[int, int]:
+        return self._required_from_loads(self._route_loads(chrom))
 
     @staticmethod
     def _gene_key(gene: LightpathGene) -> Tuple[int, int, Optional[int]]:
@@ -636,10 +732,7 @@ class StrictGAEngine:
 
     def _surrogate_score_from_loads(self, chrom: StrictChromosome,
                                     loads: Dict[int, float]) -> Tuple[int, int, float]:
-        required = {
-            arc: max(0, math.ceil((load - 1e-9) / self.instance.capacity))
-            for arc, load in loads.items() if load > 1e-9
-        }
+        required = self._required_from_loads(loads)
         baseline = Counter(g.ip_arc for g in self.instance.baseline.lightpaths)
         additions = sum(max(0, count - baseline.get(arc, 0)) for arc, count in required.items())
         delay = 0.0
@@ -994,11 +1087,29 @@ class StrictGAEngine:
         if stagnant >= 6 * self.cfg.stagnation_window:
             mutation = max(mutation, 0.90)
             immigrants = self.cfg.max_immigrant_fraction
-        return min(0.95, mutation), min(self.cfg.max_immigrant_fraction, immigrants)
+        mutation = min(0.95, mutation)
+        immigrants = min(self.cfg.max_immigrant_fraction, immigrants)
+        if self.cfg.churn_ratio is None:
+            return mutation, immigrants
+        # Churn only ever raises the floor, so it can strengthen exploration
+        # but never weaken the stagnation response.
+        churn = min(1.0, max(0.0, self.cfg.churn_ratio))
+        mutation = min(
+            0.95,
+            max(mutation, self.cfg.mutation_rate * (1.0 + self.cfg.churn_mutation_gain * churn)),
+        )
+        immigrants = min(
+            self.cfg.max_immigrant_fraction,
+            max(immigrants, self.cfg.immigrant_fraction * (1.0 + self.cfg.churn_immigrant_gain * churn)),
+        )
+        return mutation, immigrants
 
     def _immigrant_count(self, stagnant: int, fraction: float) -> int:
         if stagnant < self.cfg.stagnation_window:
-            return 0
+            if self.cfg.churn_ratio is None or self.cfg.churn_immigrant_floor <= 0.0:
+                return 0
+            churn = min(1.0, max(0.0, self.cfg.churn_ratio))
+            return int(self.cfg.population_size * self.cfg.churn_immigrant_floor * churn)
         count = max(1, int(self.cfg.population_size * fraction))
         if self.cfg.restart_interval > 0 and stagnant % self.cfg.restart_interval == 0:
             count = max(count, self.cfg.population_size // 2)

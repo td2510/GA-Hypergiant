@@ -54,10 +54,10 @@
     "surrogate_proposals": 0,
     "stop_reason": "generation_limit",
     "budget_completed": false,
-    "lightpath_lower_bound": 0,
-    "gap_to_lower_bound": 1,
-    "optimality_certified": false,
-    "evaluations_to_bound": null,
+    "lightpath_lower_bound": 1,
+    "gap_to_lower_bound": 0,
+    "optimality_certified": true,
+    "evaluations_to_bound": 1,
     "history_best_rank": [
       [
         0.0,

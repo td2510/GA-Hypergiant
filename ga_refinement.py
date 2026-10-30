@@ -18,7 +18,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from strict_decoder import StrictValidator
-from strict_eon import DecodedSolution, LightpathAllocation, LightpathGene, StrictChromosome, StrictInstance, load_instance
+from strict_eon import (
+    DecodedSolution, LightpathAllocation, LightpathGene, StrictChromosome, StrictInstance,
+    lightpath_lower_bound, load_instance,
+)
 from strict_ga import StrictGAConfig, StrictGAEngine, StrictGAResult
 
 
@@ -197,7 +200,9 @@ def result_row(result: StrictGAResult, instance: StrictInstance, count: int, see
 
 
 def sa_row(source: Dict[str, str], instance: StrictInstance) -> Dict[str, Any]:
-    lower = max(0, len(instance.baseline.lightpaths) - instance.rho)
+    # Shared with the engine: recomputing the formula here let GA and SA rows
+    # in one runs.csv carry different bounds for the same instance.
+    lower, _ = lightpath_lower_bound(instance)
     lightpaths = int(source["lightpaths"])
     row: Dict[str, Any] = {field: source.get(field, "") for field in RUN_FIELDS}
     row.update({
