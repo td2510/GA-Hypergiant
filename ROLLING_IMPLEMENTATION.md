@@ -7,6 +7,75 @@ khi request đến/rời tự nhiên (blocking được đo).
 
 File này là điểm resume nếu phiên làm việc bị ngắt giữa chừng.
 
+## ⏸ ĐIỂM DỪNG — tiếp tục từ đây
+
+Tạm dừng ngày 2026-10-30. **Toàn bộ code đã xong và commit (14 commit), 298
+test xanh, cây git sạch.** Pipeline chạy được đầu-cuối trên dữ liệu thật và đã
+sinh ra một bộ kết quả pilot đầy đủ.
+
+### Đang dang dở
+
+**Duy nhất một việc: xử lý 4–6 slot `held` rồi chạy lưới đầy đủ.** Chưa chạy
+lưới vì một bảng kết quả có 4–6 slot held không phát biểu được gì sạch về ρ.
+
+Một chẩn đoán đã bị **huỷ giữa chừng** khi tạm dừng: so ngân sách evaluation
+3000 / 8000 / 20000 trên cả 12 slot (`/tmp/budget.txt`, không có kết quả). Nếu
+chạy lại thì nó mất ~50 phút.
+
+### Thứ tự nên làm khi quay lại
+
+Ba giả thuyết về nguyên nhân slot `held`, xếp theo **chi phí kiểm tăng dần** —
+nên làm 2 và 3 trước vì rẻ hơn nhiều:
+
+1. **Biên an toàn đối kháng transceiver** (rẻ nhất). `margin = 0.10` cấp thêm
+   10 % lightpath, mỗi lightpath tốn 2 transceiver, nên nó tự làm chặt ràng
+   buộc MBB-transceiver. Chạy lại pilot với `--safety-margins 0.0` và đếm
+   `slots_held`. ~10 phút.
+2. **Chính sách `hold` tự khoá**. Chạy `--infeasible-policy relax`. Về vận
+   hành `relax` có lẽ đúng hơn: nới ρ tạm thời ở một slot còn hơn để mạng
+   đứng yên và kẹt vĩnh viễn. ~10 phút.
+3. **Ngân sách evaluation quá nhỏ** (đắt nhất). Chỉ kiểm nếu 1 và 2 không giải
+   thích được.
+
+Lệnh cho giả thuyết 1 và 2:
+
+```bash
+python run_dynamic_study.py --study-dir figures/dynamic_study/diag_margin0 --rho-ratios 0.10,0.20 --safety-margins 0.0 --seeds 42 --eval-budget 3000 --methods ga
+```
+
+```bash
+python run_dynamic_study.py --study-dir figures/dynamic_study/diag_relax --rho-ratios 0.10,0.20 --safety-margins 0.10 --seeds 42 --eval-budget 3000 --methods ga --infeasible-policy relax
+```
+
+Sau khi `slots_held` về 0 (hoặc hiểu rõ vì sao không thể), chạy hai phép quét
+1 chiều của plan:
+
+```bash
+python run_dynamic_study.py --rho-ratios 0.05,0.10,0.15,0.20,0.30 --safety-margins 0.10 --seeds 42,43,44 --resume --study-dir figures/dynamic_study/rho_sweep
+```
+
+```bash
+python run_dynamic_study.py --rho-ratios 0.15 --safety-margins 0.0,0.05,0.10,0.15,0.20,0.30 --seeds 42,43,44 --resume --study-dir figures/dynamic_study/safety_sweep
+```
+
+```bash
+python plot_dynamic_study.py --study-dir figures/dynamic_study/rho_sweep
+```
+
+⚠️ **Trước khi chạy lưới đầy đủ, nới `.gitignore`.** Pattern hiện tại là
+`figures/dynamic_study/raw_results/`, không khớp thư mục con như
+`figures/dynamic_study/rho_sweep/raw_results/`. Pilot (3.5 MB) được commit có
+chủ đích làm kết quả tham chiếu, nhưng lưới đầy đủ (5 ρ × 6 s × 3 seed) sẽ
+phình rất nhanh — đổi thành `figures/dynamic_study/**/raw_results/tasks/`.
+
+### Những gì KHÔNG cần làm lại
+
+- Golden snapshot của hành vi GA đã chốt và đã được dùng để chứng minh mọi
+  refactor không đổi hành vi. Chỉ sinh lại khi **cố ý** đổi hành vi tìm kiếm,
+  và khi đó phải diff để xác nhận đúng những trường dự kiến mới đổi.
+- Pilot đã commit cả task file, nên `--resume` trên
+  `figures/dynamic_study/pilot` dùng lại được ngay, không phải chạy lại.
+
 ## Quyết định đã chốt
 
 | # | Quyết định |
