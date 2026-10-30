@@ -97,6 +97,7 @@ def _ga_plans(
     reconfiguration_gamma: float,
     warm_start: bool,
     infeasible_policy: str,
+    mbb_transceiver_check: bool,
     progress: Optional[Callable[[Dict[str, Any]], None]],
 ):
     y0 = materialize_y0(inputs.topology)
@@ -110,6 +111,7 @@ def _ga_plans(
             timeline=inputs.timeline,
             dataset_hash=inputs.dataset_hash,
             idmap_digest=inputs.topology.idmap.digest(),
+            mbb_transceiver_check=mbb_transceiver_check,
         )
         for index, demands in enumerate(slots)
     ]
@@ -176,6 +178,7 @@ def run_method(
     reconfiguration_gamma: float = 0.0,
     warm_start: bool = True,
     infeasible_policy: str = "hold",
+    mbb_transceiver_check: bool = True,
     slot_count: Optional[int] = None,
     progress: Optional[Callable[[Dict[str, Any]], None]] = None,
 ) -> MethodRun:
@@ -203,6 +206,7 @@ def run_method(
             reconfiguration_gamma=reconfiguration_gamma,
             warm_start=warm_start,
             infeasible_policy=infeasible_policy,
+            mbb_transceiver_check=mbb_transceiver_check,
             progress=progress,
         )
         outcomes = list(result.outcomes) + [None] * (len(slots) - len(result.outcomes))

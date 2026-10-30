@@ -97,6 +97,7 @@ def task_fingerprint(args: argparse.Namespace, dataset_hash: str, idmap: str) ->
         "reconfiguration_gamma": args.reconfiguration_gamma,
         "warm_start": not args.no_warm_start,
         "infeasible_policy": args.infeasible_policy,
+        "mbb_transceiver_check": not args.no_mbb_transceivers,
         "slots": args.slots,
         "implementation": _implementation_hashes(),
     }
@@ -127,6 +128,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--infeasible-policy", default="hold",
                         choices=("hold", "relax", "abort"))
     parser.add_argument("--no-warm-start", action="store_true")
+    parser.add_argument(
+        "--no-mbb-transceivers",
+        action="store_true",
+        help="drop the transceiver check during make-before-break, "
+             "reproducing the paper, which constrains only spectrum there",
+    )
     parser.add_argument("--resume", action="store_true")
     return parser
 
@@ -233,6 +240,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                         reconfiguration_gamma=args.reconfiguration_gamma,
                         warm_start=not args.no_warm_start,
                         infeasible_policy=args.infeasible_policy,
+                        mbb_transceiver_check=not args.no_mbb_transceivers,
                         slot_count=args.slots,
                         progress=progress if method == "ga" else None,
                     )

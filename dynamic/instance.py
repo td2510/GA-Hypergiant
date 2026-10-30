@@ -227,6 +227,7 @@ def build_slot_instance(
     dataset_hash: str = "",
     idmap_digest: str = "",
     optical_k: Optional[int] = None,
+    mbb_transceiver_check: bool = True,
 ) -> StrictInstance:
     start, end = timeline.window_bounds(slot_index)
     genes = (
@@ -251,6 +252,9 @@ def build_slot_instance(
             "profile": PROFILE,
             "linkModel": "undirected",
             "transceiversPerNode": max(topology.transceivers.values()),
+            # Physically real, but beyond the paper, whose make-before-break
+            # section constrains only spectrum during the transition.
+            "mbbTransceiverCheck": bool(mbb_transceiver_check),
             "opticalK": int(optical_k if optical_k is not None else topology.optical_k),
             "opticalStretchMax": float(topology.optical_stretch_max),
             "slotIndex": int(slot_index),

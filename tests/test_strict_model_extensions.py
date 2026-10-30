@@ -213,6 +213,35 @@ class TransceiverTests(unittest.TestCase):
         self.assertEqual(1, report.mbb_transceiver_violations)
         self.assertFalse(report.feasible)
 
+    def test_the_mbb_transceiver_check_can_be_switched_off(self):
+        # It is physically real but beyond the paper, whose make-before-break
+        # section constrains only spectrum during the transition, so a run
+        # must be able to reproduce the paper's model exactly.
+        instance = local_instance(transceivers={0: 9, 1: 9, 2: 1})
+        chromosome = StrictChromosome(
+            [0, 0], [LightpathGene(0, 0, LOCAL_SLOT), LightpathGene(1, 0, 1)]
+        )
+        strict = evaluate(instance, chromosome)
+        self.assertEqual(1, strict.mbb_transceiver_violations)
+        self.assertFalse(strict.feasible)
+
+        relaxed_instance = local_instance(transceivers={0: 9, 1: 9, 2: 1})
+        relaxed_instance.parameters["mbbTransceiverCheck"] = False
+        relaxed = evaluate(relaxed_instance, chromosome)
+        self.assertEqual(0, relaxed.mbb_transceiver_violations)
+        self.assertEqual(0, relaxed.mbb_transceiver_excess)
+        # The steady state is still enforced; only the transient is dropped.
+        self.assertEqual(
+            strict.transceiver_violations, relaxed.transceiver_violations
+        )
+
+    def test_switching_it_off_does_not_disable_steady_state_limits(self):
+        instance = local_instance(transceivers={0: 1, 1: 9, 2: 9})
+        instance.parameters["mbbTransceiverCheck"] = False
+        report = evaluate(instance)
+        self.assertEqual(1, report.transceiver_violations)
+        self.assertFalse(report.feasible)
+
     def test_limits_for_unknown_nodes_are_ignored(self):
         instance = local_instance(transceivers={99: 0})
         self.assertTrue(evaluate(instance).feasible)

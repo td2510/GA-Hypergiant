@@ -117,6 +117,9 @@ class StrictValidator:
         self.arc_index = instance.arc_lookup()
         self.weights = weights if weights is not None else instance.objective_weights
         self._limits = instance.transceivers
+        self._mbb_transceiver_check = bool(
+            instance.parameters.get("mbbTransceiverCheck", True)
+        )
         self._physical = {(u, v) for u, v, _ in instance.optical_edges}
         if instance.is_undirected:
             self._physical |= {(v, u) for u, v, _ in instance.optical_edges}
@@ -201,8 +204,15 @@ class StrictValidator:
         return self._over_limit(self._transceiver_usage(allocations))
 
     def _mbb_transceivers(self, qplus: Counter[Signature]) -> Tuple[int, int]:
-        """Peak over ``baseline union q+``, mirroring ``_mbb_spectrum``."""
-        if not self._limits:
+        """Peak over ``baseline union q+``, mirroring ``_mbb_spectrum``.
+
+        Physically real -- a new lightpath needs its transceiver before the
+        old one is released -- but beyond the paper, whose make-before-break
+        section constrains only spectrum during the transition.  Disable it
+        with ``parameters["mbbTransceiverCheck"] = False`` to reproduce the
+        paper's model exactly.
+        """
+        if not self._limits or not self._mbb_transceiver_check:
             return 0, 0
         transient = [
             LightpathAllocation(arc, path, slot)

@@ -166,6 +166,9 @@ class StrictGAEngine:
         self._baseline_arc_counts = Counter(
             gene.ip_arc for gene in instance.baseline.lightpaths
         )
+        self._mbb_transceiver_check = bool(
+            instance.parameters.get("mbbTransceiverCheck", True)
+        )
         self.best_chromosome: Optional[StrictChromosome] = None
         self.best_decoded: Optional[DecodedSolution] = None
         self.best_report: Optional[ConstraintReport] = None
@@ -767,6 +770,8 @@ class StrictGAEngine:
         if not self._transceiver_limits:
             return 0
         steady = self._over_limit(self._transceiver_pressure(required))
+        if not self._mbb_transceiver_check:
+            return steady
         transient_counts = {
             arc: max(self._baseline_arc_counts.get(arc, 0), required.get(arc, 0))
             for arc in set(required) | set(self._baseline_arc_counts)
