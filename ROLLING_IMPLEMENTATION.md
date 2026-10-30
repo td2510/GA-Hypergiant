@@ -478,14 +478,48 @@ return bình thường với `status=solved` nhưng `feasible=False`, và slot s
 chained từ một cấu hình **chưa bao giờ hiện thực hoá được**. Pilot và chẩn
 đoán GT2 dùng `policy=hold` nên không bị ảnh hưởng.
 
-### Điều quan trọng nhất: ρ KHÔNG phải ràng buộc chặn ở `r=0.20`
+### GT1 — ngân sách evaluation: **bác bỏ**
 
-Relax nới ρ từ 55 lên **110** (≈ 40 % của |L|) mà vẫn infeasible, và
-`r=0.20` cho kết quả **tệ hơn** `r=0.10` (7.7 % vs 4.2 % blocking). ρ lớn hơn
-mà tệ hơn là ngược trực giác, nên **đường cong theo ρ có thể không đơn điệu** —
-giả thuyết đang kiểm: ρ lớn cho phép tìm kiếm đi xa z⁰, mà ràng buộc MBB
-nghiêm ngặt lại phạt đúng điều đó vì `z⁰ ∪ q⁺` phải cùng tồn tại. Nếu đúng thì
-tồn tại một điểm ngọt của ρ, và đó là một kết quả đáng công bố.
+Chạy GA trên slot 4 (`r=0.20`) với **bốn giá trị ρ trên cùng một z⁰**:
+
+| ρ | LP | feasible | q⁺+q⁻ | capV | txV | **mbbTX** | **mbbEx** |
+|---|---|---|---|---|---|---|---|
+| 55 | 276 | ❌ | 31 | 0 | 0 | **1** | **2** |
+| 110 | 276 | ❌ | 31 | 0 | 0 | **1** | **2** |
+| 300 | 276 | ❌ | 31 | 0 | 0 | **1** | **2** |
+| 100 000 (vô hạn) | 276 | ❌ | 31 | 0 | 0 | **1** | **2** |
+
+Giống hệt nhau tới từng con số. ρ **hoàn toàn không liên quan**, và giả thuyết
+"ρ lớn làm tìm kiếm đi xa z⁰ nên MBB transient phình" nêu ở trên là **sai** —
+GA hội tụ về đúng một điểm bất kể ρ. Thủ phạm duy nhất: **MBB-transceiver,
+đúng một router thiếu đúng 2 transceiver trong lúc chuyển đổi.**
+
+### Nguyên nhân thật: một lựa chọn mô hình của chính tôi
+
+Paper chỉ ràng buộc **phổ** trong transient (*"the temporary configuration must
+satisfy spectrum feasibility before any old lightpath is removed"*). Kiểm
+transceiver trong transient là **tôi tự thêm** theo phép loại suy — đúng về vật
+lý (lightpath mới cần transceiver trước khi gỡ cái cũ) nhưng vượt ngoài mô hình
+paper, và nó **đang định đoạt toàn bộ kết quả**.
+
+Đã biến thành công tắc tường minh (`--no-mbb-transceivers`, commit `92b27c5`).
+Giới hạn transceiver ở trạng thái ổn định vẫn giữ trong cả hai chế độ.
+
+**Hiệu ứng (r ∈ {0.10, 0.20}, s=0, policy=hold, 12 slot):**
+
+| chế độ | LP-giờ | blocking | meanLP | **held** |
+|---|---|---|---|---|
+| MBB-transceiver **bật** (của ta), r=0.10 | 6188 | 4.5 % | 281.3 | 2 |
+| MBB-transceiver **bật**, r=0.20 | 6026 | 7.7 % | 273.9 | 6 |
+| MBB-transceiver **tắt** (paper), r=0.10 | 6028 | **3.9 %** | 274.0 | **0** |
+| MBB-transceiver **tắt** (paper), r=0.20 | 6096 | 4.2 % | 277.1 | **0** |
+
+**Cả 24 slot giải được, 0 held**, và kết quả tốt hơn mọi cấu hình trước. Toàn
+bộ vấn đề slot `held` quy về đúng một lựa chọn mô hình.
+
+⇒ **Cấu hình chốt cho lưới đầy đủ:** `s = 0`, `policy = hold`,
+`--no-mbb-transceivers` (mô hình paper). Biến thể nghiêm ngặt giữ lại làm một
+dòng so sánh "cái giá của lựa chọn mô hình này".
 
 ## Pilot 12 slot trên dữ liệu thật — kết quả và vấn đề còn mở
 
