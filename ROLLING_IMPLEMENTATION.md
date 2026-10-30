@@ -436,6 +436,57 @@ Slot 0 giờ bị loại với mọi phương pháp: đó là cửa sổ đưa m
 tải quan sát. Ngoài ra chỉ GA phản ứng với ρ / biên an toàn / seed, nên
 baseline chạy một lần thay vì một lần mỗi ô của lưới quét.
 
+## Chẩn đoán slot `held` — kết quả
+
+Ba giả thuyết đã nêu, kiểm theo thứ tự chi phí tăng dần.
+
+### GT2 — biên an toàn đối kháng transceiver: **đúng một phần**
+
+| cấu hình | LP-giờ | blocking | meanLP | held |
+|---|---|---|---|---|
+| r=0.10, s=0.10 | 6806 | 4.2 % | 309.4 | **4** |
+| r=0.10, **s=0** | 6188 | 4.5 % | 281.3 | **2** |
+| r=0.20, s=0.10 | 6658 | 5.4 % | 302.6 | 6 |
+| r=0.20, **s=0** | 6026 | 7.7 % | 273.9 | 6 |
+
+Bỏ biên an toàn giảm held 4→2 ở `r=0.10` (đúng cơ chế: mỗi lightpath thêm vào
+tốn 2 transceiver nên biên an toàn tự làm chặt MBB-transceiver), nhưng không
+đổi gì ở `r=0.20`.
+
+**Kết quả ngoài dự kiến, và nó bác bỏ chính ước lượng trong plan.** Ở `r=0.10`,
+bỏ biên an toàn cho **ít lightpath hơn hẳn (281 vs 309) mà blocking gần như
+không đổi (4.5 % vs 4.2 %)**. Ước lượng ở §3.5 (s=0.05 giảm blocking 25.7 %→
+12.2 %) được đo trên một *heuristic tham lam*; khi bộ tối ưu đã rải tải tốt thì
+nó **tự có headroom**, và biên an toàn chỉ còn là chi phí thuần. Biên an toàn
+trước đây đang bù cho một baseline kém chứ không giải quyết vấn đề thật.
+⇒ **`s = 0` là mặc định đúng**, và phép quét `s` mất phần lớn ý nghĩa như một
+đóng góp; vẫn chạy để có số liệu nhưng phải trình bày đúng điều nó cho thấy.
+
+### GT3 — chính sách `relax`: **cải thiện nhỏ, và nó tìm ra một bug**
+
+| cấu hình | LP-giờ | blocking | meanLP | held |
+|---|---|---|---|---|
+| r=0.10, s=0, hold | 6188 | 4.5 % | 281.3 | 2 |
+| r=0.10, s=0, **relax** | 6166 | **4.2 %** | 280.3 | **1** |
+| r=0.20, s=0, hold | 6026 | 7.7 % | 273.9 | 6 |
+| r=0.20, s=0, **relax** | 6026 | 7.7 % | 273.9 | 6 (relax không cứu được slot nào) |
+
+**Bug được phát hiện nhờ chẩn đoán này** (đã sửa, commit `505e904`): với
+`policy="relax"`, khi mọi lần nới ρ đều thất bại thì cả nhánh `abort` lẫn
+`hold` đều không kích hoạt — cả hai đều kiểm tên policy — nên nó rơi xuống
+return bình thường với `status=solved` nhưng `feasible=False`, và slot sau
+chained từ một cấu hình **chưa bao giờ hiện thực hoá được**. Pilot và chẩn
+đoán GT2 dùng `policy=hold` nên không bị ảnh hưởng.
+
+### Điều quan trọng nhất: ρ KHÔNG phải ràng buộc chặn ở `r=0.20`
+
+Relax nới ρ từ 55 lên **110** (≈ 40 % của |L|) mà vẫn infeasible, và
+`r=0.20` cho kết quả **tệ hơn** `r=0.10` (7.7 % vs 4.2 % blocking). ρ lớn hơn
+mà tệ hơn là ngược trực giác, nên **đường cong theo ρ có thể không đơn điệu** —
+giả thuyết đang kiểm: ρ lớn cho phép tìm kiếm đi xa z⁰, mà ràng buộc MBB
+nghiêm ngặt lại phạt đúng điều đó vì `z⁰ ∪ q⁺` phải cùng tồn tại. Nếu đúng thì
+tồn tại một điểm ngọt của ρ, và đó là một kết quả đáng công bố.
+
 ## Pilot 12 slot trên dữ liệu thật — kết quả và vấn đề còn mở
 
 `--rho-ratios 0.10,0.20 --safety-margins 0.10 --seeds 42 --eval-budget 3000`,
