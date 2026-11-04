@@ -38,7 +38,9 @@ from dynamic.metrics import (
 from dynamic.paths import ENV_VAR, load_dataset_paths
 from dynamic.peering import OpticalDistanceCache
 from dynamic.requests import load_requests
-from dynamic.study import DEFAULT_METHODS, METHODS, StudyInputs, run_id_for, run_method
+from dynamic.study import (
+    DEFAULT_METHODS, METHODS, SOLVERS, StudyInputs, run_id_for, run_method,
+)
 from dynamic.timeline import Timeline
 from dynamic.topology import (
     DEFAULT_OPTICAL_K,
@@ -225,11 +227,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     run_rows: List[Dict[str, Any]] = []
 
     for method in args.methods:
-        # Only the GA responds to rho, the safety margin or the seed; running
-        # a baseline once per combination would waste most of the sweep.
-        ratios = args.rho_ratios if method == "ga" else [args.rho_ratios[0]]
-        margins = args.safety_margins if method == "ga" else [args.safety_margins[0]]
-        seeds = args.seeds if method == "ga" else [args.seeds[0]]
+        # Only a solver responds to rho, the safety margin or the seed; a
+        # baseline is deterministic, so running it once per combination would
+        # waste most of the sweep.  The SA is stochastic like the GA and must
+        # be swept the same way.
+        swept = method in SOLVERS
+        ratios = args.rho_ratios if swept else [args.rho_ratios[0]]
+        margins = args.safety_margins if swept else [args.safety_margins[0]]
+        seeds = args.seeds if swept else [args.seeds[0]]
         for ratio in ratios:
             for margin in margins:
                 for seed in seeds:

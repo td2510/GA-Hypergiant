@@ -18,13 +18,18 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 
+from dynamic.requests import ARRIVAL, DEPARTURE
+
 METHOD_LABEL = {
     "ga": "GA (tái tối ưu)",
+    "sa": "SA (tái tối ưu)",
     "greedy": "Tham lam tăng dần",
     "y0": "y⁰ đóng băng (không tối ưu)",
 }
-METHOD_COLOR = {"ga": "#2563eb", "greedy": "#d97706", "y0": "#6b7280"}
-METHOD_ORDER = ("y0", "greedy", "ga")
+METHOD_COLOR = {
+    "ga": "#2563eb", "sa": "#7c3aed", "greedy": "#d97706", "y0": "#6b7280",
+}
+METHOD_ORDER = ("y0", "greedy", "sa", "ga")
 
 C_BLOCKED = "#dc2626"
 C_LIGHTPATH = "#059669"
@@ -394,22 +399,25 @@ def plot_gain_vs_initial(run_rows: Sequence[Dict[str, Any]], output: Path,
     if reference is None or len(chosen) < 2:
         return None
 
+    # Reconfiguration is deliberately absent: y0 never reconfigures, so a
+    # percentage of it is undefined.  dynamic_reconfiguration.png shows it on
+    # its own scale.
     metrics = (
         ("lightpath_hours", "Lightpath-giờ"),
         ("blocked_gbps_hours", "Lưu lượng bị chặn"),
-        ("total_reconfiguration", "Tổng tái cấu hình"),
+        ("carried_gbps_hours", "Lưu lượng chở được"),
     )
-    figure, axis = plt.subplots(figsize=(8.6, 5.0))
-    width = 0.26
-    for offset, method in enumerate(METHOD_ORDER):
-        row = chosen.get(method)
-        if row is None:
-            continue
+    present = [method for method in METHOD_ORDER if chosen.get(method) is not None]
+    figure, axis = plt.subplots(figsize=(9.4, 5.2))
+    width = min(0.26, 0.82 / max(1, len(present)))
+    centre = (len(present) - 1) / 2.0
+    for offset, method in enumerate(present):
+        row = chosen[method]
         values = []
         for key, _ in metrics:
             base = _number(reference, key)
             values.append(100.0 * _number(row, key) / base if base > 0 else 0.0)
-        positions = [index + (offset - 1) * width for index in range(len(metrics))]
+        positions = [index + (offset - centre) * width for index in range(len(metrics))]
         bars = axis.bar(positions, values, width=width,
                         color=METHOD_COLOR[method], label=METHOD_LABEL[method])
         for bar, value in zip(bars, values):
@@ -502,6 +510,7 @@ def plot_reconfiguration(slot_rows: Sequence[Dict[str, Any]], output: Path,
 
 
 FIGURES = (
+    "dynamic_paper_timeline.png",
     "dynamic_timeline_ga.png",
     "dynamic_timeline_methods.png",
     "dynamic_method_comparison.png",
@@ -520,10 +529,14 @@ def render_all(
     *,
     rho_ratio: Optional[float] = None,
     y0_lightpaths: Optional[int] = None,
+    events: Optional[Sequence[Tuple[float, str]]] = None,
 ) -> List[str]:
     """Draw everything the data supports; skip what it does not."""
     written: List[str] = []
     jobs = (
+        ("dynamic_paper_timeline.png",
+         lambda path: plot_paper_timeline(slot_rows, path, rho_ratio=rho_ratio,
+                                          events=events)),
         ("dynamic_timeline_ga.png",
          lambda path: plot_timeline(slot_rows, path, rho_ratio=rho_ratio,
                                     y0_lightpaths=y0_lightpaths)),
@@ -544,3 +557,99 @@ def render_all(
         if draw(output / name) is not None:
             written.append(name)
     return written
+
+
+def plot_paper_timeline(
+    slot_rows: Sequence[Dict[str, Any]],
+    output: Path,
+    *,
+    rho_ratio: Optional[float] = None,
+    events: Optional[Sequence[Tuple[float, str]]] = None,
+    upper: str = "ga",
+    lower: str = "y0",
+):
+    """The figure the work was specified from.
+
+    Offered load above the throughput of two methods on one axis, with a
+    dashed vertical at every re-optimization instant, service-disruption
+    markers where live flows were rerouted, and the request arrival and
+    departure events on a rail below.
+    """
+    runs = pick_runs(slot_rows, rho_ratio=rho_ratio)
+    top_rows = runs.get(upper)
+    low_rows = runs.get(lower)
+    if not top_rows:
+        return None
+
+    figure, (axis, rail) = plt.subplots(
+        2, 1, figsize=(12.6, 7.4), sharex=True, height_ratios=[4, 1]
+    )
+
+    hours, offered = _mean_rate(top_rows, "offered_gbps_timeunits", "")
+    axis.step(hours, offered, where="post", color=C_OFFERED, linewidth=2.6,
+              label="Offered load")
+    _, carried_top = _mean_rate(top_rows, "carried_gbps_timeunits", "")
+    axis.step(hours, carried_top, where="post", color=C_LIGHTPATH, linewidth=2.4,
+              label=f"Throughput — {METHOD_LABEL.get(upper, upper)}")
+    if low_rows:
+        low_hours, carried_low = _mean_rate(low_rows, "carried_gbps_timeunits", "")
+        axis.step(low_hours, carried_low, where="post", color=METHOD_COLOR["greedy"],
+                  linewidth=2.4, label=f"Throughput — {METHOD_LABEL.get(lower, lower)}")
+        axis.fill_between(low_hours, carried_low, offered[: len(carried_low)],
+                          step="post", color=C_BLOCKED, alpha=0.10)
+
+    _reopt_lines(axis, top_rows, label=True)
+    axis.set_ylabel("Lưu lượng (Gbps)")
+    axis.grid(alpha=0.25)
+    axis.set_ylim(bottom=0)
+
+    # Service disruption: a live flow moved to another path at a
+    # re-optimization instant.
+    disruptions = [
+        (_number(row, "hour_start"), _number(row, "reroute_count"))
+        for row in top_rows
+        if _number(row, "reroute_count") > 0
+    ]
+    for hour, count in disruptions:
+        axis.annotate(
+            "SD", xy=(hour, 0), xytext=(0, 14), textcoords="offset points",
+            ha="center", fontsize=8, color="white", fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.30", facecolor="#1f4e5f", edgecolor="none"),
+        )
+    if disruptions:
+        axis.plot([], [], marker="s", linestyle="", color="#1f4e5f",
+                  label="SD — gián đoạn do đổi đường")
+
+    if events:
+        for hour, kind in events:
+            if kind == ARRIVAL:
+                rail.vlines(hour, 0.08, 0.95, color=METHOD_COLOR["ga"],
+                            linewidth=0.45, alpha=0.5)
+            else:
+                rail.vlines(hour, -0.95, -0.08, color=METHOD_COLOR["greedy"],
+                            linewidth=0.45, alpha=0.5)
+        rail.plot([], [], color=METHOD_COLOR["ga"], label="request đến")
+        rail.plot([], [], color=METHOD_COLOR["greedy"], label="request rời")
+        rail.legend(loc="upper right", frameon=False, fontsize=8, ncol=2)
+    rail.axhline(0.0, color="#1f4e5f", linewidth=1.4)
+    rail.set_ylim(-1.2, 1.4)
+    rail.set_yticks([])
+    rail.set_xlabel("Thời gian quan sát (giờ)")
+    for index, row in enumerate(top_rows):
+        hour = _number(row, "hour_start")
+        rail.axvline(hour, color="#6b7280", linestyle="--", linewidth=0.9, alpha=0.55)
+        rail.annotate(f"n={index}" if index < 2 else str(index),
+                      xy=(hour, -1.1), fontsize=7, color="#6b7280", ha="left")
+
+    handles, labels = axis.get_legend_handles_labels()
+    figure.legend(handles, labels, loc="upper center",
+                  bbox_to_anchor=(0.5, 0.965), ncol=4, frameon=False)
+    figure.suptitle(
+        "Tái tối ưu cuốn chiếu: lưu lượng chào, throughput và thời điểm tái cấu hình",
+        y=0.995,
+    )
+    figure.tight_layout(rect=(0, 0, 1, 0.90))
+    output.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(output, dpi=FACET_DPI)
+    plt.close(figure)
+    return figure

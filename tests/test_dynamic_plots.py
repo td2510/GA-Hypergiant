@@ -166,7 +166,7 @@ class PlotTests(unittest.TestCase):
         axis = figure.axes[0]
         self.assertEqual("So với y⁰ đóng băng (%)", axis.get_ylabel())
         self.assertEqual(
-            ["Lightpath-giờ", "Lưu lượng bị chặn", "Tổng tái cấu hình"],
+            ["Lightpath-giờ", "Lưu lượng bị chặn", "Lưu lượng chở được"],
             [label.get_text() for label in axis.get_xticklabels()],
         )
 
