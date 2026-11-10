@@ -1,0 +1,71 @@
+\section{Experimental Evaluation}
+\label{sec:evaluation}
+
+\subsection{Audited Pilot Settings}
+
+This section reports the completed pilot artifacts in \texttt{ga\_lightpath\_study}. It does not combine these runs with older GA experiments or incomplete validation runs. The pilot comprises 12 frozen instances: three demand counts (20, 60, and 100), two traffic distributions, and two baseline strategies. Three algorithm seeds are used for each instance. The latest GA profile, its two staged comparators, and SA produce 144 saved runs in total; the main GA--SA comparison contains 36 matched pairs.
+
+The actual instance files specify 10 optical nodes and 28 directed fiber arcs (14 bidirectional links), 6 IP routers and 16 directed IP arcs (8 bidirectional links), $C=80$ Gbps, $W=70$, $p^{trans}=1$, and $\rho=35$. The topology seed is 42 and demand bandwidths are integer values from 20 to 100 Gbps. These values are read from the saved instances. A metadata record in the study manifest instead lists 100 Gbps, 120 slots, and $\rho=50$; those metadata values do not describe the runs reported here. Consequently, the pilot cannot be presented as experimental evidence for that alternative parameter setting.
+
+Uniform traffic samples source--destination pairs across IP nodes. Hotspot traffic chooses a seeded subset containing approximately 20\% of IP nodes and directs each demand to that subset with probability 0.60; the other demands are sampled uniformly, with source different from destination. The two traffic distributions use the same GA operators. For each demand set, the random-$k$-shortest baseline uses seeded candidate-route initialization, whereas the shortest-path baseline selects the first IP candidate and provisions the shortest feasible optical candidate using first-fit slots. Both baselines are validated and frozen before optimization. Baseline choice is an input condition shared by GA and SA, not a private warm start supplied only to GA.
+
+The GA uses population 20, crossover probability 0.85, initial mutation probability 0.25, elite ratio 0.10, tournament size 3, and the adaptive mechanisms of Section~\ref{sec:ga}. The pilot full-evaluation ceiling is 10,000, with bound stopping enabled. The saved SA runs use initial temperature 1500, final temperature 1, cooling rate 0.95, and three iterations per temperature; the schedule can finish well before the nominal evaluation ceiling. Algorithms run sequentially within each case, while two case processes can run concurrently. These runtimes therefore characterize the recorded execution conditions rather than isolated, equal-work speed measurements.
+
+\subsection{Lightpath Counts, Runtime, and Search Effort}
+
+Table~\ref{tab:ga-pilot} gives means over the three algorithm seeds for every baseline/traffic/demand combination. Runtime is the recorded optimization time in seconds, excluding the checkpoint time separately recorded by the engine. Figures~\ref{fig:ga-lightpaths} and~\ref{fig:ga-runtime} show the corresponding line plots with seed ranges. Figures~\ref{fig:ga-evaluations} and~\ref{fig:ga-gap} additionally report the actual search effort and the final gap to the analytical lower bound. Every saved GA and SA solution included in these tables is independently revalidated against its matching instance when this report is built.
+
+% REPORT_PILOT_TABLE
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=0.94\textwidth]{figures/ga_comparison_lightpaths.png}
+ \caption{Completed pilot: GA and SA lightpath counts by demand, baseline strategy, and traffic distribution. Curves show means and shaded ranges span three algorithm seeds. Actual instances use $C=80$ Gbps, $W=70$, and $\rho=35$.}
+ \label{fig:ga-lightpaths}
+\end{figure*}
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=0.94\textwidth]{figures/ga_comparison_full_evaluations.png}
+ \caption{Full evaluations actually consumed by GA and SA. The logarithmic axis exposes the 10,000-evaluation GA runs at 20 demands and the early bound-stopped GA runs at 60 and 100 demands. Cache hits and surrogate-only proposals are not counted as full evaluations.}
+ \label{fig:ga-evaluations}
+\end{figure*}
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=0.94\textwidth]{figures/ga_comparison_gap_to_bound.png}
+ \caption{Final lightpath gap to $\max(0,N_0-\rho)$. A zero value certifies optimality for a feasible solution under the modeled reconfiguration budget; a positive value is only a gap to this lower bound and does not prove suboptimality.}
+ \label{fig:ga-gap}
+\end{figure*}
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=0.94\textwidth]{figures/ga_comparison_runtime.png}
+ \caption{Recorded optimization time for the same pilot, in seconds on a logarithmic axis. Algorithms have different effective stopping budgets; two case processes may execute concurrently. These measurements do not establish equal-work speedup.}
+ \label{fig:ga-runtime}
+\end{figure*}
+
+For random-$k$-shortest uniform traffic, mean GA lightpath counts are 29, 82, and 171, compared with 51.67, 110.67, and 201.67 for SA. Under random-$k$-shortest hotspot traffic they are 29, 100, and 190, compared with 46.67, 129.33, and 220.33. At 60 and 100 demands in these two groups, GA reaches $N_0-35$ in every seed. Its final allocations have $A=0$ and $R=35$, using all permitted changes for net lightpath removal. For comparison, in the uniform 100-demand case, SA averages $R=19.67$ and $A=15.33$, providing only about 4.33 net removals despite a distance of 35. This allocation-level accounting explains the observed lightpath difference without attributing it to any single genetic operator.
+
+For the four random-baseline groups at 60/100 demands, GA final evaluation counts average approximately 140--192, while SA averages approximately 162--187. The GA returns earlier because it reaches the certified bound. At 20 demands, however, GA uses all 10,000 full evaluations and remains above the bound, whereas SA averages about 289--313 evaluations. These cases support a comparison of the recorded configurations, not a claim of equal evaluation budgets.
+
+Consequently, runtime is not expected to be monotone in the number of demands in this experiment. Such monotonicity would be plausible only if the algorithms performed the same number of generations or evaluations under comparable processor load. For the random-$k$-shortest baseline, the 20-demand GA does roughly 52--71 times as many full evaluations as the 60/100-demand GA. It also produces on average 105,162--135,049 surrogate proposals before exhausting its budget. The 60/100-demand runs instead stop as soon as a feasible solution attains $N_0-\rho$; because this equality is a certificate, their short runtime is not evidence of harmful premature convergence. Within these early-stopped cases, the higher-demand instance generally costs more per evaluation and runtime rises from 60 to 100 demands, but that per-evaluation effect is dominated by the much larger difference in evaluations relative to the 20-demand runs. SA follows its temperature schedule rather than this GA stopping pattern, so its runtime grows with demand despite modest variation in its final evaluation count. Concurrent execution of two case processes and system-load noise can perturb the exact seconds, but cannot explain the order-of-magnitude inversion by themselves.
+
+Figure~\ref{fig:ga-evaluations} makes this stopping effect explicit. Figure~\ref{fig:ga-gap} provides a complementary quality view: for both random-$k$-shortest traffic distributions, GA has zero gap at 60 and 100 demands, whereas SA remains roughly 29--31 lightpaths above the bound. At 20 demands GA reduces the gap substantially but does not certify the optimum. Under shortest-path baselines, both algorithms retain positive gaps; GA's smaller gap shows a better feasible solution, but the bound alone cannot establish how much further improvement is physically attainable. All 36 reported GA solutions and all 36 matched SA solutions are feasible, so these gap differences are not produced by accepting constraint violations.
+
+Shortest-path baselines leave less room for improvement on this pilot. Mean GA--SA differences are approximately one to three lightpaths in most such groups, and GA optimization time is higher in all six shortest-baseline groups. For example, at 100 uniform demands the means are 115 versus 117.33 lightpaths, with approximately 41.80 versus 3.58 seconds. Thus the large random-baseline gains and short bound-limited runtimes should not be generalized to every initialization strategy.
+
+\subsection{Evidence and Limitations}
+
+Across all 36 matched GA--SA pilot pairs, the latest GA has fewer lightpaths, with all included final configurations feasible. This is a limited experiment on one fixed topology and three algorithm seeds per instance. It does not establish universal superiority or the quality of a not-yet-completed independent validation matrix.
+
+The pilot comparator named \texttt{GA\_REFERENCE} is the earlier \texttt{complete} profile, which already contains guided mutation, grouped mutation, budget-aware repair, and resource crossover. It is not the original strict GA described before those refinements. On the 18 random-$k$-shortest seed pairs, \texttt{lightpath\_beam} and \texttt{complete} have identical final lightpath counts. Consequently, these results do not isolate an additional lightpath benefit from the new beam operator. A controlled run of the exact original implementation would be required for a numerical original-versus-latest comparison.
+
+The proof in \eqref{eq:ga-bound} certifies only feasible runs that reach the bound. A positive reported gap is a gap to this lower bound, not a known gap to the true optimum. Direct counters also distinguish GA cache hits, full evaluations, and surrogate proposals from SA candidate evaluations. Runtime comparisons must retain these accounting differences and the effects of concurrent execution. In particular, the long search at 20 demands should not be described as an equal-budget convergence advantage.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+This report describes a feasibility-first GA for the physically aware multilayer reoptimization model. A variable-length chromosome links demand routes to individual optical lightpath requests. Capacity repair, baseline-aware resource retention, and strict-MBB spectrum decoding connect the genetic search to the constraints of Section~\ref{sec:formulation}. Resource-based crossover, threshold-directed rerouting, bounded beam search, and measured population diversity target coordinated lightpath reductions while retaining the best feasible configuration.
+
+The completed pilot shows lower lightpath counts than the saved SA runs on the matched instances and certifies several random-baseline cases through $N_0-\rho$. It also shows the limits of this evidence: the latest beam profile ties the already improved GA comparator on the random-baseline cases, shortest-path instances offer smaller gains, and computational budgets are not uniformly equal. Further validation should use audited instance parameters, additional independent demand seeds, and controlled operator ablations before broader performance claims are made.

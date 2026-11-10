@@ -1,0 +1,71 @@
+\section{Đánh giá thực nghiệm}
+\label{sec:evaluation}
+
+\subsection{Cấu hình pilot đã được kiểm tra}
+
+Phần này báo cáo các artifact pilot đã hoàn thành trong \texttt{ga\_lightpath\_study}. Kết quả không trộn với các thí nghiệm GA cũ hay những run validation chưa hoàn tất. Pilot gồm 12 instance đã đóng băng: ba mức demand (20, 60 và 100), hai phân bố traffic và hai chiến lược baseline. Mỗi instance được chạy với ba seed thuật toán. Profile GA mới nhất, hai comparator theo từng giai đoạn và SA tạo tổng cộng 144 run đã lưu; so sánh GA--SA chính gồm 36 cặp khớp nhau.
+
+Các file instance thực tế chứa 10 node quang và 28 cung fiber có hướng (14 liên kết hai chiều), 6 IP router và 16 cung IP có hướng (8 liên kết hai chiều), $C=80$ Gbps, $W=70$, $p^{trans}=1$ và $\rho=35$. Seed topology là 42, còn bandwidth của demand là số nguyên từ 20 đến 100 Gbps. Các giá trị này được đọc từ instance đã lưu. Một bản ghi metadata trong manifest của nghiên cứu lại ghi 100 Gbps, 120 slot và $\rho=50$; các giá trị metadata đó không mô tả những run được báo cáo ở đây. Vì vậy, pilot không thể được trình bày như bằng chứng thực nghiệm cho bộ tham số thay thế đó.
+
+Traffic uniform lấy mẫu các cặp nguồn--đích trên các node IP. Traffic hotspot chọn bằng seed một tập xấp xỉ 20\% số node IP và hướng mỗi demand tới tập đó với xác suất 0.60; các demand còn lại được lấy mẫu đều, với nguồn khác đích. Hai phân bố traffic dùng cùng các operator GA. Với mỗi tập demand, baseline random-$k$-shortest dùng khởi tạo candidate route có seed, còn baseline shortest-path chọn IP candidate đầu tiên rồi cấp tuyến quang khả thi ngắn nhất bằng first-fit slot. Cả hai baseline được validate và đóng băng trước khi tối ưu. Lựa chọn baseline là điều kiện đầu vào dùng chung cho GA và SA, không phải warm start riêng chỉ cấp cho GA.
+
+GA dùng population 20, xác suất crossover 0.85, xác suất mutation ban đầu 0.25, elite ratio 0.10, tournament size 3 và các cơ chế thích ứng trong Phần~\ref{sec:ga}. Giới hạn pilot là 10.000 full evaluation và bật dừng tại cận. Các run SA đã lưu dùng nhiệt độ đầu 1500, nhiệt độ cuối 1, cooling rate 0.95 và ba iteration tại mỗi mức nhiệt; lịch chạy có thể kết thúc sớm hơn nhiều so với evaluation ceiling danh nghĩa. Hai thuật toán chạy tuần tự trong mỗi case, còn tối đa hai process case có thể chạy đồng thời. Do đó, runtime đặc trưng cho điều kiện thực thi đã ghi nhận chứ không phải phép đo speedup với khối lượng công việc bằng nhau và môi trường cô lập.
+
+\subsection{Số lightpath, runtime và khối lượng tìm kiếm}
+
+Bảng~\ref{tab:ga-pilot} trình bày trung bình trên ba seed thuật toán cho mọi tổ hợp baseline/traffic/demand. Runtime là thời gian tối ưu được ghi theo giây, không gồm thời gian checkpoint mà engine đo riêng. Hình~\ref{fig:ga-lightpaths} và Hình~\ref{fig:ga-runtime} trình bày các biểu đồ đường tương ứng cùng khoảng min--max giữa các seed. Hình~\ref{fig:ga-evaluations} và Hình~\ref{fig:ga-gap} trình bày thêm khối lượng tìm kiếm thực tế và gap cuối tới cận dưới giải tích. Mọi nghiệm GA và SA được đưa vào bảng đều được kiểm tra lại độc lập trên instance tương ứng khi xây dựng báo cáo này.
+
+% REPORT_PILOT_TABLE
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=0.94\textwidth]{figures/ga_comparison_lightpaths_vi.png}
+ \caption{Pilot đã hoàn thành: số lightpath của GA và SA theo demand, chiến lược baseline và phân bố traffic. Đường biểu diễn trung bình, còn vùng tô biểu diễn khoảng min--max của ba seed thuật toán. Instance thực tế dùng $C=80$ Gbps, $W=70$ và $\rho=35$.}
+ \label{fig:ga-lightpaths}
+\end{figure*}
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=0.94\textwidth]{figures/ga_comparison_full_evaluations_vi.png}
+ \caption{Số full evaluation thực tế mà GA và SA đã sử dụng. Trục logarithm làm rõ các run GA dùng đủ 10.000 evaluation tại 20 demand và các run GA dừng tại cận rất sớm ở 60 và 100 demand. Cache hit và proposal chỉ chấm bằng surrogate không được tính là full evaluation.}
+ \label{fig:ga-evaluations}
+\end{figure*}
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=0.94\textwidth]{figures/ga_comparison_gap_to_bound_vi.png}
+ \caption{Gap lightpath cuối tới $\max(0,N_0-\rho)$. Giá trị bằng 0 chứng nhận tính tối ưu của một nghiệm khả thi dưới ngân sách tái cấu hình đang xét; gap dương chỉ là khoảng cách tới cận dưới này và không chứng minh nghiệm còn dưới tối ưu.}
+ \label{fig:ga-gap}
+\end{figure*}
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=0.94\textwidth]{figures/ga_comparison_runtime_vi.png}
+ \caption{Thời gian tối ưu được ghi nhận cho cùng pilot, tính bằng giây trên trục logarithm. Hai thuật toán có ngân sách dừng hiệu dụng khác nhau; hai process case có thể chạy đồng thời. Các phép đo này không chứng minh speedup với khối lượng công việc bằng nhau.}
+ \label{fig:ga-runtime}
+\end{figure*}
+
+Với traffic uniform và baseline random-$k$-shortest, số lightpath trung bình của GA là 29, 82 và 171, trong khi SA đạt 51.67, 110.67 và 201.67. Với traffic hotspot trên cùng loại baseline, các giá trị của GA là 29, 100 và 190, so với 46.67, 129.33 và 220.33 của SA. Ở mức 60 và 100 demand trong bốn nhóm này, GA đạt $N_0-35$ ở mọi seed. Allocation cuối có $A=0$ và $R=35$, dùng toàn bộ số thay đổi được phép cho net lightpath removal. Để so sánh, trong case uniform 100 demand, SA có trung bình $R=19.67$ và $A=15.33$, nên chỉ tạo khoảng 4.33 net removal dù khoảng cách tái cấu hình bằng 35. Accounting ở mức allocation này giải thích chênh lệch lightpath mà không quy toàn bộ lợi ích cho một genetic operator riêng lẻ.
+
+Trong bốn nhóm random-baseline ở 60/100 demand, tổng full evaluation cuối của GA trung bình khoảng 140--192, trong khi SA trung bình khoảng 162--187. GA kết thúc sớm vì đạt cận đã chứng nhận. Tuy nhiên, ở 20 demand, GA dùng đủ 10.000 full evaluation và vẫn nằm trên cận, còn SA trung bình chỉ dùng khoảng 289--313 evaluation. Các case này hỗ trợ so sánh cấu hình được ghi nhận, không hỗ trợ tuyên bố hội tụ với ngân sách evaluation bằng nhau.
+
+Vì vậy, runtime trong thí nghiệm này không bắt buộc tăng đơn điệu theo số demand. Quan hệ đó chỉ hợp lý khi các thuật toán thực hiện cùng số thế hệ hoặc evaluation trong điều kiện tải xử lý tương đương. Với baseline random-$k$-shortest, GA ở 20 demand thực hiện số full evaluation nhiều gấp khoảng 52--71 lần GA ở 60/100 demand. Nó còn sinh trung bình khoảng 105.162--135.049 surrogate proposal trước khi dùng hết budget. Ngược lại, các run 60/100 demand dừng ngay khi một nghiệm khả thi đạt $N_0-\rho$; vì đẳng thức này là một chứng nhận, runtime ngắn không phải bằng chứng của hội tụ sớm có hại. Trong riêng nhóm dừng sớm, instance nhiều demand thường tốn chi phí lớn hơn cho mỗi evaluation và runtime tăng từ 60 lên 100 demand, nhưng tác động này bị chênh lệch rất lớn về số evaluation so với nhóm 20 demand lấn át. SA chạy theo lịch nhiệt thay vì cơ chế dừng tại cận của GA, nên runtime của SA tăng theo demand dù số evaluation cuối chỉ dao động vừa phải. Việc hai process case chạy đồng thời và nhiễu tải hệ thống có thể làm lệch số giây cụ thể, nhưng không đủ giải thích sự đảo chiều theo cấp độ lớn này.
+
+Hình~\ref{fig:ga-evaluations} biểu diễn trực tiếp ảnh hưởng của điều kiện dừng. Hình~\ref{fig:ga-gap} bổ sung góc nhìn chất lượng nghiệm: với cả hai phân bố traffic random-$k$-shortest, GA có gap bằng 0 tại 60 và 100 demand, trong khi SA còn cách cận khoảng 29--31 lightpath. Tại 20 demand, GA giảm đáng kể gap nhưng chưa chứng nhận được tối ưu. Với baseline shortest-path, cả hai thuật toán đều còn gap dương; gap nhỏ hơn của GA cho biết nghiệm khả thi tốt hơn, nhưng chỉ riêng cận dưới chưa cho biết còn có thể cải thiện vật lý thêm bao nhiêu. Toàn bộ 36 nghiệm GA và 36 nghiệm SA tương ứng trong báo cáo đều khả thi, nên chênh lệch gap không bắt nguồn từ việc chấp nhận nghiệm vi phạm ràng buộc.
+
+Baseline shortest-path để lại ít dư địa cải thiện hơn trong pilot này. Chênh lệch trung bình GA--SA chỉ khoảng một đến ba lightpath trong hầu hết các nhóm đó, và thời gian tối ưu của GA cao hơn ở cả sáu nhóm shortest-baseline. Ví dụ, với uniform 100 demand, trung bình là 115 so với 117.33 lightpath, còn thời gian xấp xỉ 41.80 so với 3.58 giây. Vì vậy, mức cải thiện lớn trên random-baseline và runtime ngắn do dừng tại cận không thể được khái quát cho mọi chiến lược khởi tạo.
+
+\subsection{Bằng chứng và giới hạn}
+
+Trên cả 36 cặp GA--SA pilot khớp nhau, GA mới nhất có ít lightpath hơn và mọi cấu hình cuối được đưa vào đều khả thi. Đây là thí nghiệm giới hạn trên một topology cố định và ba seed thuật toán cho mỗi instance. Kết quả chưa chứng minh ưu thế phổ quát hoặc chất lượng trên một ma trận validation độc lập chưa hoàn thành.
+
+Comparator có tên \texttt{GA\_REFERENCE} trong pilot là profile \texttt{complete} trước đó, vốn đã chứa guided mutation, grouped mutation, budget-aware repair và resource crossover. Nó không phải strict GA nguyên bản trước các lần refinement. Trên 18 cặp seed random-$k$-shortest, \texttt{lightpath\_beam} và \texttt{complete} có số lightpath cuối giống hệt nhau. Do đó, kết quả hiện tại chưa tách được lợi ích lightpath bổ sung của beam operator mới. Cần chạy có kiểm soát đúng cài đặt nguyên bản để so sánh số học giữa GA nguyên bản và GA mới nhất.
+
+Chứng minh trong \eqref{eq:ga-bound} chỉ chứng nhận các run khả thi đạt cận. Gap dương được báo cáo là gap tới cận dưới này, không phải gap đã biết tới nghiệm tối ưu thật. Các counter trực tiếp cũng phân biệt cache hit, full evaluation và surrogate proposal của GA với candidate evaluation của SA. Phân tích runtime phải giữ các khác biệt accounting này và ảnh hưởng của thực thi đồng thời. Cụ thể, quá trình tìm kiếm dài ở 20 demand không nên được mô tả là lợi thế hội tụ với ngân sách bằng nhau.
+
+\section{Kết luận}
+\label{sec:conclusion}
+
+Báo cáo này trình bày GA ưu tiên tính khả thi cho mô hình tái tối ưu đa tầng có xét lớp vật lý. Chromosome có độ dài thay đổi liên kết tuyến demand với các yêu cầu lightpath quang riêng lẻ. Capacity repair, cơ chế giữ tài nguyên có xét baseline và spectrum decoding strict-MBB kết nối quá trình tìm kiếm di truyền với các ràng buộc trong Phần~\ref{sec:formulation}. Resource-based crossover, rerouting hướng theo ngưỡng tải, beam search có giới hạn và diversity đo trực tiếp giúp tìm các tổ hợp giảm lightpath đồng thời duy trì cấu hình khả thi tốt nhất.
+
+Pilot đã hoàn thành cho thấy số lightpath thấp hơn các run SA đã lưu trên các instance khớp nhau và chứng nhận một số case random-baseline bằng cận $N_0-\rho$. Kết quả cũng thể hiện giới hạn của bằng chứng hiện có: profile beam mới nhất hòa với comparator GA đã cải tiến trên các case random-baseline, instance shortest-path có mức cải thiện nhỏ hơn và ngân sách tính toán không đồng đều. Trước khi đưa ra kết luận hiệu năng rộng hơn, cần validation với tham số instance đã kiểm tra, thêm seed demand độc lập và ablation có kiểm soát cho từng operator.

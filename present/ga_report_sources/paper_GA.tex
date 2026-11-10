@@ -1,0 +1,1081 @@
+%% bare_conf.tex
+%% V1.4b
+%% 2015/08/26
+%% by Michael Shell
+%% See:
+%% http://www.michaelshell.org/
+%% for current contact information.
+%%
+%% This is a skeleton file demonstrating the use of IEEEtran.cls
+%% (requires IEEEtran.cls version 1.8b or later) with an IEEE
+%% conference paper.
+%%
+%% Support sites:
+%% http://www.michaelshell.org/tex/ieeetran/
+%% http://www.ctan.org/pkg/ieeetran
+%% and
+%% http://www.ieee.org/
+
+%%*************************************************************************
+%% Legal Notice:
+%% This code is offered as-is without any warranty either expressed or
+%% implied; without even the implied warranty of MERCHANTABILITY or
+%% FITNESS FOR A PARTICULAR PURPOSE! 
+%% User assumes all risk.
+%% In no event shall the IEEE or any contributor to this code be liable for
+%% any damages or losses, including, but not limited to, incidental,
+%% consequential, or any other damages, resulting from the use or misuse
+%% of any information contained here.
+%%
+%% All comments are the opinions of their respective authors and are not
+%% necessarily endorsed by the IEEE.
+%%
+%% This work is distributed under the LaTeX Project Public License (LPPL)
+%% ( http://www.latex-project.org/ ) version 1.3, and may be freely used,
+%% distributed and modified. A copy of the LPPL, version 1.3, is included
+%% in the base LaTeX documentation of all distributions of LaTeX released
+%% 2003/12/01 or later.
+%% Retain all contribution notices and credits.
+%% ** Modified files should be clearly indicated as such, including  **
+%% ** renaming them and changing author support contact information. **
+%%*************************************************************************
+
+
+% *** Authors should verify (and, if needed, correct) their LaTeX system  ***
+% *** with the testflow diagnostic prior to trusting their LaTeX platform ***
+% *** with production work. The IEEE's font choices and paper sizes can   ***
+% *** trigger bugs that do not appear when using other class files.       ***                          ***
+% The testflow support page is at:
+% http://www.michaelshell.org/tex/testflow/
+
+
+
+\documentclass[conference]{IEEEtran}
+% Some Computer Society conferences also require the compsoc mode option,
+% but others use the standard conference format.
+%
+% If IEEEtran.cls has not been installed into the LaTeX system files,
+% manually specify the path to it like:
+% \documentclass[conference]{../sty/IEEEtran}
+\IEEEoverridecommandlockouts
+
+
+
+
+% Some very useful LaTeX packages include:
+% (uncomment the ones you want to load)
+
+
+% *** MISC UTILITY PACKAGES ***
+%
+%\usepackage{ifpdf}
+% Heiko Oberdiek's ifpdf.sty is very useful if you need conditional
+% compilation based on whether the output is pdf or dvi.
+% usage:
+% \ifpdf
+%   % pdf code
+% \else
+%   % dvi code
+% \fi
+% The latest version of ifpdf.sty can be obtained from:
+% http://www.ctan.org/pkg/ifpdf
+% Also, note that IEEEtran.cls V1.7 and later provides a builtin
+% \ifCLASSINFOpdf conditional that works the same way.
+% When switching from latex to pdflatex and vice-versa, the compiler may
+% have to be run twice to clear warning/error messages.
+
+
+
+
+
+
+% *** CITATION PACKAGES ***
+%
+%\usepackage{cite}
+% cite.sty was written by Donald Arseneau
+% V1.6 and later of IEEEtran pre-defines the format of the cite.sty package
+% \cite{} output to follow that of the IEEE. Loading the cite package will
+% result in citation numbers being automatically sorted and properly
+% "compressed/ranged". e.g., [1], [9], [2], [7], [5], [6] without using
+% cite.sty will become [1], [2], [5]--[7], [9] using cite.sty. cite.sty's
+% \cite will automatically add leading space, if needed. Use cite.sty's
+% noadjust option (cite.sty V3.8 and later) if you want to turn this off
+% such as if a citation ever needs to be enclosed in parenthesis.
+% cite.sty is already installed on most LaTeX systems. Be sure and use
+% version 5.0 (2009-03-20) and later if using hyperref.sty.
+% The latest version can be obtained at:
+% http://www.ctan.org/pkg/cite
+% The documentation is contained in the cite.sty file itself.
+
+
+
+
+
+
+% *** GRAPHICS RELATED PACKAGES ***
+%
+\ifCLASSINFOpdf
+  % \usepackage[pdftex]{graphicx}
+  % declare the path(s) where your graphic files are
+  % \graphicspath{{../pdf/}{../jpeg/}}
+  % and their extensions so you won't have to specify these with
+  % every instance of \includegraphics
+  % \DeclareGraphicsExtensions{.pdf,.jpeg,.png}
+\else
+  % or other class option (dvipsone, dvipdf, if not using dvips). graphicx
+  % will default to the driver specified in the system graphics.cfg if no
+  % driver is specified.
+  % \usepackage[dvips]{graphicx}
+  % declare the path(s) where your graphic files are
+  % \graphicspath{{../eps/}}
+  % and their extensions so you won't have to specify these with
+  % every instance of \includegraphics
+  % \DeclareGraphicsExtensions{.eps}
+\fi
+% graphicx was written by David Carlisle and Sebastian Rahtz. It is
+% required if you want graphics, photos, etc. graphicx.sty is already
+% installed on most LaTeX systems. The latest version and documentation
+% can be obtained at: 
+% http://www.ctan.org/pkg/graphicx
+% Another good source of documentation is "Using Imported Graphics in
+% LaTeX2e" by Keith Reckdahl which can be found at:
+% http://www.ctan.org/pkg/epslatex
+%
+% latex, and pdflatex in dvi mode, support graphics in encapsulated
+% postscript (.eps) format. pdflatex in pdf mode supports graphics
+% in .pdf, .jpeg, .png and .mps (metapost) formats. Users should ensure
+% that all non-photo figures use a vector format (.eps, .pdf, .mps) and
+% not a bitmapped formats (.jpeg, .png). The IEEE frowns on bitmapped formats
+% which can result in "jaggedy"/blurry rendering of lines and letters as
+% well as large increases in file sizes.
+%
+% You can find documentation about the pdfTeX application at:
+% http://www.tug.org/applications/pdftex
+
+
+
+
+
+% *** MATH PACKAGES ***
+%
+%\usepackage{amsmath}
+% A popular package from the American Mathematical Society that provides
+% many useful and powerful commands for dealing with mathematics.
+%
+% Note that the amsmath package sets \interdisplaylinepenalty to 10000
+% thus preventing page breaks from occurring within multiline equations. Use:
+%\interdisplaylinepenalty=2500
+% after loading amsmath to restore such page breaks as IEEEtran.cls normally
+% does. amsmath.sty is already installed on most LaTeX systems. The latest
+% version and documentation can be obtained at:
+% http://www.ctan.org/pkg/amsmath
+
+
+
+
+
+% *** SPECIALIZED LIST PACKAGES ***
+%
+%\usepackage{algorithmic}
+% algorithmic.sty was written by Peter Williams and Rogerio Brito.
+% This package provides an algorithmic environment fo describing algorithms.
+% You can use the algorithmic environment in-text or within a figure
+% environment to provide for a floating algorithm. Do NOT use the algorithm
+% floating environment provided by algorithm.sty (by the same authors) or
+% algorithm2e.sty (by Christophe Fiorio) as the IEEE does not use dedicated
+% algorithm float types and packages that provide these will not provide
+% correct IEEE style captions. The latest version and documentation of
+% algorithmic.sty can be obtained at:
+% http://www.ctan.org/pkg/algorithms
+% Also of interest may be the (relatively newer and more customizable)
+% algorithmicx.sty package by Szasz Janos:
+% http://www.ctan.org/pkg/algorithmicx
+
+
+
+
+% *** ALIGNMENT PACKAGES ***
+%
+%\usepackage{array}
+% Frank Mittelbach's and David Carlisle's array.sty patches and improves
+% the standard LaTeX2e array and tabular environments to provide better
+% appearance and additional user controls. As the default LaTeX2e table
+% generation code is lacking to the point of almost being broken with
+% respect to the quality of the end results, all users are strongly
+% advised to use an enhanced (at the very least that provided by array.sty)
+% set of table tools. array.sty is already installed on most systems. The
+% latest version and documentation can be obtained at:
+% http://www.ctan.org/pkg/array
+
+
+% IEEEtran contains the IEEEeqnarray family of commands that can be used to
+% generate multiline equations as well as matrices, tables, etc., of high
+% quality.
+
+
+
+
+% *** SUBFIGURE PACKAGES ***
+%\ifCLASSOPTIONcompsoc
+%  \usepackage[caption=false,font=normalsize,labelfont=sf,textfont=sf]{subfig}
+%\else
+%  \usepackage[caption=false,font=footnotesize]{subfig}
+%\fi
+% subfig.sty, written by Steven Douglas Cochran, is the modern replacement
+% for subfigure.sty, the latter of which is no longer maintained and is
+% incompatible with some LaTeX packages including fixltx2e. However,
+% subfig.sty requires and automatically loads Axel Sommerfeldt's caption.sty
+% which will override IEEEtran.cls' handling of captions and this will result
+% in non-IEEE style figure/table captions. To prevent this problem, be sure
+% and invoke subfig.sty's "caption=false" package option (available since
+% subfig.sty version 1.3, 2005/06/28) as this is will preserve IEEEtran.cls
+% handling of captions.
+% Note that the Computer Society format requires a larger sans serif font
+% than the serif footnote size font used in traditional IEEE formatting
+% and thus the need to invoke different subfig.sty package options depending
+% on whether compsoc mode has been enabled.
+%
+% The latest version and documentation of subfig.sty can be obtained at:
+% http://www.ctan.org/pkg/subfig
+
+
+
+
+% *** FLOAT PACKAGES ***
+%
+%\usepackage{fixltx2e}
+% fixltx2e, the successor to the earlier fix2col.sty, was written by
+% Frank Mittelbach and David Carlisle. This package corrects a few problems
+% in the LaTeX2e kernel, the most notable of which is that in current
+% LaTeX2e releases, the ordering of single and double column floats is not
+% guaranteed to be preserved. Thus, an unpatched LaTeX2e can allow a
+% single column figure to be placed prior to an earlier double column
+% figure.
+% Be aware that LaTeX2e kernels dated 2015 and later have fixltx2e.sty's
+% corrections already built into the system in which case a warning will
+% be issued if an attempt is made to load fixltx2e.sty as it is no longer
+% needed.
+% The latest version and documentation can be found at:
+% http://www.ctan.org/pkg/fixltx2e
+
+
+%\usepackage{stfloats}
+% stfloats.sty was written by Sigitas Tolusis. This package gives LaTeX2e
+% the ability to do double column floats at the bottom of the page as well
+% as the top. (e.g., "\begin{figure*}[!b]" is not normally possible in
+% LaTeX2e). It also provides a command:
+%\fnbelowfloat
+% to enable the placement of footnotes below bottom floats (the standard
+% LaTeX2e kernel puts them above bottom floats). This is an invasive package
+% which rewrites many portions of the LaTeX2e float routines. It may not work
+% with other packages that modify the LaTeX2e float routines. The latest
+% version and documentation can be obtained at:
+% http://www.ctan.org/pkg/stfloats
+% Do not use the stfloats baselinefloat ability as the IEEE does not allow
+% \baselineskip to stretch. Authors submitting work to the IEEE should note
+% that the IEEE rarely uses double column equations and that authors should try
+% to avoid such use. Do not be tempted to use the cuted.sty or midfloat.sty
+% packages (also by Sigitas Tolusis) as the IEEE does not format its papers in
+% such ways.
+% Do not attempt to use stfloats with fixltx2e as they are incompatible.
+% Instead, use Morten Hogholm'a dblfloatfix which combines the features
+% of both fixltx2e and stfloats:
+%
+% \usepackage{dblfloatfix}
+% The latest version can be found at:
+% http://www.ctan.org/pkg/dblfloatfix
+
+
+
+
+% *** PDF, URL AND HYPERLINK PACKAGES ***
+%
+%\usepackage{url}
+% url.sty was written by Donald Arseneau. It provides better support for
+% handling and breaking URLs. url.sty is already installed on most LaTeX
+% systems. The latest version and documentation can be obtained at:
+% http://www.ctan.org/pkg/url
+% Basically, \url{my_url_here}.
+% \usepackage[bookmarks=false]{hyperref}
+% \usepackage[draft]{hyperref}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{verbatim}
+% \usepackage{orcidlink}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\Huy}[1]{\noindent{\color{red}[\textsc{Huy:} #1]}}
+\newcommand{\Tung}[1]{\noindent{\color{blue}[\textsc{Tung:} #1]}}
+\newcommand{\Chien}[1]{\noindent{\color{cyan}[\textsc{Chien:} #1]}}
+
+% --- B
+\def \bw {b}
+
+% -- F
+\def \FrequencySlots {F}
+
+% --- H
+\def \HG {\mathcal{H}}
+
+% --- L
+\def \Links {\mathcal{E}}
+
+% --- I
+\def \IP {\text{IP}}
+
+% --- N
+\def \Nodes {\mathcal{N}}
+
+% --- O
+\def \Optical {\text{Opt}}
+
+% --- U
+\def \Users {\mathcal{U}}
+
+\hyphenation{op-tical net-works semi-conduc-tor}
+
+\begin{document}
+
+\title{Physically Aware Multi-Layer Reoptimization for IP-over-WDM Networks}
+
+\author{\IEEEauthorblockN{Quang Huy Duong\IEEEauthorrefmark{1}%\orcidlink{0000-0002-3096-7314}
+,
+Dinh Hung Duong, Anh Duc Vu, Thanh Tung Dinh, and  Trinh Van Chien}
+\IEEEauthorblockA{School of Information and Communications Technology\\
+Hanoi University of Science and Technology, 
+Hanoi, Vietnam\\
+\IEEEauthorrefmark{1}Corresponding author: huy.duongquang@hust.edu.vn}
+}
+
+\maketitle
+
+\begin{abstract}
+Multi-layer reoptimization is essential for adapting backbone networks to dynamic traffic demands, but many existing models simplify the optical layer and ignore physical feasibility constraints. This paper studies an IP-over-wavelength-division-multiplexing (IP-over-WDM) reoptimization problem that jointly considers IP-layer routing, optical lightpath provisioning, wavelength assignment, and nondisruptive reconfiguration. We formulate the problem as an integer linear programming model that minimizes optical resource cost while enforcing flow conservation, link-capacity, wavelength non-overlap, fiber-capacity, and reconfiguration constraints. To obtain high-quality solutions with lower computational effort, we further develop a penalty-based simulated annealing algorithm that explores multilayer configurations and penalizes violations of routing, capacity, wavelength-allocation, and reconfiguration constraints. Experimental results on a representative IP-over-WDM topology show that the proposed heuristic consistently reduces the total cross-layer cost compared with the initial allocation and maintains stable normalized cost under increasing traffic load. The results demonstrate the benefit of physically aware multilayer reoptimization for improving resource efficiency while limiting disruptive network changes.
+\end{abstract}
+
+% ---
+% ---
+% ---
+\section{Introduction}
+\label{sec:introduction}
+The rapid growth of cloud services, video streaming, distributed computing, and data-intensive applications has placed increasing pressure on backbone networks. Network operators must continuously adapt their infrastructures to time-varying traffic demands while maintaining high resource utilization, low congestion, and reliable service delivery. In this context, multi-layer network optimization has become an important problem, since routing decisions at the IP layer directly determine the capacity requirements and physical feasibility of the underlying optical transport layer~\cite{huang2025reconfiguring,Zerwas_2022,velasco2017designing,bekri2025deep,johari2023drl}.
+
+Wavelength-division multiplexing (WDM) networks provide the optical transport substrate for many backbone infrastructures by carrying IP-layer traffic over wavelength-based lightpaths. A WDM lightpath can be viewed as a high-capacity optical channel established along a physical fiber route between two optical nodes. Reconfigurable optical add-drop multiplexers (ROADMs) enable operators to create, remove, or reroute such lightpaths in response to changes in traffic demand. However, WDM reconfiguration is constrained by physical-layer limitations, including wavelength continuity, wavelength non-overlap on shared fibers, and fiber wavelength capacity. These constraints make the joint optimization of IP routing and optical lightpath provisioning significantly more challenging than optimizing either layer independently.
+
+Many existing studies on multi-layer reoptimization focus mainly on logical topology design, IP-layer traffic engineering, or lightpath provisioning while abstracting the optical layer as a simple capacity graph~\cite{Zerwas_2022}. Although such abstractions reduce modeling complexity, they often ignore the physical constraints that determine whether a planned set of lightpaths can actually be deployed in a WDM network. As a result, an optimization solution that appears feasible at the logical layer may violate wavelength continuity, wavelength contention, transceiver, or node-capacity requirements in the physical layer. This gap motivates the development of models that jointly capture both traffic-engineering objectives and physical-layer feasibility.
+
+In this paper, we present an integer linear programming (ILP) formulation for multi-layer reoptimization in an IP-over-WDM architecture. The proposed model jointly optimizes IP-layer routing, optical lightpath establishment, candidate optical path selection, wavelength-slot assignment, and temporal reconfiguration decisions. Unlike simplified formulations, our model explicitly incorporates key WDM constraints, including wavelength assignment, non-overlap on shared fibers, and fiber capacity. We also include reconfiguration constraints that limit how much the lightpath configuration can change between the initial and optimized states, thereby supporting demand-aware adaptation while controlling operational disruption. A unified ILP framework is proposed to connect \textit{make-before-break} IP-layer reoptimization with physically constrained WDM resource allocation. By considering both logical and physical layers in a single formulation, the proposed model provides a realistic benchmark for studying the trade-off among resource efficiency, optical-layer feasibility, and reconfiguration cost in multi-layer transport networks.
+
+%The rest of the paper is organized as follows. Section~\ref{sec:related-work} reviews related work on multi-layer traffic engineering, WDM resource allocation, and reconfiguration-aware optimization. Section~\ref{sec:system-problem} presents the system setting and problem statement. Section~\ref{sec:formulation} introduces the mathematical formulation, including the objective function, decision variables, and constraints. Section~\ref{sec:sa} describes the penalty-based simulated annealing algorithm used to obtain high-quality solutions. Section~\ref{sec:evaluation} reports the experimental evaluation, and Section~\ref{sec:conclusion} concludes the paper.
+
+% ---
+% ---
+% ---
+\section{Related Works}
+\label{sec:related-work}
+
+This section reviews prior studies related to the proposed multi-layer reoptimization model. We first discuss traffic-engineering approaches at the IP and logical layers, then summarize resource-allocation methods for elastic optical networks, and finally review reconfiguration-aware optimization mechanisms. This organization highlights the gap between existing logical-layer optimization models and physically constrained IP-over-WDM reoptimization.
+
+\subsection{Multi-Layer Traffic Engineering}
+
+Multi-layer traffic engineering has become essential for adapting backbone networks to dynamic, high-bandwidth demand. Traditional Internet Service Provider (ISP) backbones rely on relatively static physical topologies and routing protocols, where traffic engineering is often limited to link-weight adjustment and therefore cannot fully respond to large spatial traffic shifts. To address this limitation, recent works have explored demand-aware and cross-layer optimization frameworks. Zerwas et al. \cite{Zerwas_2022} proposed a mixed-integer programming (MIP) model for CDN-ISP collaboration that jointly assigns users to CDN Points of Presence (PoPs) and reconfigures IP-layer routing, reducing required backbone capacity.
+
+Related studies have extended traffic engineering to other application scenarios. Chiang et al. \cite{10453465} used multicast and view synthesis in Software-Defined CDNs to reduce bandwidth consumption, while Mao et al. \cite{11007327} optimized traffic-sensitive Service Function Chain (SFC) deployment with respect to resource cost and latency. Despite these advances, many multi-layer frameworks \cite{Zerwas_2022}, \cite{10453465} still simplify the optical layer by treating lightpaths as fixed-capacity logical pipes. Such abstractions overlook the discreteness of transceivers and the spectrum-related physical constraints imposed by modern optical hardware, motivating the physically aware formulation considered in this work.
+
+\subsection{Optical Network Resource Allocation}
+
+Elastic Optical Networks (EONs), enabled by flex-grid technologies, address the limitations of fixed-grid optical systems by dividing the spectrum into fine-grained frequency slots. Earlier cross-layer studies, such as Wu et al. \cite{Wu2015ACO}, optimized power consumption in IP-over-WDM networks but remained constrained by fixed-grid operation. In contrast, EONs support more flexible spectrum allocation \cite{10520496}, but a feasible lightpath must satisfy strict physical constraints, especially spectrum contiguity and 
+spectrum continuity across all fibers on its route \cite{10005186}. These constraints make exact WDM and EON resource allocation difficult. Traditional MIP formulations often require multi-dimensional auxiliary variables to track slot usage and contiguity on each link, causing state-space growth and poor scalability \cite{10005186}. To avoid this complexity, learning-based methods such as the hierarchical reinforcement learning approach of Xu et al. \cite{10011542} have been proposed for dynamic routing, modulation, and spectrum assignment (RMSA). For exact optimization, recent formulations use the ``Sliding Window'' technique \cite{10855998}, which represents the starting slot of a contiguous block and reduces RSA complexity. Ouyang et al. \cite{10855998} further extended MILP models to hybrid fiber types and modulation formats under static and dynamic traffic, but these models mainly focus on the optical layer and do not jointly capture IP-layer traffic engineering.
+
+\subsection{Network Reoptimization}
+Network reoptimization extends multi-layer resource allocation by allowing the logical topology and routing configuration to adapt over time. In IP-over-optical networks, centralized control can modify optical lightpaths in response to changes in the IP traffic matrix, improving resource utilization and reducing congestion. Garrich et al. \cite{9133026} presented a multi-layer framework that jointly optimizes datacenter IT resources, IP routing, and optical-layer resources. Assis et al. \cite{10994541} further studied reconfiguration in Network Function Virtualization through a two-stage mechanism that reduces the operational cost of service migration.
+
+Despite these benefits, frequent or large-scale reconfiguration may introduce control-plane overhead, transient packet loss, and service disruption. Therefore, practical reoptimization models must limit the number of network changes and account for operational stability. Wang et al. \cite{11248858} investigated bounded topology reconfiguration in dynamic maritime networks, showing the importance of constraining updates to maintain long-term performance. In addition, Make-Before-Break (MBB) mechanisms are commonly used to avoid disruption during topology updates. Duong et al. \cite{9462438} showed that MBB enables hitless layer-2 reoptimization by establishing the new lightpath and shifting traffic before removing the old connection. These studies motivate incorporating explicit reconfiguration limits into the proposed IP-over-EON optimization model.
+
+%================================================
+\section{System Settings and Problem Statement}
+\label{sec:system-problem}
+
+The considered system is an IP-over-EON multilayer network consisting of an IP logical layer and an optical physical layer. The IP layer is represented by a directed graph $G^{IP} = \left(V^{IP}, E^{IP}\right)$, where $V^{IP}$ is the set of IP routers and $E^{IP}$ is the set of logical IP links. The optical layer is represented by a directed graph $G^{Opt} = \left(V^{Opt}, E^{fiber}\right)$, 
+where $V^{Opt}$ is the set of optical/ROADM nodes and $E^{fiber}$ is the set of physical fiber links. Each fiber has $W$ wavelengths, and each wavelength corresponds to a capacity of $C$ Gbps.
+
+Each IP router is mapped to one optical node by the mapping function $\phi: V^{IP} \rightarrow V^{Opt}$.
+For an IP link $(u,v)\in E^{IP}$, the corresponding optical connection must start from $\phi(u)$ and terminate at $\phi(v)$. Each IP link can be supported by one or more lightpaths. Each lightpath is routed over an optical path and assigned a wavelength. Each wavelength cost $p^{trans}$ enegery units.
+
+% Main parameters of the system settings are presented in Table \ref{tab:parameters}.
+
+% \begin{table}[t]
+% \caption{Sets and Indices}
+% \label{tab:parameters}
+% \centering
+% \begin{tabularx}{\columnwidth}{L{0.2\columnwidth}Y}
+% \toprule
+% \textbf{Symbol} & \textbf{Description} \\
+% \midrule
+% $D$ & Set of traffic demands \\
+% $d \in D$ & Index of a traffic demand \\
+% $V^{IP}$ & Set of IP routers/nodes \\
+% $V^{Opt}$ & Set of optical/ROADM nodes \\
+% $E^{IP}$ & Set of logical IP links \\
+% $E^{fiber}$ & Set of physical fiber links \\
+% $P_{uv}$ & Candidate optical paths supporting IP link $(u,v)$ \\
+% $\alpha_{p}^e$ & 1 if physical link $e$ is on optical path $p$ \\
+% $L$ & Set of established lightpaths \\
+% $\ell \in L$ & Index of a lightpath \\
+% $W$ & {Set of spectrum slots on each fiber} \\
+% $S_d$ & Source IP node of demand $d$ \\
+% $T_d$ & Destination IP node of demand $d$ \\
+% $b_d$ & Bandwidth requirement of demand $d$ \\
+% $C$ & Capacity of one lightpath (Gbps) \\
+% $delay_{uv}$ & Delay/weight of IP link $(u,v)$ \\
+% $delay_{p}$ & Delay/weight of optical path $p$ \\
+% $p^{trans}$ & Energy cost of one transponder/lightpath \\
+% $\alpha$ & Weight of energy cost \\
+% $\beta$ & Weight of delay cost \\
+% ${\rho}$ & {Maximum number of allowed lightpath make/break operations} \\
+% $y^{0}_{uv,p}$ & Number of lightpaths in the initial state \\
+% \bottomrule
+% \end{tabularx}
+% \end{table}
+
+Given the IP topology, the optical fiber topology, the IP-to-optical node mapping, and a traffic demand  $D$, the problem is to determine a multilayer network reconfiguration that serves all demands while minimizing the total operating cost. Each traffic demand $d \in D$ starts from $S_d$, terminates at $T_d$ and requires $b_d$ bandwidth. Specifically, the model must select an IP route for each demand, consequently decide how many lightpaths are established on each logical IP link, and choose the optical path and the wavelength used by each lightpath, to ensure that the resulting configuration satisfies both IP-layer and optical-layer feasibility constraints. Each IP link $(u,v)$ can be provisioned by the optical paths in a precomputed to set $P_{uv}$. 
+
+The problem also considers reoptimization from an initial network state. Instead of designing the network from scratch, the objective is to adapt the existing lightpath configuration to the current traffic matrix while limiting the amount of reconfiguration up to $\rho$ lightpath adjustments. This restriction reflects practical operational requirements, since excessive changes to established lightpaths may introduce control-plane overhead, transient service disruption, or additional coordination cost. Therefore, the desired solution must balance three goals: reducing optical resource usage, improving traffic routing efficiency, and keeping the new configuration sufficiently close to the initial state.
+
+\section{Mathematical Formulation}
+\label{sec:formulation}
+
+
+% \subsection{Sets and Indices}
+
+
+
+% \subsection{Parameters}
+
+% \begin{table}[t]
+% \caption{Parameters}
+% \label{tab:parameters}
+% \centering
+% \begin{tabularx}{\columnwidth}{L{0.24\columnwidth}Y}
+% \toprule
+% \textbf{Symbol} & \textbf{Description} \\
+% \midrule
+% $S_d$ & Source IP node of demand $d$ \\
+% $T_d$ & Destination IP node of demand $d$ \\
+% $b_d$ & Bandwidth requirement of demand $d$ \\
+% $C$ & Capacity of one lightpath \\
+% $delay_{uv}$ & Delay/weight of IP link $(u,v)$ \\
+% $p^{trans}$ & Energy cost of one transponder/lightpath \\
+% $\alpha$ & Weight of energy cost \\
+% $\beta$ & Weight of delay cost \\
+% $\rho$ & Maximum allowed reconfiguration distance \\
+% $y^{0}_{uv,p}$ & Number of lightpaths in the initial state \\
+% \bottomrule
+% \end{tabularx}
+% \end{table}
+
+\subsection{Decision Variables}
+
+The decision variables determine the IP routing, lightpath provisioning, and spectrum-slot assignment of the multilayer configuration. They are summarized in Table~\ref{tab:variables}.
+
+\begin{table}[t]
+\caption{Decision Variables}
+\label{tab:variables}
+\centering
+\begin{tabularx}{\columnwidth}{L{0.2\columnwidth}Y}
+\toprule
+\textbf{Parameter} & \textbf{Description} \\
+\midrule
+$y^{0}_{uv,p}$ & Number of lightpaths in the initial state \\
+$\alpha_{p}^e$ & 1 if physical link $e$ is on optical path $p$ \\
+\midrule
+\textbf{Variable} & \textbf{Description} \\
+\midrule
+$x^{d}_{uv}\in\{0,1\}$ & Equals 1 if demand $d$ is routed over IP link $(u,v)$, and 0 otherwise \\
+$y_{uv,p}\in\mathbb{N}_{0}$ & Number of lightpaths established for IP link $(u,v)$ on candidate optical path $p\in P_{uv}$ \\
+$z_{uv}^{p,s}\in\{0,1\}$ & Equals 1 if a lightpath for IP link $(u,v)$ uses optical path $p$ and spectrum slot $s$, and 0 otherwise \\
+${q^{+}_{uv,p,s}}$ & {Equals 1 if a new lightpath is established, and 0 otherwise} \\
+${ q^{-}_{uv,p,s}}$ &{ Equals 1 if an existing lightpath is removed, and 0 otherwise} \\
+${ \bar{z}^{p,s}_{uv}}$ & {Temporary MBB configuration }\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In the current implementation, each lightpath occupies one spectrum slot. Therefore, the spectrum assignment is represented directly by $z_{uv}^{p,s}$, and no separate slot-width variable is required.
+
+% ---
+\subsection{Objective Function}
+
+The optimization objective is to minimize the cross-layer operating cost of the IP-over-WDM configuration, this cost includes the optical resource cost:
+\begin{equation}
+ \min \quad E_{cost},
+\end{equation}
+where the energy/resource cost is proportional to the number of established lightpaths. It is defined as
+\begin{equation}
+    E_{cost}
+    = p^{trans}
+    \sum_{(u,v)\in E^{IP}}
+    \sum_{p\in P_{uv}}
+    y_{uv,p},
+    \label{eq:energy}
+\end{equation}
+where $p^{trans}$ denotes the cost of activating one transponder or lightpath. Minimizing this term encourages the model to use fewer optical resources.
+
+% \begin{equation}
+%     \min J = \alpha E_{cost} + \beta D_{cost},
+%     \label{eq:objective}
+% \end{equation}
+% where $\alpha$ and $\beta$ control the relative importance of resource usage and routing delay, respectively.
+
+
+
+% The delay cost captures the traffic-weighted routing cost at the IP layer:
+% % \begin{equation}
+% %     D_{cost}
+% %     =
+% %     \sum_{d\in D}
+% %     \sum_{(u,v)\in E^{IP}}
+% %     b_d x^{d}_{uv} delay_{uv},
+% %     \label{eq:delay}
+% % \end{equation}
+% \begin{equation}
+%     D_{cost}
+%     =
+%     \sum_{d\in D}
+%     \sum_{(u,v)\in E^{IP}}
+%     \sum_{p \in P_{uv}}
+%     \sum_{s \in S}
+%     delay_{p} z_{uv}^{ps},
+%     \label{eq:delay}
+% \end{equation}
+% where the delay of an optical path is propotional to its physical distance.
+% This term indirectly penalizes routing large traffic demands over high-delay or high-weight IP links.
+
+% ---
+% ---
+% ---
+\subsection{Provisioning-Feasibility Constraints}
+
+\textbf{Flow Conservation.} For each demand $d\in D$ and node $u\in V^{IP}$, the selected IP route must originate at source node $S_d$ and terminate at destination node $T_d$. This is enforced by the standard flow-balance constraint
+\begin{equation}
+    \sum_{v:(u,v)\in E^{IP}} x^{d}_{uv}
+    -
+    \sum_{v:(v,u)\in E^{IP}} x^{d}_{vu}
+    =
+    \begin{cases}
+        1, & u = S_d,\\
+       -1, & u = T_d,\\
+        0, & \text{otherwise.}
+    \end{cases}
+    \label{eq:flow}
+\end{equation}
+
+\textbf{Single-Path Routing.} Each demand is restricted to at most one outgoing link at every IP node, which enforces single-path routing together with the flow-conservation constraint:
+\begin{equation}
+    \sum_{v:(u,v)\in E^{IP}} x^{d}_{uv} \leq 1,
+    \quad \forall d\in D,\; \forall u\in V^{IP}.
+    \label{eq:single-path}
+\end{equation}
+
+\textbf{IP Link Capacity.} The total traffic routed over a logical IP link cannot exceed the capacity provided by the lightpaths established for that link:
+\begin{equation}
+    \sum_{d\in D} b_d x^{d}_{uv}
+    \leq
+    C \sum_{p\in P_{uv}} y_{uv,p},
+    \quad \forall (u,v)\in E^{IP}.
+    \label{eq:capacity}
+\end{equation}
+
+\textbf{Lightpath Assignment.} The number of lightpaths established for IP link $(u,v)$ on optical path $p$ is equal to the number of spectrum slots selected for that path:
+\begin{equation}
+    y_{uv,p} = \sum_{s=1}^{W} z_{uv}^{p,s},
+    \quad \forall (u,v)\in E^{IP},\; \forall p\in P_{uv}.
+    \label{eq:lightpath-assignment}
+\end{equation}
+
+\textbf{Spectrum-Slot Assignment.} The binary variable $z_{uv}^{p,s}$ indicates whether a lightpath supporting IP link $(u,v)$ is routed on optical path $p$ and assigned spectrum slot $s$. Hence, an assigned lightpath must use exactly one feasible spectrum slot:
+\begin{equation}
+    z_{uv}^{p,s} \in \{0,1\},
+    \quad \forall (u,v)\in E^{IP},\; \forall p\in P_{uv},\; \forall s \in W.
+    \label{eq:z-domain-local}
+\end{equation}
+
+\textbf{Spectrum Non-Overlapping.} Two lightpaths traversing the same fiber link cannot occupy the same spectrum slot. Therefore, each slot on each physical fiber can be assigned to at most one lightpath:
+\begin{equation}
+    \sum_{(u,v)\in E^{IP}}
+    \sum_{p\in P_{uv}}
+    \alpha_{p}^{e} z_{uv}^{p,s}
+    \leq 1,
+    \quad \forall e\in E^{fiber},\; \forall s \in W.
+    \label{eq:spectrum-nonoverlap}
+\end{equation}
+
+\textbf{Fiber Capacity.} The total number of lightpaths using a physical fiber cannot exceed the number of available spectrum slots on that fiber:
+\begin{equation}
+    \sum_{(u,v)\in E^{IP}}
+    \sum_{p\in P_{uv}}
+    \sum_{s=1}^{W}
+    \alpha_{p}^{e} z_{uv}^{p,s}
+    \leq W,
+    \quad \forall e\in E^{fiber}.
+    \label{eq:fiber-capacity}
+\end{equation}
+
+% \textbf{Bounded Reconfiguration.} To avoid excessive service disruption, the new lightpath configuration is constrained to remain close to the initial configuration. The reconfiguration distance is bounded by $\rho$ as follows:
+% \begin{equation}
+%     \sum_{(u,v)\in E^{IP}}
+%     \sum_{p\in P_{uv}}
+%     \left|y_{uv,p} - y^{0}_{uv,p}\right|
+%     \leq \rho.
+%     \label{eq:non-disruptive}
+% \end{equation}
+
+% \textcolor{green}{\begin{equation} 
+%     \sum_{(u,v)\in E^{IP}} 
+%     \sum_{p\in P_{uv}} 
+%     \sum_{s=1}^{W} 
+%     \left( q^{+}_{uv,p,s} + q^{-}_{uv,p,s} \right) 
+%     \leq 
+%     \rho. 
+%     \label{eq:bounded-reconfiguration} 
+% \end{equation} - hung
+% }
+
+\subsection{Make-Before-Break Reconfiguration Constraints}
+
+To avoid traffic disruption during reoptimization, the proposed method follows the Make-Before-Break principle. When an existing lightpath is reconfigured, the new lightpath must be established first. Traffic is then switched to the new lightpath, and the old lightpath is removed only after the new configuration is feasible.
+Let $z_{uv}^{0,p,s}$ denote the initial lightpath configuration before reoptimization, and let $z_{uv}^{p,s}$ denote the final lightpath configuration after reoptimization. Two auxiliary binary variables are introduced:
+\begin{itemize}
+    \item $q^{+}_{uv,p,s}$ equals 1 if a new lightpath is established for IP link $(u,v)$ on optical path $p$ and spectrum slot $s$.
+    \item $q^{-}_{uv,p,s}$ equals 1 if an existing lightpath for IP link $(u,v)$ on optical path $p$ and spectrum slot $s$ is removed.
+\end{itemize}
+
+The relationship between the initial configuration, final configuration, and make/break operations is given by
+% \vspace{-0.3cm}
+\begin{multline}
+    z_{uv}^{p,s}
+    =
+    z_{uv}^{0,p,s}
+    +
+    q^{+}_{uv,p,s}
+    -
+    q^{-}_{uv,p,s},\\
+    (u,v)\in E^{IP},\; 
+    p\in P_{uv},\;
+    \forall s \in W.
+    \label{eq:mbb-transition}
+\end{multline}
+
+A new lightpath can only be established if it does not already exist in the initial configuration:
+% \vspace{-0.3cm}
+\begin{multline*}
+    q^{+}_{uv,p,s}
+    \leq
+    1-z_{uv}^{0,p,s},~~~
+     \forall (u,v)\in E^{IP},\; 
+    p\in P_{uv},\;
+    \forall s \in W.
+    \label{eq:mbb-add}
+\end{multline*}
+
+Similarly, a lightpath can only be removed if it exists in the initial configuration:
+% \vspace{-0.3cm}
+\begin{equation}
+    q^{-}_{uv,p,s}
+    \leq
+    z_{uv}^{0,p,s},
+    \quad \forall (u,v)\in E^{IP},\; 
+    p\in P_{uv},\;
+    \forall s \in W.
+    \label{eq:mbb-remove}
+\end{equation}
+
+During the Make-Before-Break transition, the temporary configuration contains both the old lightpaths and the newly established lightpaths:
+% \vspace{-0.3cm}
+\begin{multline}
+    \bar{z}_{uv}^{p,s}
+    =
+    z_{uv}^{0,p,s}
+    +
+    q^{+}_{uv,p,s},\\
+     \forall (u,v)\in E^{IP},\; 
+    p\in P_{uv},\;
+    \forall s \in W.
+    \label{eq:mbb-temp}
+\end{multline}
+
+
+This formulation represents a strict Make-Before-Break transition. During reconfiguration, the old and newly established lightpaths coexist temporarily. Therefore, the temporary configuration must satisfy spectrum feasibility before any old lightpath is removed. This implies that the model requires sufficient spare spectrum resources during the transition and does not allow the new lightpath to reuse the spectrum occupied by the old lightpath until the break operation is completed.
+
+The temporary configuration must satisfy the spectrum non-overlap constraint. Let $\alpha_p^e$ be equal to 1 if optical path $p$ uses fiber link $e$, and 0 otherwise. Then, for each fiber link and each spectrum slot, at most one lightpath can occupy the same slot:
+\begin{equation}
+    \sum_{(u,v)\in E^{IP}}
+    \sum_{p\in P_{uv}}
+    \alpha_p^e \bar{z}_{uv}^{p,s}
+    \leq 1,
+    \quad \forall e\in E^{fiber},\; 
+    \forall s \in W.
+    \label{eq:mbb-spectrum}
+    % \vspace{-0.3cm}
+\end{equation}
+The temporary configuration must also provide enough capacity before any old lightpath is released:
+\begin{equation}
+    \sum_{d\in D} b_d x^d_{uv}
+    \leq
+    C
+    \sum_{p\in P_{uv}}
+    \sum_{s=1}^{W}
+    \bar{z}_{uv}^{p,s},
+    \quad
+    \forall (u,v)\in E^{IP}.
+    \label{eq:mbb-capacity}
+\end{equation}
+
+Finally, to avoid excessive service disruption, the new lightpath configuration is constrained to remain close to the initial configuration. The reconfiguration distance is bounded by $\rho$ as follows:
+\begin{equation}
+    \sum_{(u,v)\in E^{IP}}
+    \sum_{p\in P_{uv}}
+    \sum_{s=1}^{W}
+    \left(
+    q^{+}_{uv,p,s}
+    +
+    q^{-}_{uv,p,s}
+    \right)
+    \leq
+    \rho.
+    \label{eq:bounded-reconfiguration}
+\end{equation}
+
+
+% This constraint limits the amount of network change allowed during reoptimization. In the implementation, this corresponds to the parameter \texttt{rho\_limit}.
+
+% ---
+% ---
+% ---
+\newpage
+\section{Genetic Algorithm for Multilayer Reoptimization}
+\label{sec:ga}
+
+We solve the formulation in Section~\ref{sec:formulation} using a population-based genetic algorithm (GA). The implementation described here is the \texttt{lightpath\_beam} profile of \texttt{StrictGAEngine}. It jointly searches over demand routes and individual lightpath genes, while a spectrum decoder and an independent constraint validator determine the physical configuration and its feasibility. The primary objective remains \eqref{eq:energy}: for a fixed positive $p^{trans}$, minimizing resource cost is equivalent to minimizing the number of established lightpaths. Reconfiguration distance and a routing-length measure are used only to break ties between equally resource-efficient feasible solutions.
+
+The search does not require training data or optimal-solution labels. Its population, mutation operators, and bounded beam search are executed anew for each frozen network instance. The following description distinguishes inexpensive routing-based estimates from complete decode-and-validate evaluations; an estimated lightpath saving is never itself a feasibility certificate.
+
+\subsection{Input Data and Chromosome Representation}
+\label{subsec:ga-encoding}
+
+The input consists of $G^{IP}$, $G^{Opt}$, the mapping $\phi$, demands $d=(S_d,T_d,b_d)$, lightpath capacity $C$, the number $W$ of available wavelengths/slots, the optical candidate sets $P_{uv}$, the feasible initial configuration $(x^0,y^0,z^0)$, and the single make/break budget $\rho$. Each demand also has an ordered set of simple IP candidate paths $\mathcal{R}_d$. These paths start at $S_d$, terminate at $T_d$, and use directed IP arcs. All candidates are generated before the GA run and remain fixed during evolution. The study initially requests up to ten shortest simple paths per pair; a baseline path absent from this list is appended during conversion to preserve the supplied initial state. Thus, actual list lengths, rather than a hard-coded path count, define the valid gene domains.
+
+Topology, demand-generation, baseline-generation, and algorithm seeds have different roles. The first three determine the frozen input; the algorithm seed controls selection, crossover, mutation, and randomized tie choices in candidate exploration. Changing the algorithm seed does not change $z^0$. Instance and initial-state hashes identify the data shared by compared methods. Capacity is the supplied $C$ in \eqref{eq:capacity}; the GA does not silently apply an additional utilization factor such as $0.8$.
+
+A chromosome is
+\begin{equation}
+ X=(\mathbf r,\mathcal G),\qquad
+ \mathbf r=(r_d)_{d\in D},\quad
+ r_d\in\{0,\ldots,|\mathcal R_d|-1\},
+ \label{eq:ga-chromosome}
+\end{equation}
+where $r_d$ selects one complete IP path and $\mathcal G$ is a variable-length list of lightpath genes. A gene $g=(a,j,h)$ stores a directed IP-arc index $a$, an index $j$ into that arc's optical candidate list, and an optional slot hint $h$. A missing hint means that the decoder must choose a slot. A gene describes a requested lightpath; it is not necessarily an already feasible allocation.
+
+The code stores paths and slots with zero-based indices. For example, the following small chromosome selects the first and third IP candidates for two demands and requests two lightpaths on IP arc 3:
+\begin{verbatim}
+{"routing_genes": [0, 2],
+ "lightpaths": [
+   {"ip_arc": 3, "optical_path": 0,
+    "slot_hint": 4},
+   {"ip_arc": 3, "optical_path": 1,
+    "slot_hint": null}]}
+\end{verbatim}
+The slot hint 4 refers to mathematical slot $s=5$ in the one-based sums of Section~\ref{sec:formulation}. The node sequences themselves are retrieved from the input candidate lists, rather than stored repeatedly in each chromosome.
+
+After decoding, the path choices induce
+\begin{equation}
+ x^d_{uv}=\mathbf 1\{(u,v)\in\mathcal R_d[r_d]\}.
+ \label{eq:ga-route-map}
+\end{equation}
+Each successful allocation $(a,j,h)$ determines $z_{uv}^{p,s}=1$ for its mapped arc, optical path, and actual slot $s=h+1$; other entries are zero. The values $y_{uv,p}$ follow from \eqref{eq:lightpath-assignment}. Differences between these allocations and $z^0$ determine $q^+$ and $q^-$, and hence $\bar z$ through \eqref{eq:mbb-temp}. These auxiliary variables are derived, not independently mutated. Duplicate or conflicting allocations cannot define a feasible binary $z$ and must fail validation.
+
+\subsection{Capacity Repair and Strict-MBB Spectrum Decoding}
+\label{subsec:ga-repair}
+
+\textbf{Routing loads and minimum capacity.} For a chromosome $X$, compute
+\begin{equation}
+ \ell_{uv}(X)=\sum_{d\in D}b_dx^d_{uv},\qquad
+ n^{req}_{uv}(X)=\left\lceil\frac{\ell_{uv}(X)}{C}\right\rceil.
+ \label{eq:ga-required}
+\end{equation}
+The required count is zero at zero load. The code uses a $10^{-9}$ Gbps tolerance at capacity boundaries to avoid adding a lightpath for floating-point round-off. It caches route loads and the demand-to-arc incidence of every candidate path.
+
+\textbf{Gene repair.} For each loaded IP arc, repair first retains exact baseline genes already present in the chromosome, then other existing genes, then unused baseline genes, and finally creates genes for any remaining capacity deficit. A new gene uses a baseline optical-path index with probability $0.75$ when available, otherwise an index from the arc's candidate set; its slot hint is unset. Initially, surplus genes are pruned to $n^{req}_{uv}$.
+
+Repair then compares the multiset of resulting gene triples $(a,j,h)$ with the baseline triples. If the estimated sum of additions and removals exceeds $\rho$, it restores removed baseline genes until this estimate is within the budget or no such genes remain. Consequently, an arc may retain more than $n^{req}_{uv}$ lightpaths. This is permitted because \eqref{eq:capacity} is an inequality. Restoring an unchanged baseline allocation trades some resource saving for a smaller reconfiguration distance.
+
+This repair is a gene-level heuristic. In particular, an unset or changed slot hint need not equal the slot eventually allocated. Therefore, its estimated distance does not establish \eqref{eq:bounded-reconfiguration}; actual additions and removals are recomputed after decoding. If spectrum is unavailable or additions still exceed the budget, the candidate remains infeasible.
+
+\textbf{Spectrum decoding.} Before assigning any new lightpath, the decoder reserves every baseline wavelength on every directed fiber it traverses, including allocations that will eventually be removed. Exact baseline signatures requested by genes are reused once. All other genes are treated as new lightpath requests. For the optical path selected by a gene, the decoder tests slots simultaneously on every fiber of that path. A slot is feasible only if it is free on the entire path in the transient occupancy.
+
+The configured \texttt{least\_fragmentation} policy selects the feasible slot having the largest number of occupied adjacent slots, summed over fibers of the selected path; ties select the smallest slot index. This deterministic adjacency heuristic encourages compact placement. It does not solve global spectrum fragmentation optimally. The decoder does not try a different optical path when the gene's path has no free slot; subsequent genetic variation can change that path. A failed assignment increments a decoding-failure count.
+
+After a successful addition, the decoder reserves its slot before considering the next gene. Its occupancy therefore represents $z^0+q^+$ throughout provisioning. Baseline resources are not released to create space for additions. The decoded allocation list is the authoritative physical solution; slot hints in the search chromosome may remain different from actual assigned slots.
+
+\textbf{Independent validation.} The validator recomputes IP loads, installed capacity, endpoint mapping, optical-edge existence, slot domains, final spectrum overlap, transient spectrum overlap, transient capacity, and the actual make/break distance. For feasible allocations, let $A=\sum q^+$ and $R=\sum q^-$. Their exact signature differences must satisfy $A+R\leq\rho$. Because each lightpath occupies one in-range slot and no fiber-slot pair is reused, the final fiber-capacity constraint follows as well. Input candidates are simple directed paths, so a valid route gene inherits single-path routing and flow conservation.
+
+A candidate with any reported violation is marked infeasible. It may still be ranked within the evolutionary population, but it cannot replace a feasible incumbent. The decoder and validator provide the physical test; a small gene count or a favorable surrogate score is insufficient.
+
+\subsection{Feasibility-First Evaluation and Incumbent Protection}
+\label{subsec:ga-fitness}
+
+Let $N(X)$ be the number of successfully decoded allocations, $\delta(X)=A+R$, and
+\begin{equation}
+ H(X)=\sum_{d\in D}b_d\bigl(|\mathcal R_d[r_d]|-1\bigr).
+ \label{eq:ga-hopcost}
+\end{equation}
+Here $|\mathcal R_d[r_d]|$ counts nodes. Thus $H$ is bandwidth-weighted IP hop count, not measured propagation latency. The rank is minimized lexicographically:
+\begin{equation}
+ \mathcal K(X)=
+ \begin{cases}
+ (0,N(X),\delta(X),H(X)),&X\text{ feasible},\\
+ (1,V(X),N(X),\delta(X)),&\text{otherwise}.
+ \end{cases}
+ \label{eq:ga-rank}
+\end{equation}
+$V(X)$ is the sum of reported flow, capacity, mapping, final-spectrum, MBB-spectrum, MBB-capacity, reconfiguration, and decoding violations, plus total capacity excess divided by 80. The latter is a fixed scaling constant in the current code; it changes ordering among infeasible candidates only and does not redefine the supplied capacity $C$ or relax a constraint. There is no weighted penalty that allows a lower resource cost to outrank a feasible solution.
+
+The original feasible baseline is fully evaluated before initialization. After every new complete evaluation, including guided seed search, the incumbent is updated if \eqref{eq:ga-rank} improves. The incumbent retains its chromosome, decoded allocations, and report independently of the population. With a validated feasible baseline, the returned incumbent therefore remains feasible and cannot have more lightpaths than the baseline. This is a monotonicity property of the stored incumbent, not of every generated offspring.
+
+\subsection{Guided Population Initialization}
+
+For population size $M=20$, the first population member is a repaired copy of the baseline; the original baseline has already been protected as the incumbent. The initialization routine alternates between the lightpath-move and beam-search operators defined below, generating candidates from this repaired seed. It allows at most 40 additional full evaluations for seed search, bounded also by the total run budget. It ranks the resulting candidates and targets up to five distinct move seeds and four distinct beam seeds. The remaining population positions are filled with random perturbations of the original baseline.
+
+For random initialization, probability $0.75$ selects a small block of one to four demands, and the remaining probability selects a larger block of two to twelve demands, limited by available demands. Each selected demand receives a different valid IP route. An optical mutation is applied with probability $0.35$, followed by repair and duplicate-handling. If too few distinct guided seeds exist, random perturbations fill the missing positions. Neither guided initialization nor later repair changes the reference $z^0$.
+
+\subsection{Resource-Based Crossover and Mutation}
+\label{subsec:ga-operators}
+
+\textbf{Selection and crossover.} A tournament samples up to three scored individuals without replacement and selects the smallest rank. Two tournaments select the parents. With probability $p_c=0.85$, resource-based crossover selects an IP arc used by either parent and identifies demands whose route in at least one parent traverses it. It exchanges the routing genes of at most eight such demands; a seeded random sample limits larger groups. Each child inherits its main parent's lightpath list and the other parent's lightpaths on the selected arc. Repair later normalizes this list. Parent objects are copied, so offspring construction cannot modify them in place. If crossover is not selected, the children are parent copies.
+
+\textbf{Routing surrogate.} Operators use
+\begin{equation}
+ \widehat{\mathcal K}(X)=
+ \left(\sum_{a\in E^{IP}}n^{req}_a(X),\;
+ \widehat A(X),\;H(X)\right),
+ \label{eq:ga-surrogate}
+\end{equation}
+where $\widehat A(X)=\sum_a\max(0,n^{req}_a(X)-n^0_a)$ and $n^0_a$ is the baseline lightpath count on arc $a$. This estimate favors fewer capacity units and fewer additions relative to baseline counts. It ignores exact optical signatures, transient spectrum, and baseline surplus restored by repair; it is used only to order proposals.
+
+\textbf{Lightpath-move mutation.} A loaded arc is prioritized by
+\begin{equation}
+ \tau_a=\ell_a-C\max\left(0,\left\lceil\ell_a/C\right\rceil-1\right),
+ \label{eq:ga-threshold}
+\end{equation}
+the amount of traffic that must leave it to reduce its minimum lightpath count by one. Ties favor larger load and then arc index. For demands using the target arc, the operator considers candidate routes that avoid that arc, examining at most 12 proposals in total. When demand $d$ changes from route $r_d$ to $r'_d$, it updates
+\begin{equation}
+ \ell'_a=\ell_a-b_d\mathbf1\{a\in\mathcal R_d[r_d]\}
+                 +b_d\mathbf1\{a\in\mathcal R_d[r'_d]\}.
+ \label{eq:ga-incremental}
+\end{equation}
+The score includes all affected arcs, so a saving on one arc cannot hide increased required capacity elsewhere. Among proposals that strictly reduce the first component of \eqref{eq:ga-surrogate}, the best tuple is selected. If none exists, the operator falls back to a random single-demand reroute. The selected child is repaired and subsequently evaluated through the common decoder/validator pipeline.
+
+For illustration, with $C=80$ Gbps, an arc carrying 90 Gbps needs two lightpaths. Moving a 20 Gbps demand to a route whose arcs all have enough spare capacity reduces its load to 70 Gbps and its required count to one. The final configuration saves a lightpath only if strict-MBB, spectrum, and reconfiguration remain feasible and repair need not restore that resource.
+
+\textbf{Bounded beam-search mutation.} This operator selects at most eight demands related to a target arc and explores sequences of up to four reroutes. Each demand is changed at most once along a sequence. At each depth, at most 12 extensions are scored, and the best four states form the next beam. Thus a successful target contributes at most 48 surrogate proposals. Intermediate states may have unchanged or worse required lightpath count, allowing coordinated changes that a one-step move would miss.
+
+For example, a 115 Gbps arc with $C=80$ still needs two lightpaths after either of two 20 Gbps demands is moved alone. Moving both can reduce it to 75 Gbps. The receiving routes must also be checked. The operator chooses the best endpoint that decreases total required count; if none decreases it, it may return the best non-improving endpoint for exploration. With no endpoint, it falls back to a random multiple-demand perturbation. Beam endpoints undergo repair and later full evaluation; surrogate states are not claimed to satisfy the physical constraints.
+
+\textbf{Operator probabilities.} Once the adaptive mutation gate is triggered for an offspring, the fixed mixture is 50\% lightpath-move, 25\% beam search, 15\% random single-demand reroute, 5\% optical mutation, and 5\% baseline pull. Optical mutation selects one gene and, when alternatives exist, changes its optical path with probability $0.65$ and clears the hint; otherwise it changes the slot hint. Baseline pull replaces a selected lightpath gene with a baseline gene on the same arc when one exists. These operator probabilities are distinct from the probability of applying mutation to an offspring.
+
+\subsection{Diversity, Immigrants, and Generation Replacement}
+
+For individuals $i$ and $j$, let $d_r(i,j)$ be the fraction of demand route indices that differ. Let $c_i(\sigma)$ count lightpath genes with signature $\sigma=(a,j,h)$, including an unset hint as a distinct value. Define
+\begin{equation}
+ d_g(i,j)=\frac{\sum_\sigma|c_i(\sigma)-c_j(\sigma)|}
+ {\max(1,|\mathcal G_i|+|\mathcal G_j|)},\qquad
+ \mathcal D=0.7\overline{d_r}+0.3\overline{d_g},
+ \label{eq:ga-diversity}
+\end{equation}
+where bars denote averages over unordered population pairs. The proportion of unique chromosomes is logged separately. This prevents diversity caused solely by optical hints from concealing nearly identical demand routing.
+
+The initial mutation probability is $0.25$ and the nominal immigrant fraction is $0.08$. If $\mathcal D<0.45$, these are raised to at least $0.35$ and $0.10$. After 20, 60, and 120 stagnant generations, their lower limits are respectively $(0.45,0.15)$, $(0.70,0.25)$, and $(0.90,0.35)$. Applicable limits are combined by taking the largest values. Stagnation is measured by improvement of the full incumbent rank, so a tie-breaking improvement can reset the counter even when the lightpath count is unchanged.
+
+Two elites are copied from the ranked population. Immigrants are inserted only after at least 20 stagnant generations, despite the nominal fraction being available earlier. They perturb one to twelve demand routes around the incumbent, optionally mutate optical genes, and undergo repair. At each positive multiple of 100 stagnant generations, the immigrant count is raised to at least half the population, subject to reserved elite positions. This is a partial restart, not a reset of $z^0$ or the incumbent.
+
+Selection, crossover, and mutation fill the remaining positions. Every child passes repair and a duplicate-handling routine that attempts up to eight additional mutation/repair steps when its chromosome key is already present. Duplicates are still possible after the attempt limit. The separate random local-search routine is disabled in this study; the bounded beam search belongs to mutation. New offspring are normally scored at the next generation, while initialization and any enabled auxiliary evaluations share the same incumbent and accounting mechanisms.
+
+\subsection{Stopping Rule, Accounting, and Algorithm}
+\label{subsec:ga-budget}
+
+Summing \eqref{eq:mbb-transition} gives $N=N_0+A-R$, where $N_0$ is the initial number of lightpaths. Since $A+R\leq\rho$ and $A\geq0$,
+\begin{equation}
+ N\geq\max(0,N_0-\rho)=LB.
+ \label{eq:ga-bound}
+\end{equation}
+A feasible incumbent with $N=LB$ is therefore optimal in lightpath count under the stated formulation. A positive gap $N-LB$ does not prove that a better feasible configuration exists. No global optimality is claimed for the tie-breaking measures, or for an incumbent above this bound.
+
+A full evaluation is one uncached spectrum decode followed by validation, whether the candidate is feasible or infeasible. Cache keys consist of routing indices and a sorted multiset of lightpath gene triples. Cache hits reuse reports without increasing the full-evaluation count; the incumbent separately retains its actual allocations. Surrogate scoring does not consume this budget but its proposals and operator time are recorded separately. These distinctions are necessary when comparing a cached GA with SA, which can revisit and reevaluate network states.
+
+The study sets a budget $B=10{,}000$ for pilot runs and $B=33{,}409$ for subsequent validation runs, with a guard of 10,000 generations. It enables stopping at the bound. The first evaluation reaching the bound is recorded immediately, but the current generation's scoring batch can finish before the bound condition is checked; final evaluations may therefore exceed evaluations-to-bound. A budget check before every uncached evaluation prevents budget overshoot. Checkpoints at evaluation 33,177 and 33,409 exist only if those counts are actually reached.
+
+\begin{algorithm}[t]
+\caption{Feasibility-First GA with Lightpath-Move and Beam Mutation}
+\label{alg:ga}
+\small
+\begin{algorithmic}[1]
+\Require Frozen instance, feasible $(x^0,y^0,z^0)$, budget $B$, seed
+\Ensure Best feasible decoded configuration and evaluation history
+\State Initialize RNG, cache, counters, and $LB$ by \eqref{eq:ga-bound}
+\State Fully evaluate baseline and store it as incumbent $X^*$
+\State Build repaired, guided, and random initial population
+\State $g\gets0$; initialize stagnation counter
+\While{evaluation, generation, and bound limits permit}
+  \For{each chromosome $X$ in the population}
+    \If{$X$ is cached}
+      \State Reuse its validation report; increment cache hits
+    \ElsIf{full-evaluation budget remains}
+      \State Decode $X$ with all baseline spectrum reserved
+      \State Validate; increment full-evaluation counter
+      \State Update $X^*$ immediately by \eqref{eq:ga-rank}
+      \State Record first bound hit and reached snapshots
+    \Else
+      \State End the scoring batch
+    \EndIf
+  \EndFor
+  \State Rank scored individuals; update stagnation and diversity
+  \State Record history; $g\gets g+1$
+  \If{a stopping condition now holds}
+    \State End the generation loop
+  \EndIf
+  \State Copy elites; add repaired immigrants when activated
+  \While{next population has fewer than $M$ individuals}
+    \State Select parents by tournaments; apply resource crossover
+    \State Apply adaptive mutation with the fixed operator mixture
+    \State Repair children and attempt duplicate reduction
+    \State Append children until population size is $M$
+  \EndWhile
+  \State Save a full checkpoint if its time interval has elapsed
+\EndWhile
+\State \Return $X^*$, its allocations, report, and measured counters
+\end{algorithmic}
+\end{algorithm}
+
+Algorithm~\ref{alg:ga} summarizes the actual ordering. Full-state checkpoints are taken at generation boundaries when the 300-second interval has elapsed; progress is emitted at generation boundaries when the 10-second interval is due. Saved state includes the population, incumbent, RNG, counters, reports, cache, history, and configuration/data fingerprints. Optimization time, checkpoint serialization time, and wall time are reported separately. The constants controlling seed search, beam width/depth, mutation, and restarts are explicit computational design choices, not quantities derived from the network model or guarantees that a particular operator is superior.
+
+\subsection{Scope and Computational Cost}
+
+The GA optimizes within the supplied candidate sets, which can restrict IP routes beyond the flow constraints of the unrestricted mathematical model. Each lightpath occupies one slot and has fixed capacity; variable slot widths, modulation reach, guard bands, and additional transceiver/node budgets are not introduced in this implementation. Candidate paths remain fixed, while transient occupancy and slot feasibility change for every decoded chromosome.
+
+Let $d=|D|$, let $h_I$ and $h_O$ bound IP and optical path lengths, and let $n$ bound the number of lightpath genes. A direct load calculation costs $O(dh_I)$; a reroute updates affected arcs incrementally, although the current surrogate still computes global count and hop-cost aggregates. Decoding up to $n$ requests examines at most $W$ slots on paths of length $h_O$, giving a slot-search term $O(nWh_O)$, in addition to baseline reservation and validation. Exact repair and multiset operations add implementation-dependent overhead. Pairwise diversity costs approximately $O(M^2(d+n))$ per generation. Beam width and depth bound proposal count, but do not make those proposals free. Accordingly, equal full-evaluation counts do not imply equal runtime, and solution quality must be assessed separately from the cost of surrogate search, diversity, and checkpointing.
+
+\section{Experimental Evaluation}
+\label{sec:evaluation}
+
+\subsection{Audited Pilot Settings}
+
+This section reports the completed pilot artifacts in \texttt{ga\_lightpath\_study}. It does not combine these runs with older GA experiments or incomplete validation runs. The pilot comprises 12 frozen instances: three demand counts (20, 60, and 100), two traffic distributions, and two baseline strategies. Three algorithm seeds are used for each instance. The latest GA profile, its two staged comparators, and SA produce 144 saved runs in total; the main GA--SA comparison contains 36 matched pairs.
+
+The actual instance files specify 10 optical nodes and 28 directed fiber arcs (14 bidirectional links), 6 IP routers and 16 directed IP arcs (8 bidirectional links), $C=80$ Gbps, $W=70$, $p^{trans}=1$, and $\rho=35$. The topology seed is 42 and demand bandwidths are integer values from 20 to 100 Gbps. These values are read from the saved instances. A metadata record in the study manifest instead lists 100 Gbps, 120 slots, and $\rho=50$; those metadata values do not describe the runs reported here. Consequently, the pilot cannot be presented as experimental evidence for that alternative parameter setting.
+
+Uniform traffic samples source--destination pairs across IP nodes. Hotspot traffic chooses a seeded subset containing approximately 20\% of IP nodes and directs each demand to that subset with probability 0.60; the other demands are sampled uniformly, with source different from destination. The two traffic distributions use the same GA operators. For each demand set, the random-$k$-shortest baseline uses seeded candidate-route initialization, whereas the shortest-path baseline selects the first IP candidate and provisions the shortest feasible optical candidate using first-fit slots. Both baselines are validated and frozen before optimization. Baseline choice is an input condition shared by GA and SA, not a private warm start supplied only to GA.
+
+The GA uses population 20, crossover probability 0.85, initial mutation probability 0.25, elite ratio 0.10, tournament size 3, and the adaptive mechanisms of Section~\ref{sec:ga}. The pilot full-evaluation ceiling is 10,000, with bound stopping enabled. The saved SA runs use initial temperature 1500, final temperature 1, cooling rate 0.95, and three iterations per temperature; the schedule can finish well before the nominal evaluation ceiling. Algorithms run sequentially within each case, while two case processes can run concurrently. These runtimes therefore characterize the recorded execution conditions rather than isolated, equal-work speed measurements.
+
+\subsection{Lightpath Counts, Runtime, and Search Effort}
+
+Table~\ref{tab:ga-pilot} gives means over the three algorithm seeds for every baseline/traffic/demand combination. Runtime is the recorded optimization time in seconds, excluding the checkpoint time separately recorded by the engine. Figures~\ref{fig:ga-lightpaths} and~\ref{fig:ga-runtime} show the corresponding line plots with seed ranges. Figures~\ref{fig:ga-evaluations} and~\ref{fig:ga-gap} additionally report the actual search effort and the final gap to the analytical lower bound. Every saved GA and SA solution included in these tables is independently revalidated against its matching instance when this report is built.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Completed pilot means over three algorithm seeds. Runtime is optimization time in seconds.}
+\label{tab:ga-pilot}
+\begin{tabular}{llrrrrrr}
+\toprule
+Baseline & Traffic & Demands & $N_0$ & GA LP & SA LP & GA time & SA time \\
+\midrule
+random-k-shortest & uniform & 20 & 55 & 29.00 & 51.67 & 11.91 & 1.01 \\
+random-k-shortest & uniform & 60 & 117 & 82.00 & 110.67 & 0.46 & 4.46 \\
+random-k-shortest & uniform & 100 & 206 & 171.00 & 201.67 & 0.85 & 9.65 \\
+random-k-shortest & hotspot & 20 & 48 & 29.00 & 46.67 & 12.40 & 0.90 \\
+random-k-shortest & hotspot & 60 & 135 & 100.00 & 129.33 & 0.74 & 5.22 \\
+random-k-shortest & hotspot & 100 & 225 & 190.00 & 220.33 & 1.01 & 10.87 \\
+shortest-path & uniform & 20 & 30 & 29.00 & 30.00 & 11.91 & 0.54 \\
+shortest-path & uniform & 60 & 66 & 64.00 & 66.00 & 31.46 & 2.21 \\
+shortest-path & uniform & 100 & 118 & 115.00 & 117.33 & 41.80 & 3.58 \\
+shortest-path & hotspot & 20 & 34 & 29.33 & 32.67 & 17.68 & 0.85 \\
+shortest-path & hotspot & 60 & 83 & 79.00 & 82.00 & 32.96 & 2.45 \\
+shortest-path & hotspot & 100 & 108 & 104.67 & 107.67 & 38.38 & 3.09 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=0.94\textwidth]{figures/ga_comparison_lightpaths.png}
+ \caption{Completed pilot: GA and SA lightpath counts by demand, baseline strategy, and traffic distribution. Curves show means and shaded ranges span three algorithm seeds. Actual instances use $C=80$ Gbps, $W=70$, and $\rho=35$.}
+ \label{fig:ga-lightpaths}
+\end{figure*}
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=0.94\textwidth]{figures/ga_comparison_full_evaluations.png}
+ \caption{Full evaluations actually consumed by GA and SA. The logarithmic axis exposes the 10,000-evaluation GA runs at 20 demands and the early bound-stopped GA runs at 60 and 100 demands. Cache hits and surrogate-only proposals are not counted as full evaluations.}
+ \label{fig:ga-evaluations}
+\end{figure*}
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=0.94\textwidth]{figures/ga_comparison_gap_to_bound.png}
+ \caption{Final lightpath gap to $\max(0,N_0-\rho)$. A zero value certifies optimality for a feasible solution under the modeled reconfiguration budget; a positive value is only a gap to this lower bound and does not prove suboptimality.}
+ \label{fig:ga-gap}
+\end{figure*}
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=0.94\textwidth]{figures/ga_comparison_runtime.png}
+ \caption{Recorded optimization time for the same pilot, in seconds on a logarithmic axis. Algorithms have different effective stopping budgets; two case processes may execute concurrently. These measurements do not establish equal-work speedup.}
+ \label{fig:ga-runtime}
+\end{figure*}
+
+For random-$k$-shortest uniform traffic, mean GA lightpath counts are 29, 82, and 171, compared with 51.67, 110.67, and 201.67 for SA. Under random-$k$-shortest hotspot traffic they are 29, 100, and 190, compared with 46.67, 129.33, and 220.33. At 60 and 100 demands in these two groups, GA reaches $N_0-35$ in every seed. Its final allocations have $A=0$ and $R=35$, using all permitted changes for net lightpath removal. For comparison, in the uniform 100-demand case, SA averages $R=19.67$ and $A=15.33$, providing only about 4.33 net removals despite a distance of 35. This allocation-level accounting explains the observed lightpath difference without attributing it to any single genetic operator.
+
+For the four random-baseline groups at 60/100 demands, GA final evaluation counts average approximately 140--192, while SA averages approximately 162--187. The GA returns earlier because it reaches the certified bound. At 20 demands, however, GA uses all 10,000 full evaluations and remains above the bound, whereas SA averages about 289--313 evaluations. These cases support a comparison of the recorded configurations, not a claim of equal evaluation budgets.
+
+Consequently, runtime is not expected to be monotone in the number of demands in this experiment. Such monotonicity would be plausible only if the algorithms performed the same number of generations or evaluations under comparable processor load. For the random-$k$-shortest baseline, the 20-demand GA does roughly 52--71 times as many full evaluations as the 60/100-demand GA. It also produces on average 105,162--135,049 surrogate proposals before exhausting its budget. The 60/100-demand runs instead stop as soon as a feasible solution attains $N_0-\rho$; because this equality is a certificate, their short runtime is not evidence of harmful premature convergence. Within these early-stopped cases, the higher-demand instance generally costs more per evaluation and runtime rises from 60 to 100 demands, but that per-evaluation effect is dominated by the much larger difference in evaluations relative to the 20-demand runs. SA follows its temperature schedule rather than this GA stopping pattern, so its runtime grows with demand despite modest variation in its final evaluation count. Concurrent execution of two case processes and system-load noise can perturb the exact seconds, but cannot explain the order-of-magnitude inversion by themselves.
+
+Figure~\ref{fig:ga-evaluations} makes this stopping effect explicit. Figure~\ref{fig:ga-gap} provides a complementary quality view: for both random-$k$-shortest traffic distributions, GA has zero gap at 60 and 100 demands, whereas SA remains roughly 29--31 lightpaths above the bound. At 20 demands GA reduces the gap substantially but does not certify the optimum. Under shortest-path baselines, both algorithms retain positive gaps; GA's smaller gap shows a better feasible solution, but the bound alone cannot establish how much further improvement is physically attainable. All 36 reported GA solutions and all 36 matched SA solutions are feasible, so these gap differences are not produced by accepting constraint violations.
+
+Shortest-path baselines leave less room for improvement on this pilot. Mean GA--SA differences are approximately one to three lightpaths in most such groups, and GA optimization time is higher in all six shortest-baseline groups. For example, at 100 uniform demands the means are 115 versus 117.33 lightpaths, with approximately 41.80 versus 3.58 seconds. Thus the large random-baseline gains and short bound-limited runtimes should not be generalized to every initialization strategy.
+
+\subsection{Evidence and Limitations}
+
+Across all 36 matched GA--SA pilot pairs, the latest GA has fewer lightpaths, with all included final configurations feasible. This is a limited experiment on one fixed topology and three algorithm seeds per instance. It does not establish universal superiority or the quality of a not-yet-completed independent validation matrix.
+
+The pilot comparator named \texttt{GA\_REFERENCE} is the earlier \texttt{complete} profile, which already contains guided mutation, grouped mutation, budget-aware repair, and resource crossover. It is not the original strict GA described before those refinements. On the 18 random-$k$-shortest seed pairs, \texttt{lightpath\_beam} and \texttt{complete} have identical final lightpath counts. Consequently, these results do not isolate an additional lightpath benefit from the new beam operator. A controlled run of the exact original implementation would be required for a numerical original-versus-latest comparison.
+
+The proof in \eqref{eq:ga-bound} certifies only feasible runs that reach the bound. A positive reported gap is a gap to this lower bound, not a known gap to the true optimum. Direct counters also distinguish GA cache hits, full evaluations, and surrogate proposals from SA candidate evaluations. Runtime comparisons must retain these accounting differences and the effects of concurrent execution. In particular, the long search at 20 demands should not be described as an equal-budget convergence advantage.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+This report describes a feasibility-first GA for the physically aware multilayer reoptimization model. A variable-length chromosome links demand routes to individual optical lightpath requests. Capacity repair, baseline-aware resource retention, and strict-MBB spectrum decoding connect the genetic search to the constraints of Section~\ref{sec:formulation}. Resource-based crossover, threshold-directed rerouting, bounded beam search, and measured population diversity target coordinated lightpath reductions while retaining the best feasible configuration.
+
+The completed pilot shows lower lightpath counts than the saved SA runs on the matched instances and certifies several random-baseline cases through $N_0-\rho$. It also shows the limits of this evidence: the latest beam profile ties the already improved GA comparator on the random-baseline cases, shortest-path instances offer smaller gains, and computational budgets are not uniformly equal. Further validation should use audited instance parameters, additional independent demand seeds, and controlled operator ablations before broader performance claims are made.
+
+\section*{Acknowledgment}
+
+This research is funded by Hanoi University of Science and Technology (HUST) under project number T2025-PC-018.
+
+% Bibliography
+\bibliographystyle{IEEEtran}
+\bibliography{Biblio/ILP,Biblio/lp,Biblio/5G,Biblio/cross_layer_opti}
+
+
+\end{document}

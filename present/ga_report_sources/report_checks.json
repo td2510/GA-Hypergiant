@@ -1,0 +1,1232 @@
+{
+  "prefix_paragraphs_preserved": 765,
+  "prefix_XML_equal": true,
+  "prefix_text_sha256": "fffaec4dfd1464d0fd3ec2b4d892dd294bdcddedfc31856407829c53d8300f92",
+  "source_docx_unchanged": true,
+  "docx_text_equals_tex": true,
+  "structure": {
+    "sections": [
+      "Introduction",
+      "Related Works",
+      "System Settings and Problem Statement",
+      "Mathematical Formulation",
+      "Genetic Algorithm for Multilayer Reoptimization",
+      "Experimental Evaluation",
+      "Conclusion"
+    ],
+    "labels": 44,
+    "references": 25,
+    "balanced_environments_and_braces": true
+  },
+  "unresolved_citation_keys": [
+    "10005186",
+    "10011542",
+    "10453465",
+    "10520496",
+    "10855998",
+    "10994541",
+    "11007327",
+    "11248858",
+    "9133026",
+    "9462438",
+    "Wu2015ACO",
+    "Zerwas_2022",
+    "bekri2025deep",
+    "huang2025reconfiguring",
+    "johari2023drl",
+    "velasco2017designing"
+  ],
+  "latex_compilation": "Not executed: no local LaTeX engine was found. Structural checks are not compilation.",
+  "actual_pilot_parameters": {
+    "capacity_gbps": 80,
+    "spectrum_slots": 70,
+    "rho": 35
+  },
+  "audit": {
+    "saved_solutions_revalidated": 144,
+    "baselines_revalidated": 12,
+    "GA_vs_SA": {
+      "wins": 36,
+      "ties": 0,
+      "losses": 0
+    },
+    "random_GA_vs_complete_ties": 18,
+    "allocation_checks": [
+      {
+        "case_id": "pilot_100d_hotspot_random-k-shortest",
+        "seed": "920003",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 190
+      },
+      {
+        "case_id": "pilot_100d_hotspot_random-k-shortest",
+        "seed": "920003",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 190
+      },
+      {
+        "case_id": "pilot_100d_hotspot_random-k-shortest",
+        "seed": "920003",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 190
+      },
+      {
+        "case_id": "pilot_100d_hotspot_random-k-shortest",
+        "seed": "920003",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 220
+      },
+      {
+        "case_id": "pilot_100d_hotspot_random-k-shortest",
+        "seed": "920004",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 190
+      },
+      {
+        "case_id": "pilot_100d_hotspot_random-k-shortest",
+        "seed": "920004",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 190
+      },
+      {
+        "case_id": "pilot_100d_hotspot_random-k-shortest",
+        "seed": "920004",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 223
+      },
+      {
+        "case_id": "pilot_100d_hotspot_random-k-shortest",
+        "seed": "920004",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 190
+      },
+      {
+        "case_id": "pilot_100d_hotspot_random-k-shortest",
+        "seed": "920005",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 190
+      },
+      {
+        "case_id": "pilot_100d_hotspot_random-k-shortest",
+        "seed": "920005",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 218
+      },
+      {
+        "case_id": "pilot_100d_hotspot_random-k-shortest",
+        "seed": "920005",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 190
+      },
+      {
+        "case_id": "pilot_100d_hotspot_random-k-shortest",
+        "seed": "920005",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 190
+      },
+      {
+        "case_id": "pilot_100d_hotspot_shortest-path",
+        "seed": "920013",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 104
+      },
+      {
+        "case_id": "pilot_100d_hotspot_shortest-path",
+        "seed": "920013",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 105
+      },
+      {
+        "case_id": "pilot_100d_hotspot_shortest-path",
+        "seed": "920013",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 104
+      },
+      {
+        "case_id": "pilot_100d_hotspot_shortest-path",
+        "seed": "920013",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 107
+      },
+      {
+        "case_id": "pilot_100d_hotspot_shortest-path",
+        "seed": "920014",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 105
+      },
+      {
+        "case_id": "pilot_100d_hotspot_shortest-path",
+        "seed": "920014",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 105
+      },
+      {
+        "case_id": "pilot_100d_hotspot_shortest-path",
+        "seed": "920014",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 108
+      },
+      {
+        "case_id": "pilot_100d_hotspot_shortest-path",
+        "seed": "920014",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 104
+      },
+      {
+        "case_id": "pilot_100d_hotspot_shortest-path",
+        "seed": "920015",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 105
+      },
+      {
+        "case_id": "pilot_100d_hotspot_shortest-path",
+        "seed": "920015",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 108
+      },
+      {
+        "case_id": "pilot_100d_hotspot_shortest-path",
+        "seed": "920015",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 105
+      },
+      {
+        "case_id": "pilot_100d_hotspot_shortest-path",
+        "seed": "920015",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 105
+      },
+      {
+        "case_id": "pilot_100d_uniform_random-k-shortest",
+        "seed": "920000",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 171
+      },
+      {
+        "case_id": "pilot_100d_uniform_random-k-shortest",
+        "seed": "920000",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 171
+      },
+      {
+        "case_id": "pilot_100d_uniform_random-k-shortest",
+        "seed": "920000",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 171
+      },
+      {
+        "case_id": "pilot_100d_uniform_random-k-shortest",
+        "seed": "920000",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 201
+      },
+      {
+        "case_id": "pilot_100d_uniform_random-k-shortest",
+        "seed": "920001",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 171
+      },
+      {
+        "case_id": "pilot_100d_uniform_random-k-shortest",
+        "seed": "920001",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 171
+      },
+      {
+        "case_id": "pilot_100d_uniform_random-k-shortest",
+        "seed": "920001",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 201
+      },
+      {
+        "case_id": "pilot_100d_uniform_random-k-shortest",
+        "seed": "920001",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 171
+      },
+      {
+        "case_id": "pilot_100d_uniform_random-k-shortest",
+        "seed": "920002",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 171
+      },
+      {
+        "case_id": "pilot_100d_uniform_random-k-shortest",
+        "seed": "920002",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 203
+      },
+      {
+        "case_id": "pilot_100d_uniform_random-k-shortest",
+        "seed": "920002",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 171
+      },
+      {
+        "case_id": "pilot_100d_uniform_random-k-shortest",
+        "seed": "920002",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 171
+      },
+      {
+        "case_id": "pilot_100d_uniform_shortest-path",
+        "seed": "920010",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 115
+      },
+      {
+        "case_id": "pilot_100d_uniform_shortest-path",
+        "seed": "920010",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 115
+      },
+      {
+        "case_id": "pilot_100d_uniform_shortest-path",
+        "seed": "920010",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 115
+      },
+      {
+        "case_id": "pilot_100d_uniform_shortest-path",
+        "seed": "920010",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 117
+      },
+      {
+        "case_id": "pilot_100d_uniform_shortest-path",
+        "seed": "920011",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 115
+      },
+      {
+        "case_id": "pilot_100d_uniform_shortest-path",
+        "seed": "920011",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 115
+      },
+      {
+        "case_id": "pilot_100d_uniform_shortest-path",
+        "seed": "920011",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 118
+      },
+      {
+        "case_id": "pilot_100d_uniform_shortest-path",
+        "seed": "920011",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 115
+      },
+      {
+        "case_id": "pilot_100d_uniform_shortest-path",
+        "seed": "920012",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 115
+      },
+      {
+        "case_id": "pilot_100d_uniform_shortest-path",
+        "seed": "920012",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 117
+      },
+      {
+        "case_id": "pilot_100d_uniform_shortest-path",
+        "seed": "920012",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 115
+      },
+      {
+        "case_id": "pilot_100d_uniform_shortest-path",
+        "seed": "920012",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 116
+      },
+      {
+        "case_id": "pilot_20d_hotspot_random-k-shortest",
+        "seed": "912003",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_hotspot_random-k-shortest",
+        "seed": "912003",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 30
+      },
+      {
+        "case_id": "pilot_20d_hotspot_random-k-shortest",
+        "seed": "912003",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_hotspot_random-k-shortest",
+        "seed": "912003",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 45
+      },
+      {
+        "case_id": "pilot_20d_hotspot_random-k-shortest",
+        "seed": "912004",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_hotspot_random-k-shortest",
+        "seed": "912004",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_hotspot_random-k-shortest",
+        "seed": "912004",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 48
+      },
+      {
+        "case_id": "pilot_20d_hotspot_random-k-shortest",
+        "seed": "912004",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_hotspot_random-k-shortest",
+        "seed": "912005",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_hotspot_random-k-shortest",
+        "seed": "912005",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 47
+      },
+      {
+        "case_id": "pilot_20d_hotspot_random-k-shortest",
+        "seed": "912005",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_hotspot_random-k-shortest",
+        "seed": "912005",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_hotspot_shortest-path",
+        "seed": "912013",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_hotspot_shortest-path",
+        "seed": "912013",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_hotspot_shortest-path",
+        "seed": "912013",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_hotspot_shortest-path",
+        "seed": "912013",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 33
+      },
+      {
+        "case_id": "pilot_20d_hotspot_shortest-path",
+        "seed": "912014",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_hotspot_shortest-path",
+        "seed": "912014",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 30
+      },
+      {
+        "case_id": "pilot_20d_hotspot_shortest-path",
+        "seed": "912014",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 33
+      },
+      {
+        "case_id": "pilot_20d_hotspot_shortest-path",
+        "seed": "912014",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_hotspot_shortest-path",
+        "seed": "912015",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_hotspot_shortest-path",
+        "seed": "912015",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 32
+      },
+      {
+        "case_id": "pilot_20d_hotspot_shortest-path",
+        "seed": "912015",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_hotspot_shortest-path",
+        "seed": "912015",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_uniform_random-k-shortest",
+        "seed": "912000",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_uniform_random-k-shortest",
+        "seed": "912000",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_uniform_random-k-shortest",
+        "seed": "912000",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_uniform_random-k-shortest",
+        "seed": "912000",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 53
+      },
+      {
+        "case_id": "pilot_20d_uniform_random-k-shortest",
+        "seed": "912001",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_uniform_random-k-shortest",
+        "seed": "912001",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_uniform_random-k-shortest",
+        "seed": "912001",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 52
+      },
+      {
+        "case_id": "pilot_20d_uniform_random-k-shortest",
+        "seed": "912001",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_uniform_random-k-shortest",
+        "seed": "912002",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_uniform_random-k-shortest",
+        "seed": "912002",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 50
+      },
+      {
+        "case_id": "pilot_20d_uniform_random-k-shortest",
+        "seed": "912002",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_uniform_random-k-shortest",
+        "seed": "912002",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_uniform_shortest-path",
+        "seed": "912010",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_uniform_shortest-path",
+        "seed": "912010",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_uniform_shortest-path",
+        "seed": "912010",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_uniform_shortest-path",
+        "seed": "912010",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 30
+      },
+      {
+        "case_id": "pilot_20d_uniform_shortest-path",
+        "seed": "912011",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_uniform_shortest-path",
+        "seed": "912011",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_uniform_shortest-path",
+        "seed": "912011",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 30
+      },
+      {
+        "case_id": "pilot_20d_uniform_shortest-path",
+        "seed": "912011",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_uniform_shortest-path",
+        "seed": "912012",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_uniform_shortest-path",
+        "seed": "912012",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 30
+      },
+      {
+        "case_id": "pilot_20d_uniform_shortest-path",
+        "seed": "912012",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_20d_uniform_shortest-path",
+        "seed": "912012",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 29
+      },
+      {
+        "case_id": "pilot_60d_hotspot_random-k-shortest",
+        "seed": "916003",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 100
+      },
+      {
+        "case_id": "pilot_60d_hotspot_random-k-shortest",
+        "seed": "916003",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 100
+      },
+      {
+        "case_id": "pilot_60d_hotspot_random-k-shortest",
+        "seed": "916003",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 100
+      },
+      {
+        "case_id": "pilot_60d_hotspot_random-k-shortest",
+        "seed": "916003",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 130
+      },
+      {
+        "case_id": "pilot_60d_hotspot_random-k-shortest",
+        "seed": "916004",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 100
+      },
+      {
+        "case_id": "pilot_60d_hotspot_random-k-shortest",
+        "seed": "916004",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 100
+      },
+      {
+        "case_id": "pilot_60d_hotspot_random-k-shortest",
+        "seed": "916004",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 128
+      },
+      {
+        "case_id": "pilot_60d_hotspot_random-k-shortest",
+        "seed": "916004",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 100
+      },
+      {
+        "case_id": "pilot_60d_hotspot_random-k-shortest",
+        "seed": "916005",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 100
+      },
+      {
+        "case_id": "pilot_60d_hotspot_random-k-shortest",
+        "seed": "916005",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 130
+      },
+      {
+        "case_id": "pilot_60d_hotspot_random-k-shortest",
+        "seed": "916005",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 100
+      },
+      {
+        "case_id": "pilot_60d_hotspot_random-k-shortest",
+        "seed": "916005",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 100
+      },
+      {
+        "case_id": "pilot_60d_hotspot_shortest-path",
+        "seed": "916013",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 79
+      },
+      {
+        "case_id": "pilot_60d_hotspot_shortest-path",
+        "seed": "916013",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 80
+      },
+      {
+        "case_id": "pilot_60d_hotspot_shortest-path",
+        "seed": "916013",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 79
+      },
+      {
+        "case_id": "pilot_60d_hotspot_shortest-path",
+        "seed": "916013",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 82
+      },
+      {
+        "case_id": "pilot_60d_hotspot_shortest-path",
+        "seed": "916014",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 79
+      },
+      {
+        "case_id": "pilot_60d_hotspot_shortest-path",
+        "seed": "916014",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 79
+      },
+      {
+        "case_id": "pilot_60d_hotspot_shortest-path",
+        "seed": "916014",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 82
+      },
+      {
+        "case_id": "pilot_60d_hotspot_shortest-path",
+        "seed": "916014",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 79
+      },
+      {
+        "case_id": "pilot_60d_hotspot_shortest-path",
+        "seed": "916015",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 79
+      },
+      {
+        "case_id": "pilot_60d_hotspot_shortest-path",
+        "seed": "916015",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 82
+      },
+      {
+        "case_id": "pilot_60d_hotspot_shortest-path",
+        "seed": "916015",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 79
+      },
+      {
+        "case_id": "pilot_60d_hotspot_shortest-path",
+        "seed": "916015",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 79
+      },
+      {
+        "case_id": "pilot_60d_uniform_random-k-shortest",
+        "seed": "916000",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 82
+      },
+      {
+        "case_id": "pilot_60d_uniform_random-k-shortest",
+        "seed": "916000",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 82
+      },
+      {
+        "case_id": "pilot_60d_uniform_random-k-shortest",
+        "seed": "916000",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 82
+      },
+      {
+        "case_id": "pilot_60d_uniform_random-k-shortest",
+        "seed": "916000",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 108
+      },
+      {
+        "case_id": "pilot_60d_uniform_random-k-shortest",
+        "seed": "916001",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 82
+      },
+      {
+        "case_id": "pilot_60d_uniform_random-k-shortest",
+        "seed": "916001",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 82
+      },
+      {
+        "case_id": "pilot_60d_uniform_random-k-shortest",
+        "seed": "916001",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 112
+      },
+      {
+        "case_id": "pilot_60d_uniform_random-k-shortest",
+        "seed": "916001",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 82
+      },
+      {
+        "case_id": "pilot_60d_uniform_random-k-shortest",
+        "seed": "916002",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 82
+      },
+      {
+        "case_id": "pilot_60d_uniform_random-k-shortest",
+        "seed": "916002",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 112
+      },
+      {
+        "case_id": "pilot_60d_uniform_random-k-shortest",
+        "seed": "916002",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 82
+      },
+      {
+        "case_id": "pilot_60d_uniform_random-k-shortest",
+        "seed": "916002",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 82
+      },
+      {
+        "case_id": "pilot_60d_uniform_shortest-path",
+        "seed": "916010",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 64
+      },
+      {
+        "case_id": "pilot_60d_uniform_shortest-path",
+        "seed": "916010",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 64
+      },
+      {
+        "case_id": "pilot_60d_uniform_shortest-path",
+        "seed": "916010",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 64
+      },
+      {
+        "case_id": "pilot_60d_uniform_shortest-path",
+        "seed": "916010",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 66
+      },
+      {
+        "case_id": "pilot_60d_uniform_shortest-path",
+        "seed": "916011",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 64
+      },
+      {
+        "case_id": "pilot_60d_uniform_shortest-path",
+        "seed": "916011",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 64
+      },
+      {
+        "case_id": "pilot_60d_uniform_shortest-path",
+        "seed": "916011",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 66
+      },
+      {
+        "case_id": "pilot_60d_uniform_shortest-path",
+        "seed": "916011",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 64
+      },
+      {
+        "case_id": "pilot_60d_uniform_shortest-path",
+        "seed": "916012",
+        "algorithm": "GA",
+        "feasible": true,
+        "lightpaths": 64
+      },
+      {
+        "case_id": "pilot_60d_uniform_shortest-path",
+        "seed": "916012",
+        "algorithm": "SA",
+        "feasible": true,
+        "lightpaths": 66
+      },
+      {
+        "case_id": "pilot_60d_uniform_shortest-path",
+        "seed": "916012",
+        "algorithm": "GA_REFERENCE",
+        "feasible": true,
+        "lightpaths": 64
+      },
+      {
+        "case_id": "pilot_60d_uniform_shortest-path",
+        "seed": "916012",
+        "algorithm": "GA_MOVE",
+        "feasible": true,
+        "lightpaths": 64
+      }
+    ]
+  },
+  "source_hashes": {
+    "figures\\ga_lightpath_study\\raw_results\\pilot_runs.csv": "a08ecded1191578589dd9c31af9e9c53ea5e075097fabea6d6beef033426cd30",
+    "figures\\ga_lightpath_study\\instances\\pilot\\pilot_100d_hotspot_random-k-shortest.json": "f37aeb3fcf034bea210390d2ebe78eaa56812a01c9ad38aca4575e02745c8c81",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_random-k-shortest_seed920003_GA_REFERENCE.json": "4b269c50b047cfce545877d845e2b84e0de26845c97f44000e2e16761b8f6bdc",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_random-k-shortest_seed920003_GA_MOVE.json": "fa6e16589fe00911f571ad60f8a3d10f5c1060668733ad635540469c9fe40796",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_random-k-shortest_seed920003_GA.json": "ebc9f64d9fe1bb1fa08b376a4f75241238dafb73624517db661677efb0d80597",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_random-k-shortest_seed920003_SA.json": "ca4f6fe7cfd003b6c0be0f7a31267b0c1e34ad48b88b0006844f6a2d64fd37d1",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_random-k-shortest_seed920004_GA_MOVE.json": "9d732d780d1bb9d4a4f447b36caa0b9223ad95c1f67a41a051d153636cae85ef",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_random-k-shortest_seed920004_GA.json": "3b49f741f6373c1e8395a97dfd5d74ff2ce774653d1abaf8bdf602409f803614",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_random-k-shortest_seed920004_SA.json": "01385cf33f4e1dcb6db16141ee109bbd4bdc5eae4929ccda5ac636001640f543",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_random-k-shortest_seed920004_GA_REFERENCE.json": "7ee218829a29f0cce95a5e0bf0d870f25160d22b9e21665529810e1d0383d81a",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_random-k-shortest_seed920005_GA.json": "79664d64129be2e05c03b4ff8fb0756be5d306174340153f6eb49811116e4dfc",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_random-k-shortest_seed920005_SA.json": "086b61fcf59d39366d0f8f9eb7721df46aa0300a8fd0e544a511bab78974103f",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_random-k-shortest_seed920005_GA_REFERENCE.json": "fbfc414e6d614d02eec41821938d2dc2b9157d4348ae3dca249381c6b295f254",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_random-k-shortest_seed920005_GA_MOVE.json": "a93e055ce31fc3aca31b5c31a59ef097cf03b53d1f6eee4d297d4d3e7618d1ec",
+    "figures\\ga_lightpath_study\\instances\\pilot\\pilot_100d_hotspot_shortest-path.json": "ee6aba79c5f1b28d14cb485daa38eff93ef33f6df23385559b7d1dbbf9686364",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_shortest-path_seed920013_GA_REFERENCE.json": "516863dffef233b6c658b558f2a769e25d7f67901b1a1609bd771070d91af90a",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_shortest-path_seed920013_GA_MOVE.json": "1eac4ce0cddb17b8d51028df47df3d8f0cea676d7d5135e736739abf514299bb",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_shortest-path_seed920013_GA.json": "305d89652122a06eda457fffc50bd743ffdb8c9a634e73371a60bf47ad3305e0",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_shortest-path_seed920013_SA.json": "30f567b97357b5be57f19092da75a816f3cd930d3d99deb541aac2e69ef382f1",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_shortest-path_seed920014_GA_MOVE.json": "d4c9661ec0792415eb3eae798a862e4677726f6970feda309d43ffbbb2cc3f10",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_shortest-path_seed920014_GA.json": "c6c63046ed32a7d961c050280b8c0db9c934621427146dadd459f7bd012380f3",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_shortest-path_seed920014_SA.json": "b3050d0f4b2639edde3d3fd74e5128bbd5a23a38cdca937e3ab40eadffb222e9",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_shortest-path_seed920014_GA_REFERENCE.json": "faa821856b4867a22b3890e1c7892fb90be15398260d5e32b06c00fd95b99d9d",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_shortest-path_seed920015_GA.json": "6aade73c7ea8638617a7ec8272fabef22470ea6c783614cff8d962132e200569",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_shortest-path_seed920015_SA.json": "f1abfd7e63f83fd892a4d99f316da5ae3fbdcec5717920910680cb19f8493e81",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_shortest-path_seed920015_GA_REFERENCE.json": "2eefc001d932f3b1b51908eee50f157a4b85911a67ce9187f192edcd482c4a16",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_hotspot_shortest-path_seed920015_GA_MOVE.json": "b71719241eb7a5f9ba0ccef2dbccd4fdca7861c8c2c6984acee9c9dbc82fdeb9",
+    "figures\\ga_lightpath_study\\instances\\pilot\\pilot_100d_uniform_random-k-shortest.json": "0e7fd1f6697af5d6f1eef3312533d171b77db4bf948f89b42e9e602ba95caee9",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_random-k-shortest_seed920000_GA_REFERENCE.json": "6d8b532b7a71d213f2c8603c63d47fa2cc94a30c01b5a230ad81999f886c20f0",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_random-k-shortest_seed920000_GA_MOVE.json": "55c8b0afb5b14c5664b7dd5eb1704094e85e0be5f16514c3d9d5b18d79f93cdd",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_random-k-shortest_seed920000_GA.json": "0e3e61b89354a1c277841416742fe1a1cfebc8d7b3d6639da8d29ee2b476cece",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_random-k-shortest_seed920000_SA.json": "88f3aa3f954661250c403743c17adabda38bef8c218961f177b0237166e6e433",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_random-k-shortest_seed920001_GA_MOVE.json": "7d8f52056211d757ddc533b74513c6d63324a86f4de6bab7abb9e87a880f7cb9",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_random-k-shortest_seed920001_GA.json": "5a0cdd54c8e7752195c9af9dc8a611fd27c61dc7e9fd9917603f0a86a7589dda",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_random-k-shortest_seed920001_SA.json": "f8e60dddde8be06921071a57d60633f8938fb80697302783bcd16f1187f0ac76",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_random-k-shortest_seed920001_GA_REFERENCE.json": "066acc448d675b4c2af48794758b81e4e9af02afdf14672fef9d41cfdb7a63fe",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_random-k-shortest_seed920002_GA.json": "7c5b22350c1274a11a0a2407518549c8756bf715eff25c82a8509c242dd23bc5",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_random-k-shortest_seed920002_SA.json": "1a75aed6b98b8e26880b786463ddd8a03c85b7c3acacea5927203d24e0cf9451",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_random-k-shortest_seed920002_GA_REFERENCE.json": "92f2dfb0313e9f6716b00441c21a75a15122b78904adab9a752655f093c21391",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_random-k-shortest_seed920002_GA_MOVE.json": "6d0a2d01d28759bb37df28de1bd8854398acc94931344163414a483f723d0689",
+    "figures\\ga_lightpath_study\\instances\\pilot\\pilot_100d_uniform_shortest-path.json": "ad880a7c9d2d9c9f62d6a8f07fd9c7ac2109f913b26caf79c199cd1dce3eff45",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_shortest-path_seed920010_GA_REFERENCE.json": "371e24e7097c564dd15cd45bad987ec4b107651588a547f39c80c086eefa6a61",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_shortest-path_seed920010_GA_MOVE.json": "5a89d6910fab15091434cca5ed48ff150245d69920f5ca7861d750ee2f81869d",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_shortest-path_seed920010_GA.json": "f84b044bfe6f8dfef4d65593014fb294427e18754a36b600ab434ef816b32f14",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_shortest-path_seed920010_SA.json": "ea97effb7351429a982430ac8b34aac4b058c5792142258174e1a0c6ef6ace0a",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_shortest-path_seed920011_GA_MOVE.json": "b02f20f9a59d5e2183fc3ba69b57e5faba0929624c93ffe30a3310501490f3fd",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_shortest-path_seed920011_GA.json": "dc131ac251f8c14c2f339db36dd24a1bff01365a0eaf0b80631c76a8a5dc1a61",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_shortest-path_seed920011_SA.json": "93ccc9686f502bad44b4798c02480d5226f51955b0b80edd74b09fb7b3053a5a",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_shortest-path_seed920011_GA_REFERENCE.json": "77a44389e6e3e260e9ee1355371d9a3a22f32974a6a29a0a2d56e0f47a5aca69",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_shortest-path_seed920012_GA.json": "868a2a95593038da4e324ee9b82cd773e3ca4ee90759f779832d20d1266cae6e",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_shortest-path_seed920012_SA.json": "3a9330c015fa755e2517e7a08f6482971a99dce3d7dab27641484b1c89989f97",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_shortest-path_seed920012_GA_REFERENCE.json": "7e5b090b9f9e6ef39ca39c4e6e2668e84791bef88ea6dd27a00fba7bc8afc732",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_100d_uniform_shortest-path_seed920012_GA_MOVE.json": "852e3a0ad24c26fcd31dae2422de9733b3ae84332794d7ca58773f5ebc8e01b5",
+    "figures\\ga_lightpath_study\\instances\\pilot\\pilot_20d_hotspot_random-k-shortest.json": "338fc7aaced6453f3cd9193fd744982df5dd77f4b7a7bbf1bdf0038d44e199e7",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_random-k-shortest_seed912003_GA_REFERENCE.json": "5fd503f955e5fc2e531def668cf1c86aa8056cc2960610d31ca24b4987fa6391",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_random-k-shortest_seed912003_GA_MOVE.json": "7b6ea6cf2e76783d76fc36d275c7fa6d45b48b8427eabac004675af3e30571e3",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_random-k-shortest_seed912003_GA.json": "991fe5c09b6e63c58dd67e3d8fca361c6ec488a7fecc10eed992c4ee61788a17",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_random-k-shortest_seed912003_SA.json": "c2858d0ef09c0f829a01d986548e0194add190bf8bb2747e8cd967f8fc7686ab",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_random-k-shortest_seed912004_GA_MOVE.json": "e258a46774379b606c87f4591e783b1315e73a5f9b049f8b19f14fb8a147e82b",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_random-k-shortest_seed912004_GA.json": "ea3ec48789fff38be6f48d397f1ad43d71fdc1ef3a22fa1306eb619916039b46",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_random-k-shortest_seed912004_SA.json": "48ff78680bec849b94d3fac44e97352f180545ec2bf8df651e6862823f765cc2",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_random-k-shortest_seed912004_GA_REFERENCE.json": "a99029714c97889fa59a641c4fbf5280e53469c94802999081aca8167ce979fe",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_random-k-shortest_seed912005_GA.json": "82b1888a46f7d5809b12dbaaf4e9f27726145724c97cddd301d240a9acab863b",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_random-k-shortest_seed912005_SA.json": "801615d7d706cb0ec7f6995ca67fd10d45f5e11c932fd1d8e3ef710e378afd5b",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_random-k-shortest_seed912005_GA_REFERENCE.json": "1f267d775f3ce4398285564d1b032310e894c562092f275e579723d00bce9073",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_random-k-shortest_seed912005_GA_MOVE.json": "7e2c3e97f707abb313300bd900239956096955acb76d77547a0b0918e31e57cd",
+    "figures\\ga_lightpath_study\\instances\\pilot\\pilot_20d_hotspot_shortest-path.json": "2b83be7daec4d04f1ed7d4285319a20b5c4da69e073ddf37abda6ce8e779f176",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_shortest-path_seed912013_GA_REFERENCE.json": "85243b783734ddc154859ae7987796ea6d75d91c730da22c3f9a148825a20709",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_shortest-path_seed912013_GA_MOVE.json": "31025b3871ed22bbd0f8e4589a7e20cb989e4b337294e2328de7054708a9c764",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_shortest-path_seed912013_GA.json": "3453b28be6b7221c443ee0e07767bf094c3199f2425eec11b656ce6741edfd01",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_shortest-path_seed912013_SA.json": "0284932acb7edfa7406b6f8e9443cb078cbb0b4345a3a3bd42c81e68c8772f3a",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_shortest-path_seed912014_GA_MOVE.json": "e55079a8c2c1899006b9641d6c2b8523122aaa041eb2ec921ca0cb232e132ead",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_shortest-path_seed912014_GA.json": "e86495a32f20d305b63d6bdf7d02714adab3a6ed359f5035728da504d88758b6",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_shortest-path_seed912014_SA.json": "a4407435a3fa4b3e67d040b847a1707e03482efdc8afc99d5fec9c801b6179e9",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_shortest-path_seed912014_GA_REFERENCE.json": "38d28e1183e771bf8615af7d54e5bae180d504ddfa6de69f4b3c9be273b50212",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_shortest-path_seed912015_GA.json": "c360068d662c79f7c5d1390af6c34c89c4d69de4ba5678f255a4a61d1101e185",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_shortest-path_seed912015_SA.json": "216e0e3488308580b9917a8c0744590c50821fbeb96b56506414faa125b4cac3",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_shortest-path_seed912015_GA_REFERENCE.json": "1362c7b50a2ef2d73635121bae46616f37a222fb3b128157d0105c42e551c712",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_hotspot_shortest-path_seed912015_GA_MOVE.json": "f20ba362b7563c541aead120b3d5eaddaf89d14c9c2d3e34bd1bb1a8ed5ea162",
+    "figures\\ga_lightpath_study\\instances\\pilot\\pilot_20d_uniform_random-k-shortest.json": "6d20dd5f481aa6f04db1f559dc511c28d152904e55591a7ee0ea46c34b4db458",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_random-k-shortest_seed912000_GA_REFERENCE.json": "18ee3cf079008d8a09dfdf4246eca77023d60d637be6587ce64313fff3d44de6",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_random-k-shortest_seed912000_GA_MOVE.json": "c5ba10a86cbf8dfbda3d3db2f5b11f0c60c071fab2118e62b33c123810c5a75b",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_random-k-shortest_seed912000_GA.json": "7adb1eedbd202a1201ec6c89142b92835a869d2ec7ede2de18dafbf7d9ae6bed",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_random-k-shortest_seed912000_SA.json": "c5a1f25969e6c7df6dd3a5b19be6a9623ca54618503ed2a1dceb234f80346d45",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_random-k-shortest_seed912001_GA_MOVE.json": "b2b0f4740832d2994f8103db861d013ad1404923fd9f0d7b97dcd0ee9cb1faaa",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_random-k-shortest_seed912001_GA.json": "9555a929175b2c0ba6b00b6fad96ff1c80ec0291726bb4ae53337bcf7c2ab0b7",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_random-k-shortest_seed912001_SA.json": "e596d75ff63b6fd195a764ff62bdceff53122c1af15de6e3a255a5a8cd55317f",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_random-k-shortest_seed912001_GA_REFERENCE.json": "581f5d113b9c14b81d4928e0bb2fa242e12f72e74f42f68f04c5a3d6bf20590b",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_random-k-shortest_seed912002_GA.json": "1c9c97472efba10228845d220f867402ef6dd753cf56f529640ad0adc342d12f",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_random-k-shortest_seed912002_SA.json": "da526b1feaba7db6fb8e3087e0bb46ad41456143817f3888a7f5f85b9c41d7ea",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_random-k-shortest_seed912002_GA_REFERENCE.json": "dcf6176e5429635360d13fa65cbb02956a2d20c603a1d00c288b0bfe4217dd4c",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_random-k-shortest_seed912002_GA_MOVE.json": "b4551a040450d78fb1914768f1f5997d40379c873bfe66f0d07a29e7895cac0c",
+    "figures\\ga_lightpath_study\\instances\\pilot\\pilot_20d_uniform_shortest-path.json": "891c93d79e98f254206f91586e35c450170db9a15eec271d82bd823505034a05",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_shortest-path_seed912010_GA_REFERENCE.json": "b4934fdb0ca6def9ff8cf760a1b16a4f7098aff1220e18d828d74bbab3c0aa51",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_shortest-path_seed912010_GA_MOVE.json": "26c885194d170e558e3e587e513f58114eb2c1a6b5c3bd03af7cd20f37bcb32e",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_shortest-path_seed912010_GA.json": "d077e057389bd4e00beba216c4b9e8950c233e2e7bd4b5701d463959d4214992",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_shortest-path_seed912010_SA.json": "6ce5fea6f1668fcbca3b02098b2f7b98208ce853ba8c53512cff2288372502c3",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_shortest-path_seed912011_GA_MOVE.json": "0eac8a73bdb206331719440027ba7fcada2b60a42ff267c526c823e07580140b",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_shortest-path_seed912011_GA.json": "c1d85c1762068bd906a5e0a8a0da5fc94e128c28f3a1ef12b66048d868666078",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_shortest-path_seed912011_SA.json": "429aff09aa74d23fd7d449673457664f47cef6dcb674653591c64886a2fae9d3",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_shortest-path_seed912011_GA_REFERENCE.json": "756a526e274aa86ce288500885e51d5dfd31a8cdefe00a40c337a2c67e5f4080",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_shortest-path_seed912012_GA.json": "73fe4a5ecc1dd2313a60c6b9eeba979930f53c57731a2e4a4740adc6fc0c6960",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_shortest-path_seed912012_SA.json": "a70845c5b253c391485ba010c87df8ec7bce7e6a2e0325da973858ad151b31ca",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_shortest-path_seed912012_GA_REFERENCE.json": "5a7c20109e42053b8706a3e38757db122a0c10d06d4f201b707d781fde295dee",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_20d_uniform_shortest-path_seed912012_GA_MOVE.json": "4c6d9b87b015515c4c539564f7f20db0c82111ade1f04bd42cff0b93664bb6f1",
+    "figures\\ga_lightpath_study\\instances\\pilot\\pilot_60d_hotspot_random-k-shortest.json": "56481b1e5f6f64cc92c4934c6f31f0f13a523809fe7de8db24fc21dd986916e6",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_random-k-shortest_seed916003_GA_REFERENCE.json": "2aafe9034b522247c0b090251923912c7c41ed6b7c15030f32ccce435ab3eac3",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_random-k-shortest_seed916003_GA_MOVE.json": "3009f8da05a3ed48794644c44c8f819b8b31bcc85386d25c07507d728eeb799a",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_random-k-shortest_seed916003_GA.json": "75cc73f7ea30a492b4f1161ad719b165ea8a037372874801ac7c2a287c738f5a",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_random-k-shortest_seed916003_SA.json": "ad061728788db15fdc9e176ddec3d83d5398e164a241c0146a6a67e1ac2c76d7",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_random-k-shortest_seed916004_GA_MOVE.json": "95dbbfe3d82a157f225b3e0711d6b42f85212439da9c7778180250b1244bb6a9",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_random-k-shortest_seed916004_GA.json": "cdde021e16a2a89c61dab3d02faf777b8aba02a193d2afbff472f7337be6d224",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_random-k-shortest_seed916004_SA.json": "ed3701fca2834d4e2cd0b200f6c7044d861113b5a51b59dafae4380ed78a00db",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_random-k-shortest_seed916004_GA_REFERENCE.json": "3cd28dae74e6e7890ffda1489b6d317760a450928941fd47429f0607316676e9",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_random-k-shortest_seed916005_GA.json": "dee750377e771988442a69505c37a81ec4696cafc56c97c5592b07fd47ec28e5",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_random-k-shortest_seed916005_SA.json": "c6bdd6a29ae8db9799f90d17e9142e4ce4f1db254fcebc9da6c13e933268aae7",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_random-k-shortest_seed916005_GA_REFERENCE.json": "637659beb547eac2ddc421bceceeca82a6e94a782a38a39f04c981f3f022f0dc",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_random-k-shortest_seed916005_GA_MOVE.json": "39f7091d3c95e66b46a437dead1b740576211e6938d7e55c3f0a3f99f93d271a",
+    "figures\\ga_lightpath_study\\instances\\pilot\\pilot_60d_hotspot_shortest-path.json": "d80a1c6624f1f9dd3856487ecb57726461960862c37336a1cfeeb4b4fcedc4bc",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_shortest-path_seed916013_GA_REFERENCE.json": "260e5d5978db160dfaa479ed2b2fd66ca780d05bcec0a6e957ff2f219464c9c6",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_shortest-path_seed916013_GA_MOVE.json": "589f47428fdddec2bba121e0b2269821ba50b4f2b31ff8d686930f92b1eb588f",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_shortest-path_seed916013_GA.json": "3eb5548267e4ed417022d1bc5735929e9d52fd8a385087c8520e1faab7667327",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_shortest-path_seed916013_SA.json": "74f786982eb321a2c748e7cd93ef4c34bfaa773f5211cac04674c85b98e90491",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_shortest-path_seed916014_GA_MOVE.json": "425ccc84a392e3c07fe93e33a8fd93d92c9476c250c28786efe6dfd14a331909",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_shortest-path_seed916014_GA.json": "4a23782c7c58e7aacfcf4b4df7309acac9cc4f5699986556f825b81985e6342f",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_shortest-path_seed916014_SA.json": "ed18db9062c57489936a74d0b439df2561dc11311b73a1ee4c4d7aa19cef830f",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_shortest-path_seed916014_GA_REFERENCE.json": "a1e9c29d2d7cfaae989b33e765922ac377399ab8cde7b931785c1f8861612d83",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_shortest-path_seed916015_GA.json": "47affaefb064a07c3ed1c13e5d10d6711c50bed7a17f9d7d908dd992fbb77405",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_shortest-path_seed916015_SA.json": "d094010ca723ca090dc8f45ea0da027535a571b81d28f32bf8c671f0ba27ce22",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_shortest-path_seed916015_GA_REFERENCE.json": "f31136740b231126372a1c60ce33c523b9263c3f6b5225384da30e82ce32224f",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_hotspot_shortest-path_seed916015_GA_MOVE.json": "e00ca0be130af1ea083a49070c6fc2db078c4ef2d2f449840811faa1efd71fc1",
+    "figures\\ga_lightpath_study\\instances\\pilot\\pilot_60d_uniform_random-k-shortest.json": "b13bc506f4273b1f3bc57ce7e20bcb68643ac9a89a97a6e98b6746c34e879370",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_random-k-shortest_seed916000_GA_REFERENCE.json": "6984183e372e0995cc0b0d4369799414dc6abed2268bfc93199a00a2d66d6c59",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_random-k-shortest_seed916000_GA_MOVE.json": "c75b2935a2ff9a0ee9ab0900302164e0ca36eba6cf1ca42e86b9c051031c9f34",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_random-k-shortest_seed916000_GA.json": "4c51e8d85b44269b6ddbdf38541e829ac02f3a0381cf6a00995a9c19f0711cd6",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_random-k-shortest_seed916000_SA.json": "490af124a892c74d11403ea1104882d74844e517029598c88f8dc7bb8cf165f8",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_random-k-shortest_seed916001_GA_MOVE.json": "c83187c8ae788c81965117a1dc253a07e90e3c008a3a66adbd64ce1e5910cc94",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_random-k-shortest_seed916001_GA.json": "59394c08736595ea2e051b66de9912a7d99b2ff3938b22eec9d417013714bb08",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_random-k-shortest_seed916001_SA.json": "67c4d6563f922e966e3c8d22aa98b4ff0935f6f246c2d0d1a4201150fefe5134",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_random-k-shortest_seed916001_GA_REFERENCE.json": "9681ec5ea5a5eb40f32213c8b2db39427622c015e3b293e64ae9e8a3eac1f744",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_random-k-shortest_seed916002_GA.json": "0e2703c2c89208e108c7d2864f8e0b78d29e62135d47e837c8407ce6da4c0660",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_random-k-shortest_seed916002_SA.json": "48824687508f00706ca3f12c3b353e5e8e4a698a6331a2eb8335410d0020c40d",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_random-k-shortest_seed916002_GA_REFERENCE.json": "aa3c6e5f3817e0102a294373fbff15f0e8b931ab5ea9a7f0e89d6781bc735947",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_random-k-shortest_seed916002_GA_MOVE.json": "ccf7fafa1ed2bfc477bb81024f595a23894c2c46bacd8c8cc7f0fba8df64e1f1",
+    "figures\\ga_lightpath_study\\instances\\pilot\\pilot_60d_uniform_shortest-path.json": "adde24cddea4ac51e422552854712bdaf806cb6a3491a8ea5761210f470e25f8",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_shortest-path_seed916010_GA_REFERENCE.json": "6343406b4eb6f27f2473fee58ffb8c63f5bae34d552df2868a891f107862c582",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_shortest-path_seed916010_GA_MOVE.json": "d1da7dd698d8a22b4ec35d982bc980a0fdb3496f019de041f6d57eb393917dac",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_shortest-path_seed916010_GA.json": "a196c42dbaf69720589bdcf482769ef841fe1c3264c9fb62c03979a9f49aa18c",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_shortest-path_seed916010_SA.json": "f171001e92548912ff0208423656892cd56f8fdc832f4ad427ac4fc61588ea72",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_shortest-path_seed916011_GA_MOVE.json": "e41ada2a0171d3b7958f5c1b83a0f0b223ae44fe5a9056476c2c23aa2a4c05f2",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_shortest-path_seed916011_GA.json": "a84b9a4e533e581bb84b7dfe3044a1f48f85798bb72249d65d3bbd550dded01e",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_shortest-path_seed916011_SA.json": "066de53b8ff39708486cd656152a179f3b9a1a17b46734b9caa8dff682d1e4a5",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_shortest-path_seed916011_GA_REFERENCE.json": "9d4760f334881097401c7773000d1c940657d9a38f62a159edc666b4dd284c82",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_shortest-path_seed916012_GA.json": "84eb0aa4b9341316500a4b76778a4769eca6b254df476c30d96d0971321581c8",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_shortest-path_seed916012_SA.json": "6b07ddf85b7b0f80ba08139fe2ad341f47a236d3c4e7229cd58b39038f6521c3",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_shortest-path_seed916012_GA_REFERENCE.json": "2374abfc80abfacea5ff9b1d05ac7f9a9ac5653666257aa35916d690cccd9654",
+    "figures\\ga_lightpath_study\\raw_results\\best_solutions\\pilot\\pilot_60d_uniform_shortest-path_seed916012_GA_MOVE.json": "843d604fbdbbd8e824254485d3b40655209059f8809b49ae5d4910b7677bd007",
+    "present\\paper_SA.docx": "79c4b636fcf7393c51fb2dc6c72712b5ddfb1421ca1588009e3704118672593d",
+    "present\\ga_report_sources\\section_v_ga.tex": "552cb82c52bb97a0d670bcbc518d89a90f610f7df4c01c6e76ffb85d075464a6",
+    "present\\ga_report_sources\\section_vi_vii_ga.tex": "0c88e5a87f4c45d1c600b701dce690811ec294f73f6709a3c13d637b833f891d",
+    "strict_ga.py": "2d3585479dab347454b342a5ddafa369c33588db28da3a59290a894bcafe7471",
+    "strict_eon.py": "39f5e4961079698a157b6cd7901bdf29d89e3911627e3e11bab4980567ed1fc5",
+    "strict_decoder.py": "8afa4356ceea27657508d8f268ba204b0ef366968a73709e014948761c7eeae7",
+    "lightpath_study.py": "57f71a1dfa8ff8af4d97e838fb1de7ba4f1b90f2b472121e7f25ddacc3f18775",
+    "present\\Feedback_RL_2026_09_11.pdf": "55ccef63b7b347ee5922ff546a6cea2e88ae3d8319e8911c75bb8d43bb198477"
+  }
+}

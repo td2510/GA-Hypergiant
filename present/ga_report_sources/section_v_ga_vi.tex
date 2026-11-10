@@ -1,0 +1,210 @@
+\section{Thuật toán di truyền cho tái tối ưu đa tầng}
+\label{sec:ga}
+
+Chúng tôi giải mô hình ở Phần~\ref{sec:formulation} bằng thuật toán di truyền dựa trên quần thể (GA). Cài đặt được mô tả ở đây là profile \texttt{lightpath\_beam} của \texttt{StrictGAEngine}. Thuật toán đồng thời tìm kiếm trên các tuyến của demand và các gene lightpath riêng lẻ, trong khi bộ giải mã phổ và bộ kiểm tra ràng buộc độc lập xác định cấu hình vật lý cũng như tính khả thi của nó. Mục tiêu chính vẫn là \eqref{eq:energy}: với $p^{trans}$ dương và cố định, tối thiểu hóa chi phí tài nguyên tương đương với tối thiểu hóa số lightpath được thiết lập. Khoảng cách tái cấu hình và một đại lượng đo độ dài tuyến chỉ được dùng để phá hòa giữa các nghiệm khả thi có cùng mức sử dụng tài nguyên.
+
+Quá trình tìm kiếm không cần dữ liệu huấn luyện hay nhãn nghiệm tối ưu. Quần thể, các phép đột biến và beam search có giới hạn được chạy lại cho từng instance mạng đã đóng băng. Phần trình bày dưới đây phân biệt các ước lượng rẻ dựa trên routing với những lần giải mã và kiểm tra đầy đủ; một mức tiết kiệm lightpath ước lượng không tự tạo thành chứng nhận khả thi.
+
+\subsection{Dữ liệu đầu vào và biểu diễn chromosome}
+\label{subsec:ga-encoding}
+
+Đầu vào gồm $G^{IP}$, $G^{Opt}$, ánh xạ $\phi$, các demand $d=(S_d,T_d,b_d)$, dung lượng lightpath $C$, số bước sóng/slot khả dụng $W$, các tập tuyến quang ứng viên $P_{uv}$, cấu hình ban đầu khả thi $(x^0,y^0,z^0)$ và ngân sách make/break duy nhất $\rho$. Mỗi demand còn có một tập có thứ tự các tuyến IP đơn ứng viên $\mathcal{R}_d$. Các tuyến này bắt đầu tại $S_d$, kết thúc tại $T_d$ và sử dụng các cung IP có hướng. Tất cả candidate path được sinh trước khi chạy GA và được giữ cố định trong quá trình tiến hóa. Nghiên cứu ban đầu yêu cầu tối đa mười đường đơn ngắn nhất cho mỗi cặp; nếu tuyến baseline không có trong danh sách này thì converter nối thêm tuyến đó để bảo toàn trạng thái ban đầu được cung cấp. Vì vậy, miền hợp lệ của gene được xác định bởi độ dài thực tế của từng danh sách, không phải một số lượng đường đi được gán cứng.
+
+Seed topology, seed sinh demand, seed sinh baseline và seed thuật toán có các vai trò khác nhau. Ba seed đầu xác định đầu vào đã đóng băng; seed thuật toán điều khiển selection, crossover, mutation và các lựa chọn ngẫu nhiên khi thăm dò candidate. Thay đổi seed thuật toán không làm thay đổi $z^0$. Hash của instance và trạng thái ban đầu nhận diện dữ liệu dùng chung giữa các phương pháp được so sánh. Dung lượng là chính giá trị $C$ được cung cấp trong \eqref{eq:capacity}; GA không âm thầm áp dụng thêm một hệ số sử dụng như $0.8$.
+
+Một chromosome được biểu diễn bởi
+\begin{equation}
+ X=(\mathbf r,\mathcal G),\qquad
+ \mathbf r=(r_d)_{d\in D},\quad
+ r_d\in\{0,\ldots,|\mathcal R_d|-1\},
+ \label{eq:ga-chromosome}
+\end{equation}
+trong đó $r_d$ chọn một tuyến IP hoàn chỉnh và $\mathcal G$ là danh sách có độ dài thay đổi của các gene lightpath. Một gene $g=(a,j,h)$ lưu chỉ số cung IP có hướng $a$, chỉ số $j$ trong danh sách tuyến quang ứng viên của cung đó và một slot hint tùy chọn $h$. Nếu không có hint, decoder phải tự chọn slot. Gene mô tả một lightpath được yêu cầu; bản thân gene chưa nhất thiết là một allocation khả thi.
+
+Mã nguồn dùng chỉ số bắt đầu từ 0 cho đường đi và slot. Ví dụ nhỏ sau chọn candidate IP thứ nhất và thứ ba cho hai demand, đồng thời yêu cầu hai lightpath trên cung IP số 3:
+\begin{verbatim}
+{"routing_genes": [0, 2],
+ "lightpaths": [
+   {"ip_arc": 3, "optical_path": 0,
+    "slot_hint": 4},
+   {"ip_arc": 3, "optical_path": 1,
+    "slot_hint": null}]}
+\end{verbatim}
+Slot hint 4 tương ứng với slot toán học $s=5$ trong các tổng bắt đầu từ 1 ở Phần~\ref{sec:formulation}. Chuỗi node của tuyến được truy xuất từ danh sách candidate đầu vào thay vì được lưu lặp lại trong mỗi chromosome.
+
+Sau khi giải mã, các lựa chọn tuyến xác định
+\begin{equation}
+ x^d_{uv}=\mathbf 1\{(u,v)\in\mathcal R_d[r_d]\}.
+ \label{eq:ga-route-map}
+\end{equation}
+Mỗi allocation thành công $(a,j,h)$ xác định $z_{uv}^{p,s}=1$ cho cung, tuyến quang và slot thực tế tương ứng, với $s=h+1$; các phần tử còn lại bằng 0. Các giá trị $y_{uv,p}$ được suy ra từ \eqref{eq:lightpath-assignment}. Sai khác giữa các allocation này và $z^0$ xác định $q^+$, $q^-$, rồi xác định $\bar z$ theo \eqref{eq:mbb-temp}. Các biến phụ này được suy ra chứ không được mutation độc lập. Các allocation trùng hoặc xung đột không thể tạo ra biến nhị phân $z$ khả thi và phải bị validator loại.
+
+\subsection{Repair dung lượng và giải mã phổ strict-MBB}
+\label{subsec:ga-repair}
+
+\textbf{Tải routing và dung lượng tối thiểu.} Với một chromosome $X$, ta tính
+\begin{equation}
+ \ell_{uv}(X)=\sum_{d\in D}b_dx^d_{uv},\qquad
+ n^{req}_{uv}(X)=\left\lceil\frac{\ell_{uv}(X)}{C}\right\rceil.
+ \label{eq:ga-required}
+\end{equation}
+Số lượng yêu cầu bằng 0 khi tải bằng 0. Mã nguồn dùng sai số $10^{-9}$ Gbps tại các biên dung lượng để tránh cấp thêm lightpath do sai số số thực. Thuật toán lưu cache tải theo routing và ánh xạ demand--arc của mọi candidate path.
+
+\textbf{Repair gene.} Trên mỗi cung IP có tải, repair trước hết giữ lại các gene baseline chính xác đã có trong chromosome, sau đó giữ các gene hiện tại khác, tiếp theo bổ sung các gene baseline chưa dùng và cuối cùng tạo gene cho phần dung lượng còn thiếu. Khi phải tạo gene mới, nếu có tuyến quang baseline thì chọn chỉ số tuyến baseline với xác suất $0.75$; nếu không, chọn một chỉ số trong tập candidate của cung. Slot hint của gene mới được để trống. Ban đầu, các gene dư được cắt về $n^{req}_{uv}$.
+
+Repair sau đó so sánh multiset các bộ ba gene $(a,j,h)$ thu được với các bộ ba baseline. Nếu tổng số addition và removal ước lượng vượt quá $\rho$, repair khôi phục các gene baseline đã xóa cho đến khi ước lượng nằm trong ngân sách hoặc không còn gene phù hợp. Vì thế, một cung có thể giữ nhiều hơn $n^{req}_{uv}$ lightpath. Điều này hợp lệ vì \eqref{eq:capacity} là một bất đẳng thức. Khôi phục một allocation baseline không đổi đánh đổi một phần khả năng tiết kiệm tài nguyên để giảm khoảng cách tái cấu hình.
+
+Repair này là một heuristic ở mức gene. Cụ thể, slot hint trống hoặc đã thay đổi không nhất thiết trùng với slot được cấp sau decode. Do đó, khoảng cách ước lượng của repair không chứng minh \eqref{eq:bounded-reconfiguration}; số addition và removal thực tế được tính lại sau decode. Nếu không đủ spectrum hoặc số addition thực tế vẫn vượt ngân sách thì candidate vẫn là infeasible.
+
+\textbf{Giải mã phổ.} Trước khi cấp bất kỳ lightpath mới nào, decoder giữ chỗ mọi bước sóng baseline trên tất cả fiber có hướng mà lightpath đi qua, kể cả allocation sẽ bị xóa ở trạng thái cuối. Các chữ ký baseline chính xác được gene yêu cầu được tái sử dụng một lần. Mọi gene còn lại được xem là yêu cầu lightpath mới. Với tuyến quang mà gene đã chọn, decoder kiểm tra đồng thời từng slot trên mọi fiber của tuyến. Một slot chỉ khả thi khi còn trống trên toàn bộ tuyến trong trạng thái tạm thời.
+
+Policy \texttt{least\_fragmentation} được cấu hình chọn slot khả thi có tổng số slot kề đã bị chiếm lớn nhất trên các fiber của tuyến được chọn; nếu hòa thì chọn slot có chỉ số nhỏ nhất. Đây là heuristic xác định nhằm khuyến khích placement gọn hơn, không phải thuật toán tối ưu fragmentation toàn cục. Decoder không thử một tuyến quang khác khi tuyến trong gene không còn slot; các phép biến đổi di truyền ở vòng sau có thể đổi tuyến đó. Một lần cấp phát thất bại làm tăng bộ đếm decoding failure.
+
+Sau mỗi addition thành công, decoder giữ chỗ slot vừa cấp trước khi xét gene tiếp theo. Vì vậy occupancy luôn biểu diễn $z^0+q^+$ trong suốt quá trình provisioning. Tài nguyên baseline không được giải phóng để tạo chỗ cho addition. Danh sách allocation sau decode là nghiệm vật lý chính thức; slot hint trong chromosome tìm kiếm có thể vẫn khác với slot thực tế được cấp.
+
+\textbf{Kiểm tra độc lập.} Validator tính lại tải IP, dung lượng đã cài đặt, ánh xạ endpoint, sự tồn tại của optical edge, miền slot, xung đột spectrum cuối, xung đột spectrum tạm thời, dung lượng tạm thời và khoảng cách make/break thực tế. Với allocation khả thi, gọi $A=\sum q^+$ và $R=\sum q^-$. Sai khác chữ ký chính xác phải thỏa $A+R\leq\rho$. Vì mỗi lightpath chiếm một slot hợp lệ và không có cặp fiber--slot nào được sử dụng lặp, ràng buộc dung lượng fiber cuối cũng được thỏa. Các candidate đầu vào là đường đơn có hướng nên một route gene hợp lệ kế thừa single-path routing và bảo toàn luồng.
+
+Candidate có bất kỳ vi phạm nào trong report được đánh dấu infeasible. Nó vẫn có thể được xếp hạng trong quần thể tiến hóa, nhưng không thể thay thế incumbent khả thi. Decoder và validator thực hiện kiểm tra vật lý; số gene nhỏ hoặc surrogate score tốt chưa đủ để chứng minh khả thi.
+
+\subsection{Đánh giá ưu tiên tính khả thi và bảo vệ incumbent}
+\label{subsec:ga-fitness}
+
+Gọi $N(X)$ là số allocation được decode thành công, $\delta(X)=A+R$, và
+\begin{equation}
+ H(X)=\sum_{d\in D}b_d\bigl(|\mathcal R_d[r_d]|-1\bigr).
+ \label{eq:ga-hopcost}
+\end{equation}
+Ở đây $|\mathcal R_d[r_d]|$ đếm số node. Do đó, $H$ là số hop IP có trọng số bandwidth, không phải độ trễ lan truyền đo được. Rank được tối thiểu hóa theo thứ tự từ điển:
+\begin{equation}
+ \mathcal K(X)=
+ \begin{cases}
+ (0,N(X),\delta(X),H(X)),&X\text{ khả thi},\\
+ (1,V(X),N(X),\delta(X)),&\text{ngược lại}.
+ \end{cases}
+ \label{eq:ga-rank}
+\end{equation}
+$V(X)$ là tổng các vi phạm về flow, capacity, mapping, spectrum cuối, MBB spectrum, MBB capacity, reconfiguration và decoding, cộng tổng capacity excess chia cho 80. Số 80 ở đây là hệ số scale cố định trong mã nguồn hiện tại; nó chỉ thay đổi thứ tự giữa các candidate infeasible, không định nghĩa lại dung lượng đầu vào $C$ hay nới lỏng ràng buộc. Không có penalty có trọng số nào cho phép nghiệm có chi phí tài nguyên thấp nhưng infeasible xếp trên một nghiệm feasible.
+
+Baseline khả thi ban đầu được đánh giá đầy đủ trước khi khởi tạo quần thể. Sau mỗi full evaluation mới, kể cả trong quá trình tìm guided seed, incumbent được cập nhật nếu \eqref{eq:ga-rank} tốt hơn. Incumbent lưu riêng chromosome, allocation đã decode và report, độc lập với quần thể. Với baseline đã được xác nhận khả thi, incumbent trả về luôn khả thi và không thể có nhiều lightpath hơn baseline. Đây là tính đơn điệu của incumbent được lưu, không phải của mọi offspring được sinh ra.
+
+\subsection{Khởi tạo quần thể có hướng dẫn}
+
+Với kích thước quần thể $M=20$, phần tử đầu tiên là một bản sao baseline đã repair; baseline nguyên gốc đã được bảo vệ làm incumbent ở bước trước. Hàm khởi tạo luân phiên hai operator lightpath-move và beam-search được định nghĩa dưới đây, sinh candidate từ seed đã repair. Quá trình này cho phép tối đa 40 full evaluation bổ sung để tìm seed và vẫn bị giới hạn bởi tổng budget của run. Các candidate được xếp hạng, với mục tiêu lấy tối đa năm move seed khác nhau và bốn beam seed khác nhau. Các vị trí còn lại được điền bằng perturbation ngẫu nhiên từ baseline gốc.
+
+Trong khởi tạo ngẫu nhiên, xác suất $0.75$ chọn một nhóm nhỏ từ một đến bốn demand; xác suất còn lại chọn nhóm lớn hơn từ hai đến mười hai demand, có chặn theo số demand thực tế. Mỗi demand được chọn nhận một tuyến IP hợp lệ khác tuyến hiện tại. Optical mutation được áp dụng với xác suất $0.35$, sau đó là repair và xử lý trùng lặp. Nếu không tìm đủ guided seed khác nhau thì perturbation ngẫu nhiên điền các vị trí thiếu. Guided initialization và repair về sau đều không thay đổi baseline tham chiếu $z^0$.
+
+\subsection{Crossover theo tài nguyên và mutation}
+\label{subsec:ga-operators}
+
+\textbf{Selection và crossover.} Một tournament lấy mẫu không hoàn lại tối đa ba cá thể đã chấm điểm rồi chọn cá thể có rank nhỏ nhất. Hai tournament chọn hai parent. Với xác suất $p_c=0.85$, resource-based crossover chọn một cung IP được ít nhất một parent sử dụng và xác định các demand có tuyến trong ít nhất một parent đi qua cung đó. Operator trao đổi routing gene của tối đa tám demand như vậy; khi nhóm lớn hơn, một mẫu ngẫu nhiên có seed giới hạn kích thước nhóm. Mỗi child kế thừa danh sách lightpath chính từ parent tương ứng và thêm các lightpath của parent còn lại trên cung được chọn. Repair chuẩn hóa danh sách này ở bước sau. Các parent được sao chép nên việc tạo offspring không sửa chúng tại chỗ. Nếu crossover không được kích hoạt, child là bản sao của parent.
+
+\textbf{Surrogate theo routing.} Các operator sử dụng
+\begin{equation}
+ \widehat{\mathcal K}(X)=
+ \left(\sum_{a\in E^{IP}}n^{req}_a(X),\;
+ \widehat A(X),\;H(X)\right),
+ \label{eq:ga-surrogate}
+\end{equation}
+trong đó $\widehat A(X)=\sum_a\max(0,n^{req}_a(X)-n^0_a)$ và $n^0_a$ là số lightpath baseline trên cung $a$. Ước lượng này ưu tiên ít đơn vị dung lượng hơn và ít addition hơn so với số lượng baseline. Nó bỏ qua chữ ký quang chính xác, spectrum tạm thời và lightpath baseline dư được repair khôi phục; surrogate chỉ dùng để sắp thứ tự các đề xuất.
+
+\textbf{Lightpath-move mutation.} Một cung có tải được ưu tiên theo
+\begin{equation}
+ \tau_a=\ell_a-C\max\left(0,\left\lceil\ell_a/C\right\rceil-1\right),
+ \label{eq:ga-threshold}
+\end{equation}
+là lượng traffic cần chuyển khỏi cung để giảm số lightpath tối thiểu đi một. Nếu hòa, thuật toán ưu tiên tải lớn hơn rồi đến chỉ số cung. Với các demand dùng cung mục tiêu, operator xét candidate route tránh cung đó và kiểm tra tổng cộng không quá 12 proposal. Khi demand $d$ đổi từ tuyến $r_d$ sang $r'_d$, tải được cập nhật bởi
+\begin{equation}
+ \ell'_a=\ell_a-b_d\mathbf1\{a\in\mathcal R_d[r_d]\}
+                 +b_d\mathbf1\{a\in\mathcal R_d[r'_d]\}.
+ \label{eq:ga-incremental}
+\end{equation}
+Score bao gồm mọi cung bị ảnh hưởng nên mức tiết kiệm trên một cung không che khuất dung lượng cần tăng ở nơi khác. Trong các proposal làm giảm nghiêm ngặt thành phần đầu của \eqref{eq:ga-surrogate}, operator chọn bộ giá trị tốt nhất. Nếu không có proposal như vậy, operator quay về reroute ngẫu nhiên một demand. Child được chọn được repair rồi đánh giá qua pipeline decoder/validator chung.
+
+Ví dụ, với $C=80$ Gbps, một cung mang 90 Gbps cần hai lightpath. Chuyển một demand 20 Gbps sang tuyến mà các cung nhận còn đủ dung lượng làm tải giảm xuống 70 Gbps và số lượng yêu cầu giảm còn một. Cấu hình cuối chỉ thực sự tiết kiệm một lightpath nếu strict-MBB, spectrum và reconfiguration đều khả thi và repair không phải khôi phục tài nguyên đó.
+
+\textbf{Beam-search mutation có giới hạn.} Operator chọn tối đa tám demand liên quan đến một cung mục tiêu và thăm dò chuỗi tối đa bốn lần reroute. Mỗi demand chỉ được thay đổi một lần trong một chuỗi. Ở mỗi độ sâu, tối đa 12 extension được chấm điểm và bốn trạng thái tốt nhất tạo thành beam tiếp theo. Vì vậy, một mục tiêu thành công tạo tối đa 48 surrogate proposal. Các trạng thái trung gian được phép có số lightpath yêu cầu không đổi hoặc xấu hơn, giúp phối hợp các thay đổi mà một move đơn lẻ không tìm thấy.
+
+Ví dụ, cung 115 Gbps với $C=80$ vẫn cần hai lightpath sau khi chỉ một trong hai demand 20 Gbps được chuyển. Chuyển cả hai có thể làm tải giảm còn 75 Gbps. Các tuyến nhận cũng phải được kiểm tra. Operator chọn endpoint tốt nhất làm giảm tổng số lightpath yêu cầu; nếu không endpoint nào giảm, nó có thể trả về endpoint không cải thiện tốt nhất để tiếp tục khám phá. Nếu không có endpoint, nó quay về perturbation ngẫu nhiên nhiều demand. Beam endpoint phải qua repair và full evaluation sau đó; các trạng thái surrogate không được tuyên bố là thỏa ràng buộc vật lý.
+
+\textbf{Xác suất operator.} Sau khi cổng adaptive mutation được kích hoạt cho một offspring, hỗn hợp cố định gồm 50\% lightpath-move, 25\% beam search, 15\% reroute ngẫu nhiên một demand, 5\% optical mutation và 5\% baseline pull. Optical mutation chọn một gene; nếu có tuyến khác thì đổi tuyến quang với xác suất $0.65$ và xóa slot hint, nếu không thì đổi slot hint. Baseline pull thay một lightpath gene được chọn bằng gene baseline trên cùng cung nếu có. Các xác suất operator này khác với xác suất áp dụng mutation cho một offspring.
+
+\subsection{Diversity, immigrant và thay thế thế hệ}
+
+Với hai cá thể $i$ và $j$, gọi $d_r(i,j)$ là tỷ lệ chỉ số tuyến demand khác nhau. Gọi $c_i(\sigma)$ là số gene lightpath có chữ ký $\sigma=(a,j,h)$, trong đó hint trống cũng được xem là một giá trị riêng. Ta định nghĩa
+\begin{equation}
+ d_g(i,j)=\frac{\sum_\sigma|c_i(\sigma)-c_j(\sigma)|}
+ {\max(1,|\mathcal G_i|+|\mathcal G_j|)},\qquad
+ \mathcal D=0.7\overline{d_r}+0.3\overline{d_g},
+ \label{eq:ga-diversity}
+\end{equation}
+trong đó dấu gạch trên biểu thị trung bình trên mọi cặp không thứ tự trong quần thể. Tỷ lệ chromosome khác nhau được ghi riêng. Cách này ngăn diversity chỉ sinh ra từ optical hint che khuất tình trạng routing của demand gần như giống nhau.
+
+Xác suất mutation ban đầu là $0.25$ và tỷ lệ immigrant danh nghĩa là $0.08$. Nếu $\mathcal D<0.45$, hai giá trị này được nâng ít nhất lên $0.35$ và $0.10$. Sau 20, 60 và 120 thế hệ stagnation, các cận dưới tương ứng là $(0.45,0.15)$, $(0.70,0.25)$ và $(0.90,0.35)$. Khi nhiều điều kiện cùng đúng, thuật toán lấy giá trị lớn nhất. Stagnation được đo bằng sự cải thiện của full incumbent rank nên một cải thiện ở tiêu chí phá hòa có thể đặt lại counter ngay cả khi số lightpath không đổi.
+
+Hai elite được sao chép từ quần thể đã xếp hạng. Immigrant chỉ được chèn sau ít nhất 20 thế hệ stagnation dù tỷ lệ danh nghĩa đã được cấu hình từ trước. Chúng perturb từ một đến mười hai tuyến demand quanh incumbent, có thể mutate optical gene rồi qua repair. Tại mỗi bội dương của 100 thế hệ stagnation, số immigrant được tăng lên ít nhất một nửa quần thể trong giới hạn các vị trí không dành cho elite. Đây là partial restart, không đặt lại $z^0$ hay incumbent.
+
+Selection, crossover và mutation điền các vị trí còn lại. Mọi child qua repair và một thủ tục xử lý trùng, thử tối đa tám bước mutation/repair bổ sung nếu chromosome key đã có trong quần thể. Sau giới hạn thử, duplicate vẫn có thể tồn tại. Local search ngẫu nhiên riêng bị tắt trong nghiên cứu này; beam search có giới hạn thuộc mutation. Offspring mới thường được chấm điểm ở thế hệ tiếp theo, còn initialization và mọi auxiliary evaluation được bật đều dùng chung cơ chế incumbent và accounting.
+
+\subsection{Điều kiện dừng, accounting và thuật toán}
+\label{subsec:ga-budget}
+
+Cộng \eqref{eq:mbb-transition} cho ta $N=N_0+A-R$, trong đó $N_0$ là số lightpath ban đầu. Vì $A+R\leq\rho$ và $A\geq0$,
+\begin{equation}
+ N\geq\max(0,N_0-\rho)=LB.
+ \label{eq:ga-bound}
+\end{equation}
+Do đó, incumbent khả thi có $N=LB$ là tối ưu về số lightpath dưới mô hình đã nêu. Gap dương $N-LB$ không chứng minh tồn tại cấu hình khả thi tốt hơn. Thuật toán không tuyên bố tối ưu toàn cục cho các tiêu chí phá hòa hoặc cho incumbent nằm trên cận này.
+
+Một full evaluation là một lần spectrum decode không lấy từ cache, tiếp theo là validation, bất kể candidate khả thi hay không. Cache key gồm các chỉ số routing và multiset đã sắp xếp của các bộ ba lightpath gene. Cache hit tái sử dụng report mà không tăng full-evaluation counter; incumbent lưu riêng allocation thực tế. Surrogate scoring không tiêu budget này nhưng số proposal và thời gian operator được ghi riêng. Cần phân biệt các đại lượng này khi so sánh GA có cache với SA, vì SA có thể quay lại và đánh giá lại trạng thái mạng.
+
+Nghiên cứu đặt budget $B=10{,}000$ cho pilot và $B=33{,}409$ cho validation sau đó, với giới hạn bảo vệ 10.000 thế hệ. Chế độ dừng tại cận được bật. Lần đầu đạt cận được ghi ngay, nhưng scoring batch của thế hệ hiện tại có thể hoàn tất trước khi điều kiện cận được kiểm tra; vì vậy tổng evaluation cuối có thể lớn hơn evaluations-to-bound. Kiểm tra budget trước mọi uncached evaluation ngăn vượt budget. Snapshot tại evaluation 33.177 và 33.409 chỉ tồn tại nếu run thực sự đạt các mốc đó.
+
+\begin{algorithm}[t]
+\caption{GA ưu tiên tính khả thi với lightpath-move và beam mutation}
+\label{alg:ga}
+\small
+\begin{algorithmic}[1]
+\Require Instance đã đóng băng, $(x^0,y^0,z^0)$ khả thi, budget $B$, seed
+\Ensure Cấu hình khả thi tốt nhất đã decode và lịch sử evaluation
+\State Khởi tạo RNG, cache, counters và $LB$ theo \eqref{eq:ga-bound}
+\State Đánh giá đầy đủ baseline và lưu làm incumbent $X^*$
+\State Tạo quần thể ban đầu gồm baseline đã repair, guided seed và random seed
+\State $g\gets0$; khởi tạo stagnation counter
+\While{các giới hạn evaluation, generation và bound còn cho phép}
+  \For{mỗi chromosome $X$ trong quần thể}
+    \If{$X$ có trong cache}
+      \State Tái sử dụng validation report; tăng cache-hit counter
+    \ElsIf{vẫn còn full-evaluation budget}
+      \State Decode $X$ khi toàn bộ spectrum baseline vẫn được giữ chỗ
+      \State Validate; tăng full-evaluation counter
+      \State Cập nhật $X^*$ ngay theo \eqref{eq:ga-rank}
+      \State Ghi lần đầu đạt cận và các snapshot đã tới
+    \Else
+      \State Kết thúc scoring batch
+    \EndIf
+  \EndFor
+  \State Xếp hạng cá thể; cập nhật stagnation và diversity
+  \State Ghi history; $g\gets g+1$
+  \If{một điều kiện dừng đã đúng}
+    \State Kết thúc vòng lặp thế hệ
+  \EndIf
+  \State Sao chép elite; thêm immigrant đã repair khi được kích hoạt
+  \While{quần thể tiếp theo có ít hơn $M$ cá thể}
+    \State Chọn parent bằng tournament; áp dụng resource crossover
+    \State Áp dụng adaptive mutation với hỗn hợp operator cố định
+    \State Repair child và thử giảm duplicate
+    \State Thêm child cho đến khi quần thể đủ $M$
+  \EndWhile
+  \State Lưu full checkpoint nếu khoảng thời gian checkpoint đã hết
+\EndWhile
+\State \Return $X^*$, allocations, report và counters đã đo
+\end{algorithmic}
+\end{algorithm}
+
+Thuật toán~\ref{alg:ga} tóm tắt đúng thứ tự cài đặt. Full-state checkpoint được ghi tại biên thế hệ khi khoảng 300 giây đã hết; progress được phát tại biên thế hệ khi khoảng 10 giây đã tới. State lưu gồm quần thể, incumbent, RNG, counters, reports, cache, history và fingerprint của cấu hình/dữ liệu. Thời gian tối ưu, thời gian serialization checkpoint và wall-clock được báo cáo riêng. Các hằng số điều khiển seed search, beam width/depth, mutation và restart là lựa chọn thiết kế tính toán tường minh, không phải đại lượng suy ra từ mô hình mạng hay bảo đảm rằng một operator luôn vượt trội.
+
+\subsection{Phạm vi và chi phí tính toán}
+
+GA tối ưu trong các tập candidate được cung cấp; điều này có thể giới hạn các tuyến IP nhiều hơn ràng buộc flow của mô hình toán học không giới hạn candidate. Mỗi lightpath chiếm một slot và có dung lượng cố định; cài đặt này không bổ sung slot width thay đổi, modulation reach, guard band hay ngân sách transceiver/node. Candidate path được giữ cố định, còn occupancy tạm thời và tính khả dụng của slot thay đổi theo từng chromosome được decode.
+
+Gọi $d=|D|$, $h_I$ và $h_O$ lần lượt chặn độ dài tuyến IP và tuyến quang, và $n$ chặn số lightpath gene. Tính tải trực tiếp có chi phí $O(dh_I)$; một lần reroute cập nhật gia tăng các cung bị ảnh hưởng, dù surrogate hiện tại vẫn tính các tổng toàn cục về lightpath count và hop cost. Decode tối đa $n$ yêu cầu, mỗi yêu cầu kiểm tra nhiều nhất $W$ slot trên tuyến dài $h_O$, tạo thành số hạng $O(nWh_O)$ cho tìm slot, chưa kể giữ chỗ baseline và validation. Repair chính xác và các phép toán multiset tạo thêm chi phí phụ thuộc cài đặt. Tính diversity theo cặp tốn xấp xỉ $O(M^2(d+n))$ mỗi thế hệ. Beam width và depth chặn số proposal nhưng các proposal vẫn tiêu thời gian. Vì thế, cùng số full evaluation không đồng nghĩa cùng runtime; chất lượng nghiệm phải được đánh giá tách khỏi chi phí surrogate search, diversity và checkpoint.

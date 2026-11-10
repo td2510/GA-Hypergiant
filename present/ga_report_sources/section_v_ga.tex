@@ -1,0 +1,210 @@
+\section{Genetic Algorithm for Multilayer Reoptimization}
+\label{sec:ga}
+
+We solve the formulation in Section~\ref{sec:formulation} using a population-based genetic algorithm (GA). The implementation described here is the \texttt{lightpath\_beam} profile of \texttt{StrictGAEngine}. It jointly searches over demand routes and individual lightpath genes, while a spectrum decoder and an independent constraint validator determine the physical configuration and its feasibility. The primary objective remains \eqref{eq:energy}: for a fixed positive $p^{trans}$, minimizing resource cost is equivalent to minimizing the number of established lightpaths. Reconfiguration distance and a routing-length measure are used only to break ties between equally resource-efficient feasible solutions.
+
+The search does not require training data or optimal-solution labels. Its population, mutation operators, and bounded beam search are executed anew for each frozen network instance. The following description distinguishes inexpensive routing-based estimates from complete decode-and-validate evaluations; an estimated lightpath saving is never itself a feasibility certificate.
+
+\subsection{Input Data and Chromosome Representation}
+\label{subsec:ga-encoding}
+
+The input consists of $G^{IP}$, $G^{Opt}$, the mapping $\phi$, demands $d=(S_d,T_d,b_d)$, lightpath capacity $C$, the number $W$ of available wavelengths/slots, the optical candidate sets $P_{uv}$, the feasible initial configuration $(x^0,y^0,z^0)$, and the single make/break budget $\rho$. Each demand also has an ordered set of simple IP candidate paths $\mathcal{R}_d$. These paths start at $S_d$, terminate at $T_d$, and use directed IP arcs. All candidates are generated before the GA run and remain fixed during evolution. The study initially requests up to ten shortest simple paths per pair; a baseline path absent from this list is appended during conversion to preserve the supplied initial state. Thus, actual list lengths, rather than a hard-coded path count, define the valid gene domains.
+
+Topology, demand-generation, baseline-generation, and algorithm seeds have different roles. The first three determine the frozen input; the algorithm seed controls selection, crossover, mutation, and randomized tie choices in candidate exploration. Changing the algorithm seed does not change $z^0$. Instance and initial-state hashes identify the data shared by compared methods. Capacity is the supplied $C$ in \eqref{eq:capacity}; the GA does not silently apply an additional utilization factor such as $0.8$.
+
+A chromosome is
+\begin{equation}
+ X=(\mathbf r,\mathcal G),\qquad
+ \mathbf r=(r_d)_{d\in D},\quad
+ r_d\in\{0,\ldots,|\mathcal R_d|-1\},
+ \label{eq:ga-chromosome}
+\end{equation}
+where $r_d$ selects one complete IP path and $\mathcal G$ is a variable-length list of lightpath genes. A gene $g=(a,j,h)$ stores a directed IP-arc index $a$, an index $j$ into that arc's optical candidate list, and an optional slot hint $h$. A missing hint means that the decoder must choose a slot. A gene describes a requested lightpath; it is not necessarily an already feasible allocation.
+
+The code stores paths and slots with zero-based indices. For example, the following small chromosome selects the first and third IP candidates for two demands and requests two lightpaths on IP arc 3:
+\begin{verbatim}
+{"routing_genes": [0, 2],
+ "lightpaths": [
+   {"ip_arc": 3, "optical_path": 0,
+    "slot_hint": 4},
+   {"ip_arc": 3, "optical_path": 1,
+    "slot_hint": null}]}
+\end{verbatim}
+The slot hint 4 refers to mathematical slot $s=5$ in the one-based sums of Section~\ref{sec:formulation}. The node sequences themselves are retrieved from the input candidate lists, rather than stored repeatedly in each chromosome.
+
+After decoding, the path choices induce
+\begin{equation}
+ x^d_{uv}=\mathbf 1\{(u,v)\in\mathcal R_d[r_d]\}.
+ \label{eq:ga-route-map}
+\end{equation}
+Each successful allocation $(a,j,h)$ determines $z_{uv}^{p,s}=1$ for its mapped arc, optical path, and actual slot $s=h+1$; other entries are zero. The values $y_{uv,p}$ follow from \eqref{eq:lightpath-assignment}. Differences between these allocations and $z^0$ determine $q^+$ and $q^-$, and hence $\bar z$ through \eqref{eq:mbb-temp}. These auxiliary variables are derived, not independently mutated. Duplicate or conflicting allocations cannot define a feasible binary $z$ and must fail validation.
+
+\subsection{Capacity Repair and Strict-MBB Spectrum Decoding}
+\label{subsec:ga-repair}
+
+\textbf{Routing loads and minimum capacity.} For a chromosome $X$, compute
+\begin{equation}
+ \ell_{uv}(X)=\sum_{d\in D}b_dx^d_{uv},\qquad
+ n^{req}_{uv}(X)=\left\lceil\frac{\ell_{uv}(X)}{C}\right\rceil.
+ \label{eq:ga-required}
+\end{equation}
+The required count is zero at zero load. The code uses a $10^{-9}$ Gbps tolerance at capacity boundaries to avoid adding a lightpath for floating-point round-off. It caches route loads and the demand-to-arc incidence of every candidate path.
+
+\textbf{Gene repair.} For each loaded IP arc, repair first retains exact baseline genes already present in the chromosome, then other existing genes, then unused baseline genes, and finally creates genes for any remaining capacity deficit. A new gene uses a baseline optical-path index with probability $0.75$ when available, otherwise an index from the arc's candidate set; its slot hint is unset. Initially, surplus genes are pruned to $n^{req}_{uv}$.
+
+Repair then compares the multiset of resulting gene triples $(a,j,h)$ with the baseline triples. If the estimated sum of additions and removals exceeds $\rho$, it restores removed baseline genes until this estimate is within the budget or no such genes remain. Consequently, an arc may retain more than $n^{req}_{uv}$ lightpaths. This is permitted because \eqref{eq:capacity} is an inequality. Restoring an unchanged baseline allocation trades some resource saving for a smaller reconfiguration distance.
+
+This repair is a gene-level heuristic. In particular, an unset or changed slot hint need not equal the slot eventually allocated. Therefore, its estimated distance does not establish \eqref{eq:bounded-reconfiguration}; actual additions and removals are recomputed after decoding. If spectrum is unavailable or additions still exceed the budget, the candidate remains infeasible.
+
+\textbf{Spectrum decoding.} Before assigning any new lightpath, the decoder reserves every baseline wavelength on every directed fiber it traverses, including allocations that will eventually be removed. Exact baseline signatures requested by genes are reused once. All other genes are treated as new lightpath requests. For the optical path selected by a gene, the decoder tests slots simultaneously on every fiber of that path. A slot is feasible only if it is free on the entire path in the transient occupancy.
+
+The configured \texttt{least\_fragmentation} policy selects the feasible slot having the largest number of occupied adjacent slots, summed over fibers of the selected path; ties select the smallest slot index. This deterministic adjacency heuristic encourages compact placement. It does not solve global spectrum fragmentation optimally. The decoder does not try a different optical path when the gene's path has no free slot; subsequent genetic variation can change that path. A failed assignment increments a decoding-failure count.
+
+After a successful addition, the decoder reserves its slot before considering the next gene. Its occupancy therefore represents $z^0+q^+$ throughout provisioning. Baseline resources are not released to create space for additions. The decoded allocation list is the authoritative physical solution; slot hints in the search chromosome may remain different from actual assigned slots.
+
+\textbf{Independent validation.} The validator recomputes IP loads, installed capacity, endpoint mapping, optical-edge existence, slot domains, final spectrum overlap, transient spectrum overlap, transient capacity, and the actual make/break distance. For feasible allocations, let $A=\sum q^+$ and $R=\sum q^-$. Their exact signature differences must satisfy $A+R\leq\rho$. Because each lightpath occupies one in-range slot and no fiber-slot pair is reused, the final fiber-capacity constraint follows as well. Input candidates are simple directed paths, so a valid route gene inherits single-path routing and flow conservation.
+
+A candidate with any reported violation is marked infeasible. It may still be ranked within the evolutionary population, but it cannot replace a feasible incumbent. The decoder and validator provide the physical test; a small gene count or a favorable surrogate score is insufficient.
+
+\subsection{Feasibility-First Evaluation and Incumbent Protection}
+\label{subsec:ga-fitness}
+
+Let $N(X)$ be the number of successfully decoded allocations, $\delta(X)=A+R$, and
+\begin{equation}
+ H(X)=\sum_{d\in D}b_d\bigl(|\mathcal R_d[r_d]|-1\bigr).
+ \label{eq:ga-hopcost}
+\end{equation}
+Here $|\mathcal R_d[r_d]|$ counts nodes. Thus $H$ is bandwidth-weighted IP hop count, not measured propagation latency. The rank is minimized lexicographically:
+\begin{equation}
+ \mathcal K(X)=
+ \begin{cases}
+ (0,N(X),\delta(X),H(X)),&X\text{ feasible},\\
+ (1,V(X),N(X),\delta(X)),&\text{otherwise}.
+ \end{cases}
+ \label{eq:ga-rank}
+\end{equation}
+$V(X)$ is the sum of reported flow, capacity, mapping, final-spectrum, MBB-spectrum, MBB-capacity, reconfiguration, and decoding violations, plus total capacity excess divided by 80. The latter is a fixed scaling constant in the current code; it changes ordering among infeasible candidates only and does not redefine the supplied capacity $C$ or relax a constraint. There is no weighted penalty that allows a lower resource cost to outrank a feasible solution.
+
+The original feasible baseline is fully evaluated before initialization. After every new complete evaluation, including guided seed search, the incumbent is updated if \eqref{eq:ga-rank} improves. The incumbent retains its chromosome, decoded allocations, and report independently of the population. With a validated feasible baseline, the returned incumbent therefore remains feasible and cannot have more lightpaths than the baseline. This is a monotonicity property of the stored incumbent, not of every generated offspring.
+
+\subsection{Guided Population Initialization}
+
+For population size $M=20$, the first population member is a repaired copy of the baseline; the original baseline has already been protected as the incumbent. The initialization routine alternates between the lightpath-move and beam-search operators defined below, generating candidates from this repaired seed. It allows at most 40 additional full evaluations for seed search, bounded also by the total run budget. It ranks the resulting candidates and targets up to five distinct move seeds and four distinct beam seeds. The remaining population positions are filled with random perturbations of the original baseline.
+
+For random initialization, probability $0.75$ selects a small block of one to four demands, and the remaining probability selects a larger block of two to twelve demands, limited by available demands. Each selected demand receives a different valid IP route. An optical mutation is applied with probability $0.35$, followed by repair and duplicate-handling. If too few distinct guided seeds exist, random perturbations fill the missing positions. Neither guided initialization nor later repair changes the reference $z^0$.
+
+\subsection{Resource-Based Crossover and Mutation}
+\label{subsec:ga-operators}
+
+\textbf{Selection and crossover.} A tournament samples up to three scored individuals without replacement and selects the smallest rank. Two tournaments select the parents. With probability $p_c=0.85$, resource-based crossover selects an IP arc used by either parent and identifies demands whose route in at least one parent traverses it. It exchanges the routing genes of at most eight such demands; a seeded random sample limits larger groups. Each child inherits its main parent's lightpath list and the other parent's lightpaths on the selected arc. Repair later normalizes this list. Parent objects are copied, so offspring construction cannot modify them in place. If crossover is not selected, the children are parent copies.
+
+\textbf{Routing surrogate.} Operators use
+\begin{equation}
+ \widehat{\mathcal K}(X)=
+ \left(\sum_{a\in E^{IP}}n^{req}_a(X),\;
+ \widehat A(X),\;H(X)\right),
+ \label{eq:ga-surrogate}
+\end{equation}
+where $\widehat A(X)=\sum_a\max(0,n^{req}_a(X)-n^0_a)$ and $n^0_a$ is the baseline lightpath count on arc $a$. This estimate favors fewer capacity units and fewer additions relative to baseline counts. It ignores exact optical signatures, transient spectrum, and baseline surplus restored by repair; it is used only to order proposals.
+
+\textbf{Lightpath-move mutation.} A loaded arc is prioritized by
+\begin{equation}
+ \tau_a=\ell_a-C\max\left(0,\left\lceil\ell_a/C\right\rceil-1\right),
+ \label{eq:ga-threshold}
+\end{equation}
+the amount of traffic that must leave it to reduce its minimum lightpath count by one. Ties favor larger load and then arc index. For demands using the target arc, the operator considers candidate routes that avoid that arc, examining at most 12 proposals in total. When demand $d$ changes from route $r_d$ to $r'_d$, it updates
+\begin{equation}
+ \ell'_a=\ell_a-b_d\mathbf1\{a\in\mathcal R_d[r_d]\}
+                 +b_d\mathbf1\{a\in\mathcal R_d[r'_d]\}.
+ \label{eq:ga-incremental}
+\end{equation}
+The score includes all affected arcs, so a saving on one arc cannot hide increased required capacity elsewhere. Among proposals that strictly reduce the first component of \eqref{eq:ga-surrogate}, the best tuple is selected. If none exists, the operator falls back to a random single-demand reroute. The selected child is repaired and subsequently evaluated through the common decoder/validator pipeline.
+
+For illustration, with $C=80$ Gbps, an arc carrying 90 Gbps needs two lightpaths. Moving a 20 Gbps demand to a route whose arcs all have enough spare capacity reduces its load to 70 Gbps and its required count to one. The final configuration saves a lightpath only if strict-MBB, spectrum, and reconfiguration remain feasible and repair need not restore that resource.
+
+\textbf{Bounded beam-search mutation.} This operator selects at most eight demands related to a target arc and explores sequences of up to four reroutes. Each demand is changed at most once along a sequence. At each depth, at most 12 extensions are scored, and the best four states form the next beam. Thus a successful target contributes at most 48 surrogate proposals. Intermediate states may have unchanged or worse required lightpath count, allowing coordinated changes that a one-step move would miss.
+
+For example, a 115 Gbps arc with $C=80$ still needs two lightpaths after either of two 20 Gbps demands is moved alone. Moving both can reduce it to 75 Gbps. The receiving routes must also be checked. The operator chooses the best endpoint that decreases total required count; if none decreases it, it may return the best non-improving endpoint for exploration. With no endpoint, it falls back to a random multiple-demand perturbation. Beam endpoints undergo repair and later full evaluation; surrogate states are not claimed to satisfy the physical constraints.
+
+\textbf{Operator probabilities.} Once the adaptive mutation gate is triggered for an offspring, the fixed mixture is 50\% lightpath-move, 25\% beam search, 15\% random single-demand reroute, 5\% optical mutation, and 5\% baseline pull. Optical mutation selects one gene and, when alternatives exist, changes its optical path with probability $0.65$ and clears the hint; otherwise it changes the slot hint. Baseline pull replaces a selected lightpath gene with a baseline gene on the same arc when one exists. These operator probabilities are distinct from the probability of applying mutation to an offspring.
+
+\subsection{Diversity, Immigrants, and Generation Replacement}
+
+For individuals $i$ and $j$, let $d_r(i,j)$ be the fraction of demand route indices that differ. Let $c_i(\sigma)$ count lightpath genes with signature $\sigma=(a,j,h)$, including an unset hint as a distinct value. Define
+\begin{equation}
+ d_g(i,j)=\frac{\sum_\sigma|c_i(\sigma)-c_j(\sigma)|}
+ {\max(1,|\mathcal G_i|+|\mathcal G_j|)},\qquad
+ \mathcal D=0.7\overline{d_r}+0.3\overline{d_g},
+ \label{eq:ga-diversity}
+\end{equation}
+where bars denote averages over unordered population pairs. The proportion of unique chromosomes is logged separately. This prevents diversity caused solely by optical hints from concealing nearly identical demand routing.
+
+The initial mutation probability is $0.25$ and the nominal immigrant fraction is $0.08$. If $\mathcal D<0.45$, these are raised to at least $0.35$ and $0.10$. After 20, 60, and 120 stagnant generations, their lower limits are respectively $(0.45,0.15)$, $(0.70,0.25)$, and $(0.90,0.35)$. Applicable limits are combined by taking the largest values. Stagnation is measured by improvement of the full incumbent rank, so a tie-breaking improvement can reset the counter even when the lightpath count is unchanged.
+
+Two elites are copied from the ranked population. Immigrants are inserted only after at least 20 stagnant generations, despite the nominal fraction being available earlier. They perturb one to twelve demand routes around the incumbent, optionally mutate optical genes, and undergo repair. At each positive multiple of 100 stagnant generations, the immigrant count is raised to at least half the population, subject to reserved elite positions. This is a partial restart, not a reset of $z^0$ or the incumbent.
+
+Selection, crossover, and mutation fill the remaining positions. Every child passes repair and a duplicate-handling routine that attempts up to eight additional mutation/repair steps when its chromosome key is already present. Duplicates are still possible after the attempt limit. The separate random local-search routine is disabled in this study; the bounded beam search belongs to mutation. New offspring are normally scored at the next generation, while initialization and any enabled auxiliary evaluations share the same incumbent and accounting mechanisms.
+
+\subsection{Stopping Rule, Accounting, and Algorithm}
+\label{subsec:ga-budget}
+
+Summing \eqref{eq:mbb-transition} gives $N=N_0+A-R$, where $N_0$ is the initial number of lightpaths. Since $A+R\leq\rho$ and $A\geq0$,
+\begin{equation}
+ N\geq\max(0,N_0-\rho)=LB.
+ \label{eq:ga-bound}
+\end{equation}
+A feasible incumbent with $N=LB$ is therefore optimal in lightpath count under the stated formulation. A positive gap $N-LB$ does not prove that a better feasible configuration exists. No global optimality is claimed for the tie-breaking measures, or for an incumbent above this bound.
+
+A full evaluation is one uncached spectrum decode followed by validation, whether the candidate is feasible or infeasible. Cache keys consist of routing indices and a sorted multiset of lightpath gene triples. Cache hits reuse reports without increasing the full-evaluation count; the incumbent separately retains its actual allocations. Surrogate scoring does not consume this budget but its proposals and operator time are recorded separately. These distinctions are necessary when comparing a cached GA with SA, which can revisit and reevaluate network states.
+
+The study sets a budget $B=10{,}000$ for pilot runs and $B=33{,}409$ for subsequent validation runs, with a guard of 10,000 generations. It enables stopping at the bound. The first evaluation reaching the bound is recorded immediately, but the current generation's scoring batch can finish before the bound condition is checked; final evaluations may therefore exceed evaluations-to-bound. A budget check before every uncached evaluation prevents budget overshoot. Checkpoints at evaluation 33,177 and 33,409 exist only if those counts are actually reached.
+
+\begin{algorithm}[t]
+\caption{Feasibility-First GA with Lightpath-Move and Beam Mutation}
+\label{alg:ga}
+\small
+\begin{algorithmic}[1]
+\Require Frozen instance, feasible $(x^0,y^0,z^0)$, budget $B$, seed
+\Ensure Best feasible decoded configuration and evaluation history
+\State Initialize RNG, cache, counters, and $LB$ by \eqref{eq:ga-bound}
+\State Fully evaluate baseline and store it as incumbent $X^*$
+\State Build repaired, guided, and random initial population
+\State $g\gets0$; initialize stagnation counter
+\While{evaluation, generation, and bound limits permit}
+  \For{each chromosome $X$ in the population}
+    \If{$X$ is cached}
+      \State Reuse its validation report; increment cache hits
+    \ElsIf{full-evaluation budget remains}
+      \State Decode $X$ with all baseline spectrum reserved
+      \State Validate; increment full-evaluation counter
+      \State Update $X^*$ immediately by \eqref{eq:ga-rank}
+      \State Record first bound hit and reached snapshots
+    \Else
+      \State End the scoring batch
+    \EndIf
+  \EndFor
+  \State Rank scored individuals; update stagnation and diversity
+  \State Record history; $g\gets g+1$
+  \If{a stopping condition now holds}
+    \State End the generation loop
+  \EndIf
+  \State Copy elites; add repaired immigrants when activated
+  \While{next population has fewer than $M$ individuals}
+    \State Select parents by tournaments; apply resource crossover
+    \State Apply adaptive mutation with the fixed operator mixture
+    \State Repair children and attempt duplicate reduction
+    \State Append children until population size is $M$
+  \EndWhile
+  \State Save a full checkpoint if its time interval has elapsed
+\EndWhile
+\State \Return $X^*$, its allocations, report, and measured counters
+\end{algorithmic}
+\end{algorithm}
+
+Algorithm~\ref{alg:ga} summarizes the actual ordering. Full-state checkpoints are taken at generation boundaries when the 300-second interval has elapsed; progress is emitted at generation boundaries when the 10-second interval is due. Saved state includes the population, incumbent, RNG, counters, reports, cache, history, and configuration/data fingerprints. Optimization time, checkpoint serialization time, and wall time are reported separately. The constants controlling seed search, beam width/depth, mutation, and restarts are explicit computational design choices, not quantities derived from the network model or guarantees that a particular operator is superior.
+
+\subsection{Scope and Computational Cost}
+
+The GA optimizes within the supplied candidate sets, which can restrict IP routes beyond the flow constraints of the unrestricted mathematical model. Each lightpath occupies one slot and has fixed capacity; variable slot widths, modulation reach, guard bands, and additional transceiver/node budgets are not introduced in this implementation. Candidate paths remain fixed, while transient occupancy and slot feasibility change for every decoded chromosome.
+
+Let $d=|D|$, let $h_I$ and $h_O$ bound IP and optical path lengths, and let $n$ bound the number of lightpath genes. A direct load calculation costs $O(dh_I)$; a reroute updates affected arcs incrementally, although the current surrogate still computes global count and hop-cost aggregates. Decoding up to $n$ requests examines at most $W$ slots on paths of length $h_O$, giving a slot-search term $O(nWh_O)$, in addition to baseline reservation and validation. Exact repair and multiset operations add implementation-dependent overhead. Pairwise diversity costs approximately $O(M^2(d+n))$ per generation. Beam width and depth bound proposal count, but do not make those proposals free. Accordingly, equal full-evaluation counts do not imply equal runtime, and solution quality must be assessed separately from the cost of surrogate search, diversity, and checkpointing.
