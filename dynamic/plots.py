@@ -1,9 +1,9 @@
 """Report figures for a rolling study.
 
 Everything is drawn from the CSVs under ``raw_results``, so figures can be
-redrawn without re-running anything.  House style follows
-``plot_lightpath_study.py``: Agg backend, grid alpha 0.25, figure-level
-legend, tight_layout with a reserved band, and the figure closed afterwards.
+redrawn without re-running anything.  House style, inherited from the earlier
+studies: Agg backend, grid alpha 0.25, figure-level legend, tight_layout with a
+reserved band, and the figure closed afterwards.
 """
 
 from __future__ import annotations

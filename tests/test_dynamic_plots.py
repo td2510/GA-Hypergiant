@@ -36,8 +36,8 @@ from tests.dynamic_fixtures import (
     mini_timeline,
     mini_topology,
 )
-from tests.snapshot_utils import tracked_artifact_hashes
-from tests.test_cli_visualization_characterization import figure_signature
+from tests.snapshot_utils import figure_signature, tracked_artifact_hashes
+
 
 
 def vertical_markers(axis):

@@ -18,7 +18,7 @@ if str(ROOT) not in sys.path:
 from strict_eon import ObjectiveWeights, StrictChromosome, assign_hashes
 from strict_ga import StrictGAConfig, StrictGAEngine
 
-from tests.test_ga_refinement import threshold_instance
+from tests.strict_fixtures import threshold_instance
 from tests.test_strict_pipeline import tiny_instance
 
 

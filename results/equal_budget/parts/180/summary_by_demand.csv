@@ -1,3 +1,0 @@
-algorithm,num_demands,runs,feasibility_rate,lightpaths,runtime_s,reconfiguration_distance,full_evaluations
-GA,180,1,1.0,456,165.383868,50,33409
-SA,180,1,1.0,456,1672.010418,50,33409

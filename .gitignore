@@ -5,10 +5,13 @@ venv/
 .env
 *.log
 .DS_Store
-EOF
 .claude/
-figures/ga_refinement/raw_results/
-figures/ga_refinement/ablation/checkpoints/
+
+# Study output.  The four CSV/JSONL files under each raw_results/ ARE committed
+# -- they are what plot_dynamic_study.py and make_report.py read.  Only the
+# per-combination resume checkpoints under tasks/ are ignored: they are large,
+# and a fingerprint mismatch makes --resume refuse them anyway.  The pilot's
+# tasks/ was committed on purpose as a reference and stays tracked.
 figures/dynamic_study/raw_results/
 figures/dynamic_study/**/raw_results/tasks/
 results/dynamic/

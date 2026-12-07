@@ -1,8 +1,8 @@
 """Deterministic behaviour capture for the strict GA.
 
 The strict pipeline had no characterization coverage: of the existing test
-modules only ``test_strict_pipeline`` and ``test_ga_refinement`` touch it, and
-neither pins the search trajectory.  The rolling-reoptimization work refactors
+modules only ``test_strict_pipeline`` touched it, and it did not
+pin the search trajectory.  The rolling-reoptimization work refactors
 hot-path expressions inside ``strict_ga`` (shared repair/surrogate capacity
 formula, adaptive-parameter restructuring, an initial-population hook) that are
 "identical by construction" only as long as nothing perturbs the random stream.
@@ -21,7 +21,7 @@ from typing import Any, Dict, List, Tuple
 from strict_eon import StrictInstance
 from strict_ga import StrictGAConfig, StrictGAEngine
 
-from tests.test_ga_refinement import threshold_instance
+from tests.strict_fixtures import threshold_instance
 from tests.test_strict_pipeline import tiny_instance
 
 

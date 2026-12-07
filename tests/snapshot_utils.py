@@ -41,9 +41,42 @@ def random_state_digest():
 
 
 def tracked_artifact_hashes():
-    paths = sorted((ROOT / "sample_networks").glob("*.json"))
-    paths += sorted((ROOT / "figures").glob("*.png"))
+    """Hash every committed study artifact, so a test can prove it wrote none.
+
+    Several tests render figures or run the CLI end to end.  Those must write
+    into a temporary directory, never over the committed results in
+    ``figures/dynamic_study`` — a test that quietly refreshed a published
+    figure would make the repository disagree with the report built from it.
+    Call this before and after such a test and compare.
+    """
+    study = ROOT / "figures" / "dynamic_study"
+    paths = sorted(study.rglob("*.png")) + sorted(study.rglob("*.csv"))
     return {
         str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
         for path in paths
+    }
+
+
+def figure_signature(figure):
+    """A stable, pixel-free description of a matplotlib figure.
+
+    Comparing rendered images is brittle across matplotlib versions and
+    platforms, so the plot tests compare structure instead: size, and per axis
+    the titles, labels, legend entries and how many lines and patches were
+    drawn.  That catches a chart losing a series or an axis label without
+    failing because a font rendered a pixel differently.
+    """
+    return {
+        "size": list(figure.get_size_inches()),
+        "axes": [
+            {
+                "title": axis.get_title(),
+                "xlabel": axis.get_xlabel(),
+                "ylabel": axis.get_ylabel(),
+                "line_count": len(axis.lines),
+                "patch_count": len(axis.patches),
+                "legend_labels": axis.get_legend_handles_labels()[1],
+            }
+            for axis in figure.axes
+        ],
     }

@@ -34,7 +34,7 @@ from strict_eon import (
     reconfiguration_lightpath_lower_bound,
 )
 
-from tests.test_ga_refinement import threshold_instance
+from tests.strict_fixtures import threshold_instance
 from tests.test_strict_pipeline import tiny_instance
 
 
