@@ -1,0 +1,983 @@
+%% bare_conf.tex
+%% V1.4b
+%% 2015/08/26
+%% by Michael Shell
+%% See:
+%% http://www.michaelshell.org/
+%% for current contact information.
+%%
+%% This is a skeleton file demonstrating the use of IEEEtran.cls
+%% (requires IEEEtran.cls version 1.8b or later) with an IEEE
+%% conference paper.
+%%
+%% Support sites:
+%% http://www.michaelshell.org/tex/ieeetran/
+%% http://www.ctan.org/pkg/ieeetran
+%% and
+%% http://www.ieee.org/
+
+%%*************************************************************************
+%% Legal Notice:
+%% This code is offered as-is without any warranty either expressed or
+%% implied; without even the implied warranty of MERCHANTABILITY or
+%% FITNESS FOR A PARTICULAR PURPOSE! 
+%% User assumes all risk.
+%% In no event shall the IEEE or any contributor to this code be liable for
+%% any damages or losses, including, but not limited to, incidental,
+%% consequential, or any other damages, resulting from the use or misuse
+%% of any information contained here.
+%%
+%% All comments are the opinions of their respective authors and are not
+%% necessarily endorsed by the IEEE.
+%%
+%% This work is distributed under the LaTeX Project Public License (LPPL)
+%% ( http://www.latex-project.org/ ) version 1.3, and may be freely used,
+%% distributed and modified. A copy of the LPPL, version 1.3, is included
+%% in the base LaTeX documentation of all distributions of LaTeX released
+%% 2003/12/01 or later.
+%% Retain all contribution notices and credits.
+%% ** Modified files should be clearly indicated as such, including  **
+%% ** renaming them and changing author support contact information. **
+%%*************************************************************************
+
+
+% *** Authors should verify (and, if needed, correct) their LaTeX system  ***
+% *** with the testflow diagnostic prior to trusting their LaTeX platform ***
+% *** with production work. The IEEE's font choices and paper sizes can   ***
+% *** trigger bugs that do not appear when using other class files.       ***                          ***
+% The testflow support page is at:
+% http://www.michaelshell.org/tex/testflow/
+
+
+
+\documentclass[conference]{IEEEtran}
+% Some Computer Society conferences also require the compsoc mode option,
+% but others use the standard conference format.
+%
+% If IEEEtran.cls has not been installed into the LaTeX system files,
+% manually specify the path to it like:
+% \documentclass[conference]{../sty/IEEEtran}
+\IEEEoverridecommandlockouts
+
+
+
+
+% Some very useful LaTeX packages include:
+% (uncomment the ones you want to load)
+
+
+% *** MISC UTILITY PACKAGES ***
+%
+%\usepackage{ifpdf}
+% Heiko Oberdiek's ifpdf.sty is very useful if you need conditional
+% compilation based on whether the output is pdf or dvi.
+% usage:
+% \ifpdf
+%   % pdf code
+% \else
+%   % dvi code
+% \fi
+% The latest version of ifpdf.sty can be obtained from:
+% http://www.ctan.org/pkg/ifpdf
+% Also, note that IEEEtran.cls V1.7 and later provides a builtin
+% \ifCLASSINFOpdf conditional that works the same way.
+% When switching from latex to pdflatex and vice-versa, the compiler may
+% have to be run twice to clear warning/error messages.
+
+
+
+
+
+
+% *** CITATION PACKAGES ***
+%
+%\usepackage{cite}
+% cite.sty was written by Donald Arseneau
+% V1.6 and later of IEEEtran pre-defines the format of the cite.sty package
+% \cite{} output to follow that of the IEEE. Loading the cite package will
+% result in citation numbers being automatically sorted and properly
+% "compressed/ranged". e.g., [1], [9], [2], [7], [5], [6] without using
+% cite.sty will become [1], [2], [5]--[7], [9] using cite.sty. cite.sty's
+% \cite will automatically add leading space, if needed. Use cite.sty's
+% noadjust option (cite.sty V3.8 and later) if you want to turn this off
+% such as if a citation ever needs to be enclosed in parenthesis.
+% cite.sty is already installed on most LaTeX systems. Be sure and use
+% version 5.0 (2009-03-20) and later if using hyperref.sty.
+% The latest version can be obtained at:
+% http://www.ctan.org/pkg/cite
+% The documentation is contained in the cite.sty file itself.
+
+
+
+
+
+
+% *** GRAPHICS RELATED PACKAGES ***
+%
+\ifCLASSINFOpdf
+  % \usepackage[pdftex]{graphicx}
+  % declare the path(s) where your graphic files are
+  % \graphicspath{{../pdf/}{../jpeg/}}
+  % and their extensions so you won't have to specify these with
+  % every instance of \includegraphics
+  % \DeclareGraphicsExtensions{.pdf,.jpeg,.png}
+\else
+  % or other class option (dvipsone, dvipdf, if not using dvips). graphicx
+  % will default to the driver specified in the system graphics.cfg if no
+  % driver is specified.
+  % \usepackage[dvips]{graphicx}
+  % declare the path(s) where your graphic files are
+  % \graphicspath{{../eps/}}
+  % and their extensions so you won't have to specify these with
+  % every instance of \includegraphics
+  % \DeclareGraphicsExtensions{.eps}
+\fi
+% graphicx was written by David Carlisle and Sebastian Rahtz. It is
+% required if you want graphics, photos, etc. graphicx.sty is already
+% installed on most LaTeX systems. The latest version and documentation
+% can be obtained at: 
+% http://www.ctan.org/pkg/graphicx
+% Another good source of documentation is "Using Imported Graphics in
+% LaTeX2e" by Keith Reckdahl which can be found at:
+% http://www.ctan.org/pkg/epslatex
+%
+% latex, and pdflatex in dvi mode, support graphics in encapsulated
+% postscript (.eps) format. pdflatex in pdf mode supports graphics
+% in .pdf, .jpeg, .png and .mps (metapost) formats. Users should ensure
+% that all non-photo figures use a vector format (.eps, .pdf, .mps) and
+% not a bitmapped formats (.jpeg, .png). The IEEE frowns on bitmapped formats
+% which can result in "jaggedy"/blurry rendering of lines and letters as
+% well as large increases in file sizes.
+%
+% You can find documentation about the pdfTeX application at:
+% http://www.tug.org/applications/pdftex
+
+
+
+
+
+% *** MATH PACKAGES ***
+%
+%\usepackage{amsmath}
+% A popular package from the American Mathematical Society that provides
+% many useful and powerful commands for dealing with mathematics.
+%
+% Note that the amsmath package sets \interdisplaylinepenalty to 10000
+% thus preventing page breaks from occurring within multiline equations. Use:
+%\interdisplaylinepenalty=2500
+% after loading amsmath to restore such page breaks as IEEEtran.cls normally
+% does. amsmath.sty is already installed on most LaTeX systems. The latest
+% version and documentation can be obtained at:
+% http://www.ctan.org/pkg/amsmath
+
+
+
+
+
+% *** SPECIALIZED LIST PACKAGES ***
+%
+%\usepackage{algorithmic}
+% algorithmic.sty was written by Peter Williams and Rogerio Brito.
+% This package provides an algorithmic environment fo describing algorithms.
+% You can use the algorithmic environment in-text or within a figure
+% environment to provide for a floating algorithm. Do NOT use the algorithm
+% floating environment provided by algorithm.sty (by the same authors) or
+% algorithm2e.sty (by Christophe Fiorio) as the IEEE does not use dedicated
+% algorithm float types and packages that provide these will not provide
+% correct IEEE style captions. The latest version and documentation of
+% algorithmic.sty can be obtained at:
+% http://www.ctan.org/pkg/algorithms
+% Also of interest may be the (relatively newer and more customizable)
+% algorithmicx.sty package by Szasz Janos:
+% http://www.ctan.org/pkg/algorithmicx
+
+
+
+
+% *** ALIGNMENT PACKAGES ***
+%
+%\usepackage{array}
+% Frank Mittelbach's and David Carlisle's array.sty patches and improves
+% the standard LaTeX2e array and tabular environments to provide better
+% appearance and additional user controls. As the default LaTeX2e table
+% generation code is lacking to the point of almost being broken with
+% respect to the quality of the end results, all users are strongly
+% advised to use an enhanced (at the very least that provided by array.sty)
+% set of table tools. array.sty is already installed on most systems. The
+% latest version and documentation can be obtained at:
+% http://www.ctan.org/pkg/array
+
+
+% IEEEtran contains the IEEEeqnarray family of commands that can be used to
+% generate multiline equations as well as matrices, tables, etc., of high
+% quality.
+
+
+
+
+% *** SUBFIGURE PACKAGES ***
+%\ifCLASSOPTIONcompsoc
+%  \usepackage[caption=false,font=normalsize,labelfont=sf,textfont=sf]{subfig}
+%\else
+%  \usepackage[caption=false,font=footnotesize]{subfig}
+%\fi
+% subfig.sty, written by Steven Douglas Cochran, is the modern replacement
+% for subfigure.sty, the latter of which is no longer maintained and is
+% incompatible with some LaTeX packages including fixltx2e. However,
+% subfig.sty requires and automatically loads Axel Sommerfeldt's caption.sty
+% which will override IEEEtran.cls' handling of captions and this will result
+% in non-IEEE style figure/table captions. To prevent this problem, be sure
+% and invoke subfig.sty's "caption=false" package option (available since
+% subfig.sty version 1.3, 2005/06/28) as this is will preserve IEEEtran.cls
+% handling of captions.
+% Note that the Computer Society format requires a larger sans serif font
+% than the serif footnote size font used in traditional IEEE formatting
+% and thus the need to invoke different subfig.sty package options depending
+% on whether compsoc mode has been enabled.
+%
+% The latest version and documentation of subfig.sty can be obtained at:
+% http://www.ctan.org/pkg/subfig
+
+
+
+
+% *** FLOAT PACKAGES ***
+%
+%\usepackage{fixltx2e}
+% fixltx2e, the successor to the earlier fix2col.sty, was written by
+% Frank Mittelbach and David Carlisle. This package corrects a few problems
+% in the LaTeX2e kernel, the most notable of which is that in current
+% LaTeX2e releases, the ordering of single and double column floats is not
+% guaranteed to be preserved. Thus, an unpatched LaTeX2e can allow a
+% single column figure to be placed prior to an earlier double column
+% figure.
+% Be aware that LaTeX2e kernels dated 2015 and later have fixltx2e.sty's
+% corrections already built into the system in which case a warning will
+% be issued if an attempt is made to load fixltx2e.sty as it is no longer
+% needed.
+% The latest version and documentation can be found at:
+% http://www.ctan.org/pkg/fixltx2e
+
+
+%\usepackage{stfloats}
+% stfloats.sty was written by Sigitas Tolusis. This package gives LaTeX2e
+% the ability to do double column floats at the bottom of the page as well
+% as the top. (e.g., "\begin{figure*}[!b]" is not normally possible in
+% LaTeX2e). It also provides a command:
+%\fnbelowfloat
+% to enable the placement of footnotes below bottom floats (the standard
+% LaTeX2e kernel puts them above bottom floats). This is an invasive package
+% which rewrites many portions of the LaTeX2e float routines. It may not work
+% with other packages that modify the LaTeX2e float routines. The latest
+% version and documentation can be obtained at:
+% http://www.ctan.org/pkg/stfloats
+% Do not use the stfloats baselinefloat ability as the IEEE does not allow
+% \baselineskip to stretch. Authors submitting work to the IEEE should note
+% that the IEEE rarely uses double column equations and that authors should try
+% to avoid such use. Do not be tempted to use the cuted.sty or midfloat.sty
+% packages (also by Sigitas Tolusis) as the IEEE does not format its papers in
+% such ways.
+% Do not attempt to use stfloats with fixltx2e as they are incompatible.
+% Instead, use Morten Hogholm'a dblfloatfix which combines the features
+% of both fixltx2e and stfloats:
+%
+% \usepackage{dblfloatfix}
+% The latest version can be found at:
+% http://www.ctan.org/pkg/dblfloatfix
+
+
+
+
+% *** PDF, URL AND HYPERLINK PACKAGES ***
+%
+%\usepackage{url}
+% url.sty was written by Donald Arseneau. It provides better support for
+% handling and breaking URLs. url.sty is already installed on most LaTeX
+% systems. The latest version and documentation can be obtained at:
+% http://www.ctan.org/pkg/url
+% Basically, \url{my_url_here}.
+% \usepackage[bookmarks=false]{hyperref}
+% \usepackage[draft]{hyperref}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{verbatim}
+% \usepackage{orcidlink}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\Huy}[1]{\noindent{\color{red}[\textsc{Huy:} #1]}}
+\newcommand{\Tung}[1]{\noindent{\color{blue}[\textsc{Tung:} #1]}}
+\newcommand{\Chien}[1]{\noindent{\color{cyan}[\textsc{Chien:} #1]}}
+
+% --- B
+\def \bw {b}
+
+% -- F
+\def \FrequencySlots {F}
+
+% --- H
+\def \HG {\mathcal{H}}
+
+% --- L
+\def \Links {\mathcal{E}}
+
+% --- I
+\def \IP {\text{IP}}
+
+% --- N
+\def \Nodes {\mathcal{N}}
+
+% --- O
+\def \Optical {\text{Opt}}
+
+% --- U
+\def \Users {\mathcal{U}}
+
+\hyphenation{op-tical net-works semi-conduc-tor}
+
+\begin{document}
+\title{Rolling Multi-Layer Reoptimization for IP-over-EON Networks under Dynamic Traffic}
+\author{\IEEEauthorblockN{Quang Huy Duong\IEEEauthorrefmark{1}%\orcidlink{0000-0002-3096-7314}
+,
+Thanh Tung Dinh, and Trinh Van Chien}
+\IEEEauthorblockA{School of Information and Communications Technology\\
+Hanoi University of Science and Technology,
+Hanoi, Vietnam\\
+\IEEEauthorrefmark{1}Corresponding author: huy.duongquang@hust.edu.vn}
+}
+\maketitle
+\begin{abstract}
+Backbone traffic is not a static matrix: connection requests arrive and depart continuously, whereas the optical layer can only be reconfigured at discrete maintenance epochs. This paper studies \emph{rolling} multi-layer reoptimization for IP-over-elastic-optical networks (IP-over-EON), in which the lightpath configuration is re-planned every two hours and is then frozen while traffic keeps changing. We give a per-epoch integer linear programming model that couples IP routing, lightpath provisioning, wavelength assignment, transceiver budgets and strict make-before-break reconfiguration, and we chain consecutive epochs by taking the realized configuration of one epoch as the incumbent state of the next. To solve the chain we develop a feasibility-first genetic algorithm (GA) with a variable-length chromosome, capacity repair under a provisioning safety margin, strict make-before-break spectrum decoding, and warm starting across epochs; a greedy rule handles the user-to-content-provider peering layer. Between epochs, an admission model measures the traffic that the frozen configuration cannot carry. On a 29-router, 19-point-of-presence instance carrying 2,036 requests over 24 hours, the GA reduces blocked traffic from 54.84\% for the unoptimized incumbent to 5.17\%, while using 10.0\% fewer lightpaths than a transceiver-aware incremental greedy heuristic that blocks 6.93\%. A sweep of the reconfiguration budget exposes three regimes, and a sweep of the provisioning margin shows that exactly minimizing the lightpath count---the objective of the static model---is not the right objective once traffic is dynamic: 7\% more lightpaths halve the blocked volume.
+\end{abstract}
+% ---
+% ---
+% ---
+\section{Introduction}
+\label{sec:introduction}
+The rapid growth of cloud services, video streaming, distributed computing, and data-intensive applications has placed increasing pressure on backbone networks. Network operators must continuously adapt their infrastructures to time-varying traffic demands while maintaining high resource utilization, low congestion, and reliable service delivery. In this context, multi-layer network optimization has become an important problem, since routing decisions at the IP layer directly determine the capacity requirements and physical feasibility of the underlying optical transport layer~\cite{huang2025reconfiguring,Zerwas_2022,velasco2017designing,bekri2025deep,johari2023drl}.
+Elastic optical networks (EONs) provide the transport substrate for many backbone infrastructures by carrying IP-layer traffic over lightpaths. A lightpath is a high-capacity optical channel established along a physical fiber route between two optical nodes. Reconfigurable optical add-drop multiplexers (ROADMs) enable operators to create, remove, or reroute such lightpaths in response to changes in traffic demand. However, optical reconfiguration is constrained by physical-layer limitations, including wavelength continuity, wavelength non-overlap on shared fibers, fiber spectrum capacity, and the finite number of transceivers installed at each router. These constraints make the joint optimization of IP routing and optical lightpath provisioning significantly more challenging than optimizing either layer independently.
+Two further properties of operational networks are usually abstracted away. First, reconfiguration is not continuous. Changing a lightpath is a control-plane operation with real cost, so operators re-plan the optical layer at scheduled epochs and keep the configuration frozen in between. Second, the traffic that the configuration must serve is not a fixed matrix. Individual connection requests arrive and depart according to their own lifetimes, so the demand set at one epoch is only partially the demand set of the previous epoch. A model that optimizes a single static snapshot therefore answers a question that an operator never faces in isolation: the real question is how a \emph{sequence} of bounded reconfigurations performs against a demand process that does not wait for the optimizer.
+This paper addresses that question. We study rolling multi-layer reoptimization over a 24-hour observation window divided into twelve two-hour epochs. At each epoch the optimizer sees the set of requests alive at that instant, re-plans the lightpath configuration subject to a reconfiguration budget, and then releases the configuration; until the next epoch, arriving requests are admitted only if the frozen configuration has room for them, and the traffic that cannot be carried is measured. The configuration realized at one epoch becomes the incumbent state constrained by make-before-break at the next, so the twelve problems form one chain rather than twelve independent instances.
+Our contributions are the following.
+\begin{itemize}
+\item We formulate per-epoch IP-over-EON reoptimization as an integer linear program that adds transceiver budgets and an explicit treatment of intra-point-of-presence IP links to the usual flow, capacity, spectrum and make-before-break constraints, and we define precisely how consecutive epochs are chained (Section~\ref{sec:formulation}).
+\item We make the make-before-break transition rigorous. We show that the add/remove indicators are uniquely determined rather than freely chosen (Lemma~\ref{lem:qdetermined}), and we show that the usual transient-capacity constraint is valid only under an atomic traffic switch, giving the strengthened constraint required when demands are switched sequentially (Proposition~\ref{prop:transient}).
+\item We develop a feasibility-first GA for the chain: a variable-length chromosome, capacity repair under a provisioning safety margin, strict make-before-break spectrum decoding with explicit handling of unset slot hints, and warm starting that projects the previous epoch's solution onto the new demand set (Section~\ref{sec:ga}).
+\item We define an admission model that measures, in Gbps-hours, the traffic that a frozen configuration fails to carry, and we use it as the primary quality metric alongside lightpath count (Section~\ref{sec:admission}).
+\item We report a measured study on a 29-router instance with 2,036 dynamic requests, including sweeps of the reconfiguration budget and of the provisioning margin, and we state explicitly which claims the evidence supports (Section~\ref{sec:evaluation}).
+\end{itemize}
+% ---
+% ---
+% ---
+\section{Related Works}
+\label{sec:related-work}
+This section reviews prior studies related to the proposed rolling reoptimization model. We first discuss traffic-engineering approaches at the IP and logical layers, then summarize resource-allocation methods for elastic optical networks, then review reconfiguration-aware optimization, and finally position the present work with respect to dynamic and online reconfiguration.
+\subsection{Multi-Layer Traffic Engineering}
+Multi-layer traffic engineering has become essential for adapting backbone networks to dynamic, high-bandwidth demand. Traditional Internet Service Provider (ISP) backbones rely on relatively static physical topologies and routing protocols, where traffic engineering is often limited to link-weight adjustment and therefore cannot fully respond to large spatial traffic shifts. To address this limitation, recent works have explored demand-aware and cross-layer optimization frameworks. Zerwas et al.~\cite{Zerwas_2022} proposed a mixed-integer programming (MIP) model for CDN-ISP collaboration that jointly assigns users to CDN Points of Presence (PoPs) and reconfigures IP-layer routing, reducing required backbone capacity. That model also supplies the peering-assignment rule used for the user-to-content-provider layer in this work.
+Related studies have extended traffic engineering to other application scenarios. Chiang et al.~\cite{10453465} used multicast and view synthesis in Software-Defined CDNs to reduce bandwidth consumption, while Mao et al.~\cite{11007327} optimized traffic-sensitive Service Function Chain (SFC) deployment with respect to resource cost and latency. Despite these advances, many multi-layer frameworks~\cite{Zerwas_2022},~\cite{10453465} still simplify the optical layer by treating lightpaths as fixed-capacity logical pipes. Such abstractions overlook the discreteness of transceivers and the spectrum-related physical constraints imposed by modern optical hardware, motivating the physically aware formulation considered in this work.
+\subsection{Optical Network Resource Allocation}
+Elastic Optical Networks (EONs), enabled by flex-grid technologies, address the limitations of fixed-grid optical systems by dividing the spectrum into fine-grained frequency slots. Earlier cross-layer studies, such as Wu et al.~\cite{Wu2015ACO}, optimized power consumption in IP-over-WDM networks but remained constrained by fixed-grid operation. In contrast, EONs support more flexible spectrum allocation~\cite{10520496}, but a feasible lightpath must satisfy strict physical constraints, especially spectrum contiguity and spectrum continuity across all fibers on its route~\cite{10005186}. These constraints make exact EON resource allocation difficult. Traditional MIP formulations often require multi-dimensional auxiliary variables to track slot usage and contiguity on each link, causing state-space growth and poor scalability~\cite{10005186}. To avoid this complexity, learning-based methods such as the hierarchical reinforcement learning approach of Xu et al.~\cite{10011542} have been proposed for dynamic routing, modulation, and spectrum assignment (RMSA). For exact optimization, recent formulations use the ``Sliding Window'' technique~\cite{10855998}, which represents the starting slot of a contiguous block and reduces RSA complexity. Ouyang et al.~\cite{10855998} further extended MILP models to hybrid fiber types and modulation formats under static and dynamic traffic, but these models mainly focus on the optical layer and do not jointly capture IP-layer traffic engineering.
+\subsection{Network Reoptimization}
+Network reoptimization extends multi-layer resource allocation by allowing the logical topology and routing configuration to adapt over time. In IP-over-optical networks, centralized control can modify lightpaths in response to changes in the IP traffic matrix, improving resource utilization and reducing congestion. Garrich et al.~\cite{9133026} presented a multi-layer framework that jointly optimizes datacenter IT resources, IP routing, and optical-layer resources. Assis et al.~\cite{10994541} further studied reconfiguration in Network Function Virtualization through a two-stage mechanism that reduces the operational cost of service migration.
+Despite these benefits, frequent or large-scale reconfiguration may introduce control-plane overhead, transient packet loss, and service disruption. Therefore, practical reoptimization models must limit the number of network changes and account for operational stability. Wang et al.~\cite{11248858} investigated bounded topology reconfiguration in dynamic maritime networks, showing the importance of constraining updates to maintain long-term performance. In addition, Make-Before-Break (MBB) mechanisms are commonly used to avoid disruption during topology updates. Duong et al.~\cite{9462438} showed that MBB enables hitless layer-2 reoptimization by establishing the new lightpath and shifting traffic before removing the old connection.
+\subsection{Positioning of This Work}
+The works above either optimize a single static snapshot subject to a reconfiguration bound, or treat dynamic traffic at the optical layer alone without a bounded multi-layer re-planning step. Three gaps remain. First, the incumbent state is normally an input datum, whereas in continuous operation it is the output of the previous re-planning step, which couples the problems. Second, the interval between two re-planning steps is normally ignored, so the cost of a configuration becoming stale is never measured. Third, transceiver budgets are frequently omitted even though they, rather than spectrum, are the binding resource at hub routers in the instance studied here. This paper addresses the three gaps jointly.
+%================================================
+\section{System Setting and Problem Statement}
+\label{sec:system-problem}
+\subsection{Network Model}
+The considered system is an IP-over-EON multilayer network consisting of an IP logical layer and an optical physical layer. The optical layer is an undirected graph $G^{\Optical}=(V^{\Optical},E^{fiber})$, where $V^{\Optical}$ is the set of optical/ROADM nodes, which coincide with the network's points of presence (PoPs), and $E^{fiber}$ is the set of physical fiber links. Each fiber carries $W$ wavelength slots.
+The IP layer is an undirected graph $G^{\IP}=(V^{\IP},E^{\IP})$, where $V^{\IP}$ is the set of IP routers and $E^{\IP}$ is the set of logical IP links. Each IP router is mapped to one optical node by $\phi:V^{\IP}\rightarrow V^{\Optical}$. Several routers may share a PoP; we call an IP link $(u,v)$ with $\phi(u)=\phi(v)$ an \emph{intra-PoP} link and collect these in $E^{loc}\subseteq E^{\IP}$.
+We model IP links as undirected because a lightpath is a bidirectional entity whose capacity is shared by both directions of the link it supports; a hop traversed in either orientation therefore loads the same link. Accordingly, every IP link is stored once in canonical form, and all loads, lightpath counts, candidate optical paths, spectrum usage and transceiver usage are indexed by that single entity.
+Each IP link $(u,v)\in E^{\IP}\setminus E^{loc}$ is served by one or more lightpaths, each routed on a candidate optical path $p\in P_{uv}$ from $\phi(u)$ to $\phi(v)$ and assigned one wavelength slot. A lightpath on an intra-PoP link $(u,v)\in E^{loc}$ traverses no fiber, so it consumes no wavelength; it is nevertheless a physical circuit and consumes transceivers like any other lightpath. Writing $\mathcal S$ for the slot domain, we therefore use the extended domain $\mathcal S^{\star}=\mathcal S\cup\{\varnothing\}$, where $\varnothing$ is the ``no wavelength'' value reserved for, and admissible only on, intra-PoP links. Omitting this distinction makes every intra-PoP link unprovisionable and hence every configuration infeasible.
+Each router $v\in V^{\IP}$ has $T_v$ transceivers. A lightpath supporting IP link $(u,v)$ consumes one transceiver at $u$ and one at $v$, whether or not the link is intra-PoP.
+A lightpath has nominal capacity $C$ Gbps, but operators do not run IP links at full utilization. With maximum admissible utilization $u^{\max}\in(0,1]$, the usable capacity of one lightpath is
+\begin{equation}
+B = C\,u^{\max}.
+\label{eq:effective-capacity}
+\end{equation}
+All capacity constraints below use $B$, not $C$. Substituting $C$ for $B$ under-provisions every link by the factor $u^{\max}$ while leaving every constraint satisfied, so this distinction must be explicit.
+\subsection{Dynamic Traffic Model}
+Traffic is a stream of connection requests rather than a matrix. A request $k$ is a tuple $(\tau_k^{a},\tau_k^{e},b_k,S_k,T_k,\eta_k)$ giving arrival time, departure time, bandwidth, IP source, IP destination and an optional content-provider (hypergiant) identifier; $\eta_k=\varnothing$ marks background traffic. Requests of a hypergiant do not have a fixed IP source: they enter the backbone at one of that provider's peering routers, and the choice of peering is itself a decision, taken at the user-to-content-provider layer described in Section~\ref{subsec:peering}.
+The optical layer may be reconfigured only at the $N$ \emph{reoptimization epochs}
+\begin{equation}
+t_n = t_0 + n\,\Delta,\qquad n = 0,1,\ldots,N-1,
+\label{eq:epochs}
+\end{equation}
+where $t_0$ follows a warm-up period long enough for the request process to reach steady state and $\Delta$ is the epoch spacing. The demand set seen at epoch $n$ is the set of requests alive at $t_n$,
+\begin{equation}
+D_n=\{\,k:\ \tau_k^{a}\le t_n<\tau_k^{e}\,\}.
+\label{eq:active-set}
+\end{equation}
+We deliberately keep individual requests rather than aggregating $D_n$ into a source--destination matrix. Aggregation is cheaper, but it destroys the identity of a request and therefore makes it impossible to say which traffic a frozen configuration failed to carry, which is the quantity we wish to measure.
+\subsection{Rolling Reoptimization Problem}
+Let $z^{(n)}$ denote the lightpath configuration realized at epoch $n$. The problem is the following chain. At epoch $n$, given the incumbent configuration $z^{(n-1)}$, the demand set $D_n$, and a reconfiguration budget $\rho_n$, choose an IP route for every demand, the number of lightpaths on every IP link, and the optical path and wavelength of every lightpath, so that the resulting configuration is feasible at both layers, differs from $z^{(n-1)}$ by at most $\rho_n$ make/break operations, satisfies strict make-before-break during the transition, and minimizes optical resource usage. The configuration so obtained becomes $z^{(n)}$ and is then \emph{frozen} until $t_{n+1}$.
+During $[t_n,t_{n+1})$ the number of lightpaths on each IP link cannot change. Requests arriving in that interval are admitted only if the frozen configuration has residual capacity on some candidate route; otherwise they are blocked, and the traffic they would have carried is lost. Blocking is therefore not a failure of the solver but the measured price of a configuration that has become stale, and it is the quantity that distinguishes configurations which the static objective would rank as equal.
+The initial configuration $z^{(-1)}=y^{0}$ is the network's deployed state. Epoch $0$ must bridge the gap between $y^{0}$ and the demand level of the observation window; this gap exceeds any operationally sensible budget, so epoch $0$ is run as an unconstrained \emph{bootstrap} and is excluded from all reported results, for every method compared.
+\section{Mathematical Formulation}
+\label{sec:formulation}
+This section states the model for a single epoch $n$; the epoch index is dropped from the variables where it is not needed. Sets, parameters and variables are summarized in Table~\ref{tab:variables}.
+\begin{table}[t]
+\caption{Parameters and Decision Variables}
+\label{tab:variables}
+\centering
+\begin{tabularx}{\columnwidth}{L{0.21\columnwidth}Y}
+\toprule
+\textbf{Symbol} & \textbf{Description} \\
+\midrule
+$E^{\IP}, E^{loc}$ & IP links; intra-PoP IP links, $E^{loc}\subseteq E^{\IP}$ \\
+$P_{uv}$ & Candidate optical paths for IP link $(u,v)$ \\
+$\alpha_{p}^{e}$ & 1 if fiber $e$ lies on optical path $p$ \\
+$\mathcal S,\ \mathcal S^{\star}$ & Slot domain $\{1,\dots,W\}$; $\mathcal S\cup\{\varnothing\}$ \\
+$B$ & Usable capacity of one lightpath, $B=C\,u^{\max}$ \\
+$T_v$ & Transceivers installed at router $v$ \\
+$\rho_n$ & Make/break budget at epoch $n$ \\
+$\sigma_{s}$ & Provisioning safety margin \\
+$z^{0,p,s}_{uv}$ & Incumbent configuration (realized at epoch $n-1$) \\
+$x^{0,d}_{uv}$ & Incumbent IP routing (realized at epoch $n-1$) \\
+\midrule
+$x^{d}_{uv}\in\{0,1\}$ & 1 if demand $d$ is routed over IP link $(u,v)$ \\
+$y_{uv,p}\in\mathbb{N}_{0}$ & Lightpaths for $(u,v)$ on optical path $p$ \\
+$z_{uv}^{p,s}\in\{0,1\}$ & 1 if a lightpath for $(u,v)$ uses path $p$, slot $s$ \\
+$q^{+}_{uv,p,s}\in\{0,1\}$ & 1 if that lightpath is newly established \\
+$q^{-}_{uv,p,s}\in\{0,1\}$ & 1 if that lightpath is removed \\
+$\bar z^{p,s}_{uv}\in\{0,1\}$ & Transient make-before-break configuration \\
+$\bar x^{d}_{uv}\in\{0,1\}$ & Transient routing indicator, see \eqref{eq:transient-route} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+All indices $(u,v)$ range over $E^{\IP}$, $p$ over $P_{uv}$, $s$ over $\mathcal S^{\star}$, $e$ over $E^{fiber}$ and $d$ over $D_n$ unless stated otherwise. Each lightpath occupies exactly one slot, so no separate slot-width variable is required.
+\subsection{Objective Function}
+The objective minimizes optical resource usage, which for a fixed positive per-transponder cost $p^{trans}$ is equivalent to minimizing the number of established lightpaths:
+\begin{equation}
+\min\ E_{cost},\qquad
+E_{cost}=p^{trans}\!\!\sum_{(u,v)\in E^{\IP}}\sum_{p\in P_{uv}} y_{uv,p}.
+\label{eq:energy}
+\end{equation}
+\subsection{Provisioning-Feasibility Constraints}
+\textbf{Flow conservation.} For each demand $d$ and node $u$,
+\begin{equation}
+\sum_{v:(u,v)\in E^{\IP}} x^{d}_{uv}-\sum_{v:(v,u)\in E^{\IP}} x^{d}_{vu}
+=\begin{cases}
+1, & u=S_d,\\
+-1, & u=T_d,\\
+0, & \text{otherwise.}
+\end{cases}
+\label{eq:flow}
+\end{equation}
+\textbf{Single-path routing.} Each demand uses at most one outgoing link at every node, which with \eqref{eq:flow} enforces single-path routing:
+\begin{equation}
+\sum_{v:(u,v)\in E^{\IP}} x^{d}_{uv}\le 1,\qquad \forall d\in D_n,\ \forall u\in V^{\IP}.
+\label{eq:single-path}
+\end{equation}
+\textbf{IP link capacity.} Traffic on an IP link cannot exceed the usable capacity installed on it:
+\begin{equation}
+\sum_{d\in D_n} b_d x^{d}_{uv}\ \le\ B\sum_{p\in P_{uv}} y_{uv,p},\qquad \forall (u,v)\in E^{\IP}.
+\label{eq:capacity}
+\end{equation}
+\textbf{Lightpath assignment.} The lightpath count on a path equals the number of slots selected on it:
+\begin{equation}
+y_{uv,p}=\sum_{s\in\mathcal S^{\star}} z_{uv}^{p,s},\qquad \forall (u,v)\in E^{\IP},\ \forall p\in P_{uv}.
+\label{eq:lightpath-assignment}
+\end{equation}
+\textbf{Slot domain.} The ``no wavelength'' value is admissible only on intra-PoP links:
+\begin{equation}
+z_{uv}^{p,\varnothing}=0,\qquad \forall (u,v)\in E^{\IP}\setminus E^{loc},\ \forall p\in P_{uv}.
+\label{eq:slot-domain}
+\end{equation}
+\textbf{Spectrum non-overlap.} Two lightpaths on the same fiber cannot share a slot:
+\begin{equation}
+\sum_{(u,v)\in E^{\IP}}\sum_{p\in P_{uv}} \alpha_{p}^{e}\, z_{uv}^{p,s}\ \le\ 1,
+\qquad \forall e\in E^{fiber},\ \forall s\in\mathcal S.
+\label{eq:spectrum-nonoverlap}
+\end{equation}
+Because each lightpath occupies one in-range slot and no fiber--slot pair is reused, the fiber spectrum capacity $W$ is implied by \eqref{eq:spectrum-nonoverlap} and needs no separate constraint.
+\textbf{Transceiver budget.} Each lightpath consumes one transceiver at each endpoint:
+\begin{equation}
+\sum_{(u,v)\in E^{\IP}:\,v=w\ \vee\ u=w}\ \sum_{p\in P_{uv}} y_{uv,p}\ \le\ T_w,
+\qquad \forall w\in V^{\IP}.
+\label{eq:transceiver}
+\end{equation}
+This constraint is not decorative. On the instance of Section~\ref{sec:evaluation}, naive shortest-path provisioning requires 113 transceivers at the busiest hub router while only 100 are installed, so a model without \eqref{eq:transceiver} returns configurations that cannot be deployed.
+\subsection{Make-Before-Break Reconfiguration}
+To avoid traffic disruption, a new lightpath is established before the old one is removed. Let $z^{0,p,s}_{uv}$ be the incumbent configuration and $z^{p,s}_{uv}$ the final configuration. The two auxiliary indicators are linked by the transition identity
+\begin{equation}
+z_{uv}^{p,s}=z_{uv}^{0,p,s}+q^{+}_{uv,p,s}-q^{-}_{uv,p,s},
+\label{eq:mbb-transition}
+\end{equation}
+together with the bounds
+\begin{equation}
+q^{+}_{uv,p,s}\le 1-z_{uv}^{0,p,s},
+\qquad
+q^{-}_{uv,p,s}\le z_{uv}^{0,p,s}.
+\label{eq:mbb-bounds}
+\end{equation}
+A natural question is where $q^{+}$ is \emph{forced} to take the value $1$, since no constraint states this directly and the objective does not reward it. The answer is that $q^{+}$ and $q^{-}$ are not free: they are uniquely determined by $z^{0}$ and $z$.
+\begin{lemma}[Add/remove indicators are determined]
+\label{lem:qdetermined}
+For binary $z^{0,p,s}_{uv}$ and $z^{p,s}_{uv}$, constraints \eqref{eq:mbb-transition}--\eqref{eq:mbb-bounds} admit exactly one feasible pair, namely
+$q^{+}_{uv,p,s}=\max\!\left(0,\,z^{p,s}_{uv}-z^{0,p,s}_{uv}\right)$ and
+$q^{-}_{uv,p,s}=\max\!\left(0,\,z^{0,p,s}_{uv}-z^{p,s}_{uv}\right)$.
+In particular $q^{+}_{uv,p,s}=1$ exactly when $z^{0,p,s}_{uv}=0$ and $z^{p,s}_{uv}=1$, and $q^{+}_{uv,p,s}q^{-}_{uv,p,s}=0$ always.
+\end{lemma}
+\begin{proof}
+Fix an index triple and write $z^{0},z,q^{+},q^{-}$. If $z^{0}=0$ then \eqref{eq:mbb-bounds} gives $q^{-}=0$, so \eqref{eq:mbb-transition} gives $q^{+}=z$. If $z^{0}=1$ then \eqref{eq:mbb-bounds} gives $q^{+}=0$, so \eqref{eq:mbb-transition} gives $q^{-}=1-z$. Both cases match the stated expressions, and in each case at least one of $q^{+},q^{-}$ is zero.
+\end{proof}
+Lemma~\ref{lem:qdetermined} has three consequences used below. The budget constraint \eqref{eq:bounded-reconfiguration} is a genuine restriction on $z$ rather than on auxiliary slack; the complementarity $q^{+}q^{-}=0$ needs no separate constraint; and a heuristic that produces $z$ directly, as ours does, can compute $A=\sum q^{+}$ and $R=\sum q^{-}$ exactly by multiset difference against $z^{0}$ instead of searching over them.
+The transient configuration during the make phase contains the incumbent lightpaths and the new ones:
+\begin{equation}
+\bar z_{uv}^{p,s}=z_{uv}^{0,p,s}+q^{+}_{uv,p,s}.
+\label{eq:mbb-temp}
+\end{equation}
+It must satisfy spectrum non-overlap,
+\begin{equation}
+\sum_{(u,v)\in E^{\IP}}\sum_{p\in P_{uv}} \alpha_p^e\,\bar z_{uv}^{p,s}\ \le\ 1,
+\qquad \forall e\in E^{fiber},\ \forall s\in\mathcal S,
+\label{eq:mbb-spectrum}
+\end{equation}
+and, optionally, the transceiver budget in the same transient state,
+\begin{equation}
+\sum_{(u,v)\in E^{\IP}:\,v=w\,\vee\,u=w}\ \sum_{p\in P_{uv}}\sum_{s\in\mathcal S^{\star}}\bar z_{uv}^{p,s}\ \le\ T_w,
+\qquad \forall w\in V^{\IP}.
+\label{eq:mbb-transceiver}
+\end{equation}
+Constraint \eqref{eq:mbb-transceiver} is physically motivated---during the make phase both the old and the new circuit occupy transceivers---but it is strictly stronger than the spectrum-only transition assumed in the literature. We therefore treat it as an option and report its effect separately in Section~\ref{subsec:mbb-tx}; the main results use the spectrum-only transition.
+\subsubsection{Transient capacity}
+The transient configuration must also carry traffic before any incumbent lightpath is released. The constraint usually written for this purpose,
+\begin{equation}
+\sum_{d\in D_n} b_d\,x^{d}_{uv}\ \le\ B\sum_{p\in P_{uv}}\sum_{s\in\mathcal S^{\star}}\bar z_{uv}^{p,s},
+\label{eq:mbb-capacity-weak}
+\end{equation}
+compares the transient capacity against the \emph{final} routing only. This is insufficient in general, because the incumbent routing $x^{0}$ is still partially in force while traffic is being moved. We make the condition precise.
+\begin{proposition}[Validity of the transient-capacity constraint]
+\label{prop:transient}
+Suppose the incumbent pair $(x^{0},z^{0})$ satisfies \eqref{eq:capacity}. If all demands are switched from $x^{0}$ to $x$ atomically, then \eqref{eq:mbb-capacity-weak} is necessary and sufficient for transient capacity feasibility. If demands are switched one at a time in an arbitrary order, then \eqref{eq:mbb-capacity-weak} is not sufficient, and the necessary and sufficient condition is
+\begin{equation}
+\sum_{d\in D_n} b_d\,\bar x^{d}_{uv}\ \le\ B\sum_{p\in P_{uv}}\sum_{s\in\mathcal S^{\star}}\bar z_{uv}^{p,s},
+\qquad \forall (u,v)\in E^{\IP},
+\label{eq:mbb-capacity}
+\end{equation}
+with the transient routing indicator
+\begin{equation}
+\bar x^{d}_{uv}\ \ge\ x^{0,d}_{uv},\qquad
+\bar x^{d}_{uv}\ \ge\ x^{d}_{uv},\qquad
+\bar x^{d}_{uv}\in\{0,1\}.
+\label{eq:transient-route}
+\end{equation}
+\end{proposition}
+\begin{proof}
+Under an atomic switch the only two states are $(x^{0},\bar z)$ and $(x,\bar z)$. The first is feasible because $\bar z\ge z^{0}$ by \eqref{eq:mbb-temp} and $(x^{0},z^{0})$ satisfies \eqref{eq:capacity}; the second is exactly \eqref{eq:mbb-capacity-weak}. For a sequential switch, let $\pi$ be the order and let $\Pi\subseteq D_n$ be the set already switched at some instant. The load on $(u,v)$ is $\sum_{d\in\Pi} b_d x^{d}_{uv}+\sum_{d\notin\Pi} b_d x^{0,d}_{uv}$. Choosing, for each $d$ independently, membership of $\Pi$ so as to select the larger of $x^{d}_{uv}$ and $x^{0,d}_{uv}$ is realizable by some order and some instant for that link, so the supremum of the load over orders and instants equals $\sum_d b_d\max(x^{0,d}_{uv},x^{d}_{uv})$, which \eqref{eq:transient-route} linearizes as $\bar x$. Minimizing the left side of \eqref{eq:mbb-capacity} makes \eqref{eq:transient-route} tight, giving necessity and sufficiency.
+\end{proof}
+The reported experiments assume an atomic switch, i.e.\ they enforce \eqref{eq:mbb-capacity-weak}; this matches a controller that commits one routing table at the end of the make phase. Proposition~\ref{prop:transient} identifies exactly what must be added for the sequential case, at the cost of $|D_n|\,|E^{\IP}|$ additional binaries. We flag this as a modelling assumption rather than leaving it implicit.
+\subsubsection{Bounded reconfiguration}
+Finally, the number of make and break operations is bounded:
+\begin{equation}
+\sum_{(u,v)\in E^{\IP}}\sum_{p\in P_{uv}}\sum_{s\in\mathcal S^{\star}}
+\left(q^{+}_{uv,p,s}+q^{-}_{uv,p,s}\right)\ \le\ \rho_n .
+\label{eq:bounded-reconfiguration}
+\end{equation}
+\subsection{Chaining Consecutive Epochs}
+\label{subsec:chaining}
+The epochs are coupled by two rules. First, the incumbent of epoch $n$ is the configuration realized at epoch $n-1$,
+\begin{equation}
+z^{0,(n)} \;=\; z^{(n-1)},\qquad z^{0,(0)} \;=\; y^{0}.
+\label{eq:chain}
+\end{equation}
+Second, the budget scales with the size of the incumbent rather than being a fixed constant, since a larger configuration tolerates proportionally more change:
+\begin{equation}
+\rho_n=\begin{cases}
+\infty, & n=0 \quad\text{(bootstrap)},\\[2pt]
+\max\!\left(1,\ \left\lceil r\,\bigl|L^{(n-1)}\bigr|\right\rceil\right), & n\ge 1,
+\end{cases}
+\label{eq:rho-policy}
+\end{equation}
+where $|L^{(n-1)}|=\sum_{uv}\sum_p y^{(n-1)}_{uv,p}$ and $r\in(0,1]$ is the budget ratio. Because epoch $0$ is unconstrained, it is excluded from all reported aggregates, for every method; including it for one method only would compare methods on different amounts of offered traffic.
+\section{Rolling Genetic Algorithm}
+\label{sec:ga}
+\subsection{Framework Overview}
+\label{subsec:ga-overview}
+Before the components are described individually, this subsection gives the overall structure, which has two nested loops.
+The \emph{outer loop} walks the epochs. At epoch $n$ it (i) extracts the active request set $D_n$ by \eqref{eq:active-set}; (ii) assigns each hypergiant request to a peering router by the greedy rule of Section~\ref{subsec:peering}, which turns every request into a concrete IP source--destination pair; (iii) assembles the epoch instance by attaching $D_n$, the incumbent $z^{0,(n)}$ from \eqref{eq:chain} and the budget $\rho_n$ from \eqref{eq:rho-policy} to the fixed topology; (iv) runs the inner GA; (v) converts the GA's decoded allocations into the frozen configuration and into the incumbent of the next epoch; and (vi) measures the interval $[t_n,t_{n+1})$ with the admission model of Section~\ref{sec:admission}.
+The \emph{inner loop} is a generational GA over a population of $M$ chromosomes. Every chromosome passes through the same four-stage pipeline: \textbf{repair} turns route choices into a lightpath-gene list with enough capacity; \textbf{decoding} assigns an actual wavelength to each gene under strict make-before-break; \textbf{validation} independently recomputes every constraint of Section~\ref{sec:formulation} and reports violations; and \textbf{ranking} orders candidates feasibility-first. Selection, crossover and mutation then build the next generation. Only the chromosome is mutated; the topology, the candidate sets, the incumbent $z^{0}$ and the budget are fixed for the whole epoch.
+Three properties of this structure matter for the rest of the section. The genotype stores \emph{choices}, not a physical configuration, so the physical solution exists only after decoding; the validator never repairs, so a rank always describes the chromosome that produced it; and the incumbent solution is kept outside the population, so a feasible solution once found is never lost. Algorithm~\ref{alg:rolling} summarizes the outer loop and Algorithm~\ref{alg:ga} the inner one.
+\begin{algorithm}[t]
+\caption{Rolling reoptimization over $N$ epochs}
+\label{alg:rolling}
+\small
+\begin{algorithmic}[1]
+\Require Topology, request stream, $y^{0}$, ratio $r$, margin $\sigma_{s}$, seed
+\Ensure Per-epoch configurations and admission statistics
+\State $z^{0}\gets y^{0}$; $\textit{seeds}\gets\varnothing$
+\For{$n=0,\ldots,N-1$}
+  \State $D_n\gets\textsc{ActiveAt}(t_n)$ \Comment{\eqref{eq:active-set}}
+  \State Assign peering for hypergiant requests \Comment{Sec.~\ref{subsec:peering}}
+  \State $\rho_n\gets$ budget by \eqref{eq:rho-policy}
+  \State $I_n\gets\textsc{BuildInstance}(D_n,z^{0},\rho_n)$
+  \State Assert $z^{0}$ decodes feasibly in $I_n$ with distance $0$
+  \State $X^{*}\gets\textsc{GA}(I_n,\ \textit{seeds},\ \text{seed}+1000n)$ \Comment{Alg.~\ref{alg:ga}}
+  \If{$X^{*}$ infeasible} \Comment{fallback}
+      \State $X^{*}\gets z^{0}$; mark epoch \textsc{held}
+  \EndIf
+  \State $z^{0}\gets\textsc{GenesFromAllocations}(X^{*})$ \Comment{\eqref{eq:chain}}
+  \State $\textit{seeds}\gets\textsc{Project}(X^{*},D_{n+1})$ \Comment{Sec.~\ref{subsec:warm}}
+  \State Simulate $[t_n,t_{n+1})$ on the frozen $X^{*}$ \Comment{Sec.~\ref{sec:admission}}
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+\subsection{User-to-Content-Provider Peering Layer}
+\label{subsec:peering}
+Requests of a hypergiant may enter the backbone at any of that provider's peering routers. We resolve this layer with the greedy rule of~\cite{Zerwas_2022} rather than with the GA, for two reasons: it must be re-evaluated at every arrival and departure inside an epoch, a frequency the GA cannot serve; and keeping it unchanged makes the comparison in Section~\ref{sec:evaluation} a comparison of the two lower layers only.
+Demands are processed in decreasing bandwidth, ties broken by request identifier; peerings are examined in increasing optical distance from the user router, ties broken by provider node identifier. A peering $p$ with currently allocated load $\lambda_p$ accepts an additional $b$ if
+\begin{equation}
+\lambda_p+b\le \Gamma_p
+\quad\text{and}\quad
+\left\lceil \frac{\lambda_p+b}{B}\right\rceil\le \left\lfloor \frac{T_p}{2}\right\rfloor ,
+\label{eq:peering-accept}
+\end{equation}
+where $\Gamma_p$ is the peering capacity. Both conditions are needed: the peering must have bandwidth headroom, and the router must have enough transceivers for the lightpaths that much traffic would require, one at each end. Unlike the original formulation, our implementation returns the assignment itself and supports release, which the admission model of Section~\ref{sec:admission} requires when a request departs.
+\subsection{Chromosome Representation}
+\label{subsec:ga-encoding}
+Let $\mathcal R_d$ be the ordered list of candidate IP paths of demand $d$, computed before the run and fixed during evolution. Candidate lists are keyed by the triple (provider scope, source, destination), so background traffic and hypergiant traffic between the same pair of routers may use different families. A chromosome is the pair
+\begin{equation}
+X=(\mathbf r,\mathcal G),\qquad
+\mathbf r=(r_d)_{d\in D_n},\quad r_d\in\{0,\ldots,|\mathcal R_d|-1\},
+\label{eq:ga-chromosome}
+\end{equation}
+where $r_d$ selects one complete IP path for demand $d$. The second component is a variable-length list of lightpath genes, drawn from
+\begin{equation}
+\mathcal G\in\bigcup_{m\ge 0}\ \mathcal A^{m},
+\qquad
+\mathcal A=\Bigl\{(a,j,h)\ :\ a\in\mathcal I,\ j\in\mathcal J_a,\ h\in\mathcal H_a\Bigr\},
+\label{eq:ga-genespace}
+\end{equation}
+with $\mathcal I=\{0,\dots,|E^{\IP}|-1\}$ the IP-link index set, $\mathcal J_a=\{0,\dots,|P_a|-1\}$ the index set of that link's candidate optical paths, and
+\begin{equation}
+\mathcal H_a=
+\begin{cases}
+\{\varnothing\}, & a\in E^{loc},\\
+\{0,\dots,W-1\}\cup\{\textsc{null}\}, & \text{otherwise.}
+\end{cases}
+\label{eq:ga-hintdomain}
+\end{equation}
+A gene $g=(a,j,h)$ thus stores an IP-link index, an index into that link's optical candidate list, and a \emph{slot hint}. The hint is a preference, not an allocation: $h=\textsc{null}$ means the gene expresses no preference and the decoder must choose, and $h=\varnothing$ is the reserved value of an intra-PoP lightpath, which has no wavelength to choose. The length $m$ of $\mathcal G$ is not fixed; repair changes it. Node sequences are retrieved from the candidate lists rather than stored in every chromosome. A small example with two demands and two lightpaths requested on IP link $3$ is
+\begin{verbatim}
+{"routing_genes": [0, 2],
+"lightpaths": [
+{"ip_arc": 3, "optical_path": 0,
+"slot_hint": 4},
+{"ip_arc": 3, "optical_path": 1,
+"slot_hint": null}]}
+\end{verbatim}
+Zero-based hint $4$ denotes slot $s=5$ in the one-based sums of Section~\ref{sec:formulation}. After decoding, route choices induce
+\begin{equation}
+x^d_{uv}=\mathbf 1\{(u,v)\in\mathcal R_d[r_d]\},
+\label{eq:ga-route-map}
+\end{equation}
+each successful allocation sets the corresponding $z_{uv}^{p,s}=1$, the counts $y_{uv,p}$ follow from \eqref{eq:lightpath-assignment}, and $q^{\pm}$ and $\bar z$ follow from Lemma~\ref{lem:qdetermined} and \eqref{eq:mbb-temp}. These auxiliary variables are computed, never mutated.
+\subsection{Capacity Repair under a Provisioning Margin}
+\label{subsec:ga-repair}
+\textbf{Loads and required counts.} For a chromosome $X$,
+\begin{equation}
+\ell_{uv}(X)=\sum_{d\in D_n} b_d x^{d}_{uv},
+\qquad
+n^{req}_{uv}(X)=\left\lceil \frac{\ell_{uv}(X)\,(1+\sigma_{s})}{B}\right\rceil .
+\label{eq:ga-required}
+\end{equation}
+The required count is zero at zero load, and a $10^{-9}$ Gbps tolerance prevents a lightpath from being added for floating-point round-off at a capacity boundary. Setting $\sigma_{s}=0$ reproduces the static formula $\lceil \ell/B\rceil$ exactly.
+The margin $\sigma_{s}$ has no counterpart in the static model, and it exists only because of the freeze. Provisioning each link to exactly the capacity its current load requires leaves no room at all, so the first request that arrives after $t_n$ and needs that link is blocked. The margin buys headroom for the interval at the price of lightpaths; Section~\ref{subsec:safety} quantifies the trade.
+\textbf{Gene repair.} Genes are grouped by IP link. For each loaded link, repair fills the required count in a fixed priority order: genes whose signature matches an incumbent lightpath exactly and are already present in the chromosome; then other genes already present; then \emph{incumbent genes absent from the chromosome}; and finally newly created genes. We refer to the third category as \emph{restoring a removed incumbent gene}: a lightpath that exists in $z^{0}$ but that the current chromosome no longer requests counts towards $R=\sum q^{-}$, and re-inserting it both cancels that removal and avoids a new addition. A newly created gene takes an incumbent optical-path index with probability $0.75$ when one exists and otherwise an index from the link's candidate set; its hint is left \textsc{null}. Links with no load retain no lightpath. Surplus genes are pruned so that each link carries exactly $n^{req}_{uv}$ lightpaths.
+Repair then compares the resulting multiset of gene triples with the incumbent triples. If the estimated $A+R$ exceeds $\rho_n$, it restores removed incumbent genes until the estimate is within budget or none remain. A link may consequently retain more than $n^{req}_{uv}$ lightpaths, which is permitted because \eqref{eq:capacity} is an inequality; the trade is resource saving for reconfiguration distance.
+This is a gene-level heuristic, and its estimate is not a certificate. A hint that is \textsc{null} or changed need not equal the slot finally allocated, so the estimated distance does not establish \eqref{eq:bounded-reconfiguration}; actual $A$ and $R$ are recomputed after decoding, and a candidate still over budget remains infeasible.
+\subsection{Strict Make-Before-Break Spectrum Decoding}
+\label{subsec:ga-decode}
+Before any new lightpath is placed, the decoder reserves every wavelength that the incumbent occupies on every fiber it traverses, including allocations that will eventually be removed. The working occupancy therefore represents $\bar z=z^{0}+q^{+}$ of \eqref{eq:mbb-temp} throughout provisioning, and incumbent resources are never released to make room for an addition. Genes whose signature matches an incumbent allocation exactly are reused once and generate no addition. Every other gene is a request for a new lightpath, resolved as follows.
+\begin{enumerate}
+\item If the gene's link is intra-PoP, its slot is $\varnothing$; the gene consumes transceivers but is exempt from \eqref{eq:spectrum-nonoverlap} and \eqref{eq:mbb-spectrum}, and $\varnothing$ is rejected on any other link by \eqref{eq:slot-domain}.
+\item Otherwise let $F$ be the set of fibers of the gene's optical path and let $\mathcal S^{free}$ be the slots free on \emph{every} fiber of $F$ in the current transient occupancy. If $\mathcal S^{free}=\emptyset$, the gene fails and a decoding-failure counter is incremented; the decoder does not silently switch to another optical path, since that would make the decoded solution no longer describe the chromosome.
+\item If $h\neq\textsc{null}$ and $h\in\mathcal S^{free}$, slot $h$ is taken.
+\item If $h=\textsc{null}$, or $h\notin\mathcal S^{free}$, the hint carries no usable information and the decoder selects
+\begin{equation}
+s^{\ast}=\arg\max_{s\in\mathcal S^{free}}\ \sum_{e\in F}\ \bigl|\{\,s'\in\{s-1,s+1\}:\ (e,s')\ \text{occupied}\,\}\bigr| ,
+\label{eq:least-frag}
+\end{equation}
+breaking ties by the smallest slot index.
+\end{enumerate}
+Rule \eqref{eq:least-frag} is the \texttt{least\_fragmentation} policy: among feasible slots it prefers the one with the most occupied neighbours, summed over the fibers of the path, which packs allocations compactly. It is a deterministic heuristic over an already feasible set; it never relaxes a constraint and it does not claim to minimize global fragmentation. After a successful placement the slot is reserved before the next gene is considered. The decoded allocation list, not the chromosome, is the authoritative physical solution, and hints may legitimately differ from the slots finally assigned.
+\textbf{Independent validation.} A separate validator recomputes IP loads, installed capacity, endpoint mapping, optical-edge existence, slot domains, final and transient spectrum overlap, transient capacity, transceiver usage, and the actual make/break distance $A+R$ against $\rho_n$. It never modifies the candidate. Input candidates are simple paths, so a valid route gene inherits \eqref{eq:flow} and \eqref{eq:single-path} by construction.
+\subsection{Feasibility-First Evaluation}
+\label{subsec:ga-fitness}
+Let $N(X)$ be the number of decoded allocations, $\delta(X)=A+R$, and let
+\begin{equation}
+H(X)=\sum_{d\in D_n} b_d\bigl(|\mathcal R_d[r_d]|-1\bigr)
+\label{eq:ga-hopcost}
+\end{equation}
+be the bandwidth-weighted IP hop count, where $|\cdot|$ counts nodes; $H$ is a routing-length measure, not a measured propagation delay. The cost combines the lightpath count with optional reconfiguration and rerouting terms,
+\begin{equation}
+\Phi(X)=\alpha\,N(X)+\gamma\,\delta(X)+\delta_{r}\,\Psi(X),
+\label{eq:ga-objective}
+\end{equation}
+where $\Psi(X)$ counts demands whose route differs from the one they used at epoch $n-1$. The default $(\alpha,\gamma,\delta_r)=(1,0,0)$ makes $\Phi$ numerically identical to $N$. Candidates are ordered by the lexicographically minimized rank
+\begin{equation}
+\mathcal K(X)=
+\begin{cases}
+\bigl(0,\ \Phi(X),\ \delta(X),\ H(X)\bigr), & X \text{ feasible},\\
+\bigl(1,\ V(X),\ \Phi(X),\ \delta(X)\bigr), & \text{otherwise.}
+\end{cases}
+\label{eq:ga-rank}
+\end{equation}
+Because the leading entry is $0$ for every feasible candidate and $1$ for every infeasible one, no accumulation of objective advantage can let an infeasible candidate outrank a feasible one. There is no weighted penalty that trades violations against resource cost.
+\textbf{Infeasible candidates are retained, never promoted.} A candidate with any reported violation stays in the population and is ordered by the second branch of \eqref{eq:ga-rank}; this is deliberate, because an infeasible configuration is often one reroute away from a good feasible one and discarding it would disconnect the search. What such a candidate cannot do is become the incumbent: the incumbent is stored outside the population together with its allocations and report, and is replaced only when \eqref{eq:ga-rank} strictly improves.
+\textbf{Violation score.} $V(X)$ aggregates the reported flow, capacity, mapping, final-spectrum, transient-spectrum, transient-capacity, transceiver, reconfiguration and decoding violations. Counting violated constraints alone, however, gives no gradient: a router over its transceiver limit by nine ranks identically to one over by a single unit, so selection cannot distinguish an almost-repaired candidate from a hopeless one. $V(X)$ therefore adds magnitude terms,
+\begin{equation}
+V(X)=\underbrace{\textstyle\sum_{c} v_c(X)}_{\text{violated constraints}}
+\;+\;\frac{\mathrm{Exc}^{cap}(X)}{\sigma_{cap}}
+\;+\;\frac{\mathrm{Exc}^{tx}(X)}{\sigma_{tx}},
+\label{eq:ga-violation}
+\end{equation}
+where $\mathrm{Exc}^{cap}$ is the total capacity excess in Gbps and $\mathrm{Exc}^{tx}$ the total transceiver excess in units. The scale factors $\sigma_{cap}$ and $\sigma_{tx}$ exist only to bring quantities with different units into the same order of magnitude as the integer counts; the natural choice for the first is one lightpath of capacity, $\sigma_{cap}=B$, which expresses the excess in lightpath-equivalents, and the released implementation uses the fixed values $\sigma_{cap}=80$~Gbps and $\sigma_{tx}=10$. These constants affect only the relative ordering of infeasible candidates. They never let an infeasible candidate outrank a feasible one, and they do not modify the capacity $B$ used by any constraint.
+\textbf{Incumbent monotonicity.} The incumbent $z^{0}$ of the epoch is fully evaluated before initialization, so a feasible solution is available from the first generation. Since the incumbent is replaced only on a strict improvement of \eqref{eq:ga-rank}, the configuration returned at the end of an epoch is feasible and is \emph{never worse} than $z^{0}$: it has at most as many lightpaths and, at equal count, at most as large a reconfiguration distance. Returning $z^{0}$ itself is thus the floor of the method, not its outcome; the measured gains in Section~\ref{sec:evaluation} are precisely the margin by which the search improves on that floor. The property concerns the stored incumbent, not every generated offspring.
+\subsection{Warm Start Across Epochs}
+\label{subsec:warm}
+Because 78--86\% of the demands alive at $t_{n+1}$ were already alive at $t_n$, the solution of one epoch is a strong starting point for the next. It cannot, however, be copied: the demand set has changed, so the routing vector has a different length and a different index meaning. The previous solution is therefore \emph{projected}. A demand still alive keeps its route if that route is still in its candidate list, and otherwise takes the closest candidate; a demand that has arrived is left for repair to route; a demand that has departed is dropped. The projected chromosome is repaired, de-duplicated and inserted into the initial population alongside the usual perturbations of $z^{0}$.
+When the seed list is empty the routine returns before drawing any random number, so a run without warm start consumes exactly the random sequence of the static algorithm. This is verified by comparing the state of the random generator, since a single extra draw would shift every later decision and silently invalidate comparisons against previously published runs.
+\subsection{Operators, Diversity and Replacement}
+\label{subsec:ga-operators}
+\textbf{Selection and crossover.} A tournament samples three scored individuals without replacement and selects the smallest rank; two tournaments select the parents. With probability $p_c=0.85$, resource-based crossover picks an IP link used by either parent, identifies demands whose route traverses it in at least one parent, and exchanges the routing genes of at most eight of them. Each child inherits its main parent's gene list plus the other parent's genes on the selected link, and repair normalizes the result. Parents are copied, so offspring construction cannot modify them in place.
+\textbf{Routing surrogate.} Operators rank proposals with the inexpensive estimate
+\begin{equation}
+\widehat{\mathcal K}(X)=\Bigl(\textstyle\sum_{a\in E^{\IP}} n^{req}_a(X),\ \widehat A(X),\ H(X)\Bigr),
+\quad
+\widehat A(X)=\textstyle\sum_a \max\bigl(0, n^{req}_a(X)-n^{0}_a\bigr),
+\label{eq:ga-surrogate}
+\end{equation}
+where $n^{0}_a$ is the incumbent lightpath count on link $a$. It uses the same required-count function \eqref{eq:ga-required} as repair, including the margin, so the two can never disagree. It ignores optical signatures, transient spectrum and incumbent surplus restored by repair, and it is used only to order proposals; an estimated saving is never a feasibility certificate.
+\textbf{Guided mutation.} A loaded link is prioritized by
+\begin{equation}
+\tau_a=\ell_a-B\max\bigl(0,\lceil \ell_a/B\rceil-1\bigr),
+\label{eq:ga-threshold}
+\end{equation}
+the traffic that must leave it to reduce its required count by one; the operator also prioritizes links incident to routers that are over the transceiver limit, without which the search has no signal towards satisfying \eqref{eq:transceiver}. It then considers candidate routes avoiding that link, updating affected loads incrementally so that a saving on one link cannot hide an increase elsewhere. \textbf{Grouped mutation} instead moves a whole set of demands sharing a target link, which reaches coordinated changes a single reroute cannot. The remaining operators are a random single-demand reroute, an optical mutation that changes a gene's optical path or clears its hint, and an incumbent pull that replaces a gene by an incumbent gene on the same link. Once the adaptive mutation gate fires for an offspring, the mixture is 50\% guided, 25\% grouped, 15\% reroute, 5\% optical and 5\% incumbent pull. These are operator shares, not the probability of mutating an offspring.
+\textbf{Diversity and replacement.} With $d_r(i,j)$ the fraction of differing route indices and $d_g(i,j)$ a normalized gene-multiset distance, the population diversity is $\mathcal D=0.65\,\overline{d_r}+0.35\,\overline{d_g}$, averaged over unordered pairs. The initial mutation probability is $0.25$ and the nominal immigrant fraction $0.08$; if $\mathcal D<0.45$ these rise to at least $0.35$ and $0.10$, and after 20, 60 and 120 stagnant generations their lower limits become $(0.45,0.15)$, $(0.70,0.25)$ and $(0.90,0.35)$. Two elites are copied each generation. Immigrants are perturbations of the incumbent, repaired like any other candidate, so this is a controlled partial restart rather than a reset. Every child is repaired and passed through a duplicate-reduction routine.
+\subsection{Stopping, Accounting and Fallback}
+\label{subsec:ga-budget}
+Summing \eqref{eq:mbb-transition} gives $N=N_0+A-R$ with $N_0=|L^{(n-1)}|$, and since $A+R\le\rho_n$ and $A\ge 0$,
+\begin{equation}
+N\ \ge\ \max(0,\,N_0-\rho_n)\ =\ LB_{\rho}.
+\label{eq:ga-bound-rho}
+\end{equation}
+A second bound follows from flow: every demand needs at least $\mathrm{hops}(d)$ link traversals, so
+\begin{equation}
+N\ \ge\ \Bigl\lceil \textstyle\sum_{d\in D_n} b_d\,\mathrm{hops}_{\min}(d)\ /\ B\Bigr\rceil\ =\ LB_{f},
+\label{eq:ga-bound-flow}
+\end{equation}
+and $LB=\max(LB_\rho,LB_f)$ is used. A feasible solution attaining $LB$ is optimal in lightpath count under the stated model; a positive gap is a gap to this bound and does not prove that a better configuration exists. Early stopping at the bound is disabled when $\gamma$ or $\delta_r$ is non-zero, because reaching the lightpath bound then no longer certifies rank-optimality.
+A full evaluation is one uncached decode followed by validation, feasible or not. Cache keys are the routing indices together with the sorted gene multiset; cache hits reuse reports without consuming budget. Surrogate scoring does not consume the evaluation budget, and its proposals are counted separately, which matters when comparing a cached GA with a method that re-evaluates states.
+\textbf{Fallback.} If no feasible candidate is found within the budget at some epoch, the chain must still continue from a configuration that physically exists. The default policy \emph{holds} the incumbent: every gene then carries an exact slot, so the decoder reuses all of them, giving $A=R=0$, no budget violation and no transition violation. The only violation that can remain is capacity, which is the correct physical reading---the operator failed to re-plan in time, so some traffic cannot be carried---and the admission model converts it into blocked traffic. A held epoch is \emph{not} silently equivalent to a solved one: a chain containing held epochs no longer realizes the nominal budget, so the number of held epochs is reported with every aggregate in Section~\ref{sec:evaluation}.
+\begin{algorithm}[t]
+\caption{Feasibility-first GA for one epoch}
+\label{alg:ga}
+\small
+\begin{algorithmic}[1]
+\Require Epoch instance $I_n$, warm-start seeds, budget $B_{ev}$, seed
+\Ensure Best feasible decoded configuration and history
+\State Initialize RNG, cache, counters, and $LB$ by \eqref{eq:ga-bound-rho}--\eqref{eq:ga-bound-flow}
+\State Fully evaluate $z^{0}$ and store it as incumbent $X^{*}$
+\State Build the population: repaired $z^{0}$, projected warm-start seeds, guided and random perturbations
+\While{evaluation, generation and bound limits permit}
+  \For{each chromosome $X$ in the population}
+    \If{$X$ is cached} \State Reuse its report; increment cache hits
+    \ElsIf{budget remains}
+      \State Repair $X$; decode with all incumbent spectrum reserved
+      \State Validate; increment the full-evaluation counter
+      \State Update $X^{*}$ immediately by \eqref{eq:ga-rank}
+    \Else \State End the scoring batch
+    \EndIf
+  \EndFor
+  \State Rank; update stagnation and diversity $\mathcal D$
+  \State Adapt mutation probability and immigrant fraction
+  \State Copy elites; add repaired immigrants when activated
+  \While{the next population has fewer than $M$ individuals}
+    \State Tournament selection; resource-based crossover
+    \State Adaptive mutation with the fixed operator mixture
+    \State Repair and attempt duplicate reduction
+  \EndWhile
+\EndWhile
+\State \Return $X^{*}$, its allocations, report and counters
+\end{algorithmic}
+\end{algorithm}
+\section{Admission Model Between Epochs}
+\label{sec:admission}
+The interval $[t_n,t_{n+1})$ is replayed event by event on the frozen configuration. Departures at a given instant are processed before arrivals at the same instant, so that a departing request releases capacity before a simultaneously arriving one competes for it. A departure returns the bandwidth of the request on every link of its route and releases its peering reservation.
+An arriving request $k$ is admitted on the lowest-ranked candidate route all of whose links satisfy
+\begin{equation}
+\ell_{uv}+b_k\ \le\ B\,\mathrm{lp}_{uv}-\varepsilon ,
+\qquad \forall (u,v)\in \mathcal R[\cdot],
+\label{eq:admission}
+\end{equation}
+where $\mathrm{lp}_{uv}$ is the frozen lightpath count and $\varepsilon=10^{-9}$ Gbps. Since $\mathrm{lp}_{uv}$ cannot change inside the interval, a request that fits on no candidate route is blocked, its reason is recorded, and it is not retried before the next epoch. A hypergiant request may also be blocked at the peering layer by \eqref{eq:peering-accept}; a temporary peering reservation taken before routing is released if routing then fails, so a blocked request leaves no trace.
+Blocking reasons are kept separate---capacity, peering, transceiver and wavelength---rather than aggregated. A method that only adds lightpaths will eventually approach the transceiver ceiling and start blocking for that reason, which is a different and informative failure mode.
+All traffic quantities are integrated over time. Writing $|\cdot|$ for the length of a time interval,
+\begin{align}
+\mathrm{off}_n &= \sum_{k} b_k\,\bigl|[\tau^{a}_k,\tau^{e}_k]\cap[t_n,t_{n+1})\bigr|,\\
+\mathrm{car}_n &= \sum_{k} b_k\,\bigl|\{\text{time } k \text{ holds a route in } [t_n,t_{n+1})\}\bigr|,
+\end{align}
+and $\mathrm{blk}_n=\mathrm{off}_n-\mathrm{car}_n$ by construction. Integration over time is necessary rather than cosmetic: a request blocked in one interval is still alive at the next epoch and will normally be routed then, so counting blocked \emph{requests} would not be conserved, whereas blocked \emph{volume} is. Conservation is checked numerically at every interval.
+\section{Experimental Evaluation}
+\label{sec:evaluation}
+\subsection{Instance and Settings}
+The network has 19 optical nodes (PoPs) and 29 bidirectional fibers, and 29 IP routers and 70 undirected IP links, of which 11 are intra-PoP. Each fiber carries $W=100$ slots and each router has $T_v=100$ transceivers. A lightpath has $C=100$ Gbps with $u^{\max}=0.5$, so $B=50$ Gbps by \eqref{eq:effective-capacity}. Ten candidate IP paths are precomputed per (scope, source, destination) triple, and optical candidates are the dataset path plus up to two $k$-shortest alternatives within twice its length. The deployed configuration is $y^{0}$ with 175 lightpaths; its wavelengths are not supplied by the dataset and are assigned by first fit, which always succeeds here because $y^{0}$ occupies at most 29 of the 100 slots on any fiber.
+The traffic trace contains 2,036 requests, 1,422 belonging to ten hypergiants and 614 background, with bandwidths from 1.87 to 26.59 Gbps (mean 14.10). The time unit is 15 minutes; $t_0=126$ units (31.5 hours of warm-up), $\Delta=8$ units (2 hours) and $N=12$, so the observation window is 24 hours. Table~\ref{tab:epochs} shows the resulting demand sets.
+\begin{table}[t]
+\caption{Active demand sets at the twelve epochs}
+\label{tab:epochs}
+\centering
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+Epoch & $t_n$ & $|D_n|$ & Kept & New & Departed & Load (Gbps) \\
+\midrule
+$0$ & 126 & 374 & --- & --- & --- & 5{,}353 \\
+$1$ & 134 & 371 & 303 & 68 & 71 & 5{,}403 \\
+$2$ & 142 & 371 & 303 & 68 & 68 & 5{,}397 \\
+$3$ & 150 & 392 & 305 & 87 & 66 & 5{,}673 \\
+$4$--$10$ & 158--206 & 390--410 & 319--349 & 57--75 & 58--73 & 5{,}575--5{,}865 \\
+$11$ & 214 & 412 & 349 & 63 & 56 & 5{,}810 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Total offered load is nearly flat at 5.35--5.87 Tbps, while 16--22\% of the demands are new at every epoch. The number of lightpaths needed is therefore roughly constant and what changes is \emph{where} they must be; this is exactly the regime the budget \eqref{eq:rho-policy} is meant to govern.
+The GA uses $M=20$, an evaluation budget of 8{,}000 per epoch, at most 2{,}000 generations, $p_c=0.85$, initial mutation probability $0.25$, elite ratio $0.10$, tournament size 3, and the operator mixture of Section~\ref{subsec:ga-operators}. Three algorithm seeds are used, offset by $1000n$ at epoch $n$ so that the twelve searches do not share a random trajectory. A decode-and-validate pair costs about 1.33 ms at this scale, so the evaluation budget is not the binding cost.
+\subsection{Compared Methods}
+Four methods produce a frozen configuration at every epoch and are then measured by the identical admission model of Section~\ref{sec:admission}; they differ only in how the configuration is produced.
+\emph{$y^{0}$-frozen} keeps the deployed 175 lightpaths for the whole window. It still re-routes the active demand set at every epoch---otherwise requests arriving after $t_0$ would have no route at all---so it isolates the effect of never changing the lightpath layer. It is the unoptimized reference.
+\emph{Incremental greedy} adds lightpaths where capacity is short and never removes any, respecting \eqref{eq:transceiver} and spectrum. It represents what an operator does without an optimizer.
+\emph{SA} is the simulated-annealing method of the static study, driven through the same instance builder. It refuses to start from an infeasible configuration, and $y^{0}$ is infeasible against the 5.4 Tbps of epoch 0, so SA and GA share one bootstrap configuration computed once; without this they cannot be compared at all.
+\emph{GA} is Algorithm~\ref{alg:rolling}.
+\subsection{Main Results}
+Table~\ref{tab:main} reports epochs 1--11 at $r=0.15$ and $\sigma_s=0$, with the spectrum-only transition. All four methods face the identical offered volume of 125{,}150 Gbps$\cdot$h. Fig.~\ref{fig:timeline-ga} shows the GA timeline and Fig.~\ref{fig:timeline-methods} the three deterministic methods on one axis.
+\begin{table}[t]
+\caption{Rolling results over epochs 1--11, $r=0.15$, $\sigma_s=0$. Blocking is a share of offered volume. Held is the number of epochs in which the configuration could not be re-planned.}
+\label{tab:main}
+\centering
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Method & Mean LP & Blocked & LP$\cdot$h & Reconf. & Held & Seeds \\
+\midrule
+$y^{0}$-frozen & 175.0 & 54.84\% & 3{,}850 & 0 & 0 & 1 \\
+Incremental greedy & 302.9 & 6.93\% & 6{,}664 & 0 & 0 & 1 \\
+SA & 250.0 & 18.56\% & 5{,}500 & 0 & 11 & 1 \\
+GA & 272.6 & \textbf{5.17\%} & 5{,}997 & 283 & 1.0 & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/dynamic_paper_timeline.png}
+\caption{Rolling GA over the 24-hour window. Top: offered and carried volume, with blocked volume shaded. Bottom: the lightpath count, a step function that changes only at the twelve epochs, against the $y^{0}=175$ reference. Epoch 0 is labelled as the excluded bootstrap.}
+\label{fig:timeline-ga}
+\end{figure}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/dynamic_timeline_methods.png}
+\caption{The three deterministic methods on one axis. $y^{0}$-frozen is flat at 175 with a large blocked area; incremental greedy rises monotonically; the GA oscillates at a lower level because it both adds and removes.}
+\label{fig:timeline-methods}
+\end{figure}
+Three readings matter. First, never re-planning is very expensive: $y^{0}$-frozen loses 54.84\% of the offered volume. Second, the GA blocks less than the incremental greedy (5.17\% against 6.93\%) while using 10.0\% fewer lightpaths (272.6 against 302.9). The greedy heuristic uses \emph{more} resources and still carries less, because it never removes a lightpath and its capacity therefore stays where traffic used to be. This is the clearest evidence that bounded removal, and hence the budget \eqref{eq:bounded-reconfiguration}, is what the dynamic problem needs.
+Third, SA reports the smallest lightpath count, 250 against 272.6, but its Held column reads 11 of 11: it never found a feasible move inside the budget and returned the bootstrap configuration at every epoch. Its lightpath count is low because nothing changed, and its blocked volume is consequently 3.6 times the GA's. We state this explicitly rather than quoting the lightpath column alone, because under the static objective SA would appear to win.
+Fig.~\ref{fig:method-comparison} shows per-epoch behaviour, and confirms that the GA advantage is not produced by a few favourable epochs; its maximum link utilization panel also shows that the result is not obtained by driving a handful of links to saturation. Fig.~\ref{fig:gain} normalizes the aggregate to $y^{0}$: carried volume rises, blocked volume falls to roughly one tenth, and lightpath-hours rise by 55.8\%, which is the price paid.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/dynamic_method_comparison.png}
+\caption{Per-epoch lightpath count, blocking share, carried/offered ratio and maximum link utilization for epochs 1--11.}
+\label{fig:method-comparison}
+\end{figure}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/dynamic_gain_vs_initial.png}
+\caption{Aggregate relative to the unoptimized $y^{0}$ configuration. The reconfiguration column is shown in absolute units because $y^{0}$ performs none.}
+\label{fig:gain}
+\end{figure}
+\subsection{Reconfiguration Budget}
+\label{subsec:rho}
+Table~\ref{tab:rho} and Fig.~\ref{fig:rho} sweep $r$ with three seeds. Three regimes appear.
+\begin{table}[t]
+\caption{Budget sweep, three seeds, $\sigma_s=0$. Held is listed per seed.}
+\label{tab:rho}
+\centering
+\small
+\begin{tabular}{lrrlrl}
+\toprule
+$r$ & Mean LP & Blocked & Range & Reconf. & Held \\
+\midrule
+0.05 & 251.3 & 18.37\% & 18.21--18.56 & 0 & [11, 11, 11] \\
+0.10 & 262.3 & 10.94\% & 3.91--14.88 & 126 & [0, 9, 9] \\
+\textbf{0.15} & 274.8 & \textbf{4.15\%} & 4.10--4.17 & 317 & [0, 0, 0] \\
+0.20 & 276.8 & 4.20\% & 4.18--4.21 & 328 & [0, 0, 0] \\
+0.30 & 276.8 & 4.20\% & 4.18--4.21 & 328 & [0, 0, 0] \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/dynamic_rho_sweep.png}
+\caption{Effect of the budget ratio $r$ on mean lightpath count, blocked volume, total reconfiguration and lightpath-hours.}
+\label{fig:rho}
+\end{figure}
+At $r=0.05$ the budget is too tight for any feasible move: all three seeds hold in all eleven epochs, perform zero reconfiguration, and reproduce the SA result. At $r=0.10$ the chain is on a phase boundary; blocked volume ranges from 3.91\% to 14.88\% across seeds that differ only in the random trajectory, and the Held column is $[0,9,9]$. This variance is a property of the regime, not noise to be averaged away, and it is a reason not to operate there. From $r=0.15$ the budget stops binding: $r=0.20$ and $r=0.30$ give results identical to the reported digits, which also refutes the hypothesis that a larger budget degrades quality by letting the search wander. The operating recommendation is therefore the smallest ratio inside the saturated regime, $r=0.15$.
+\subsection{Provisioning Margin}
+\label{subsec:safety}
+Table~\ref{tab:safety} and Fig.~\ref{fig:pareto} sweep $\sigma_s$ at $r=0.15$.
+\begin{table}[t]
+\caption{Provisioning-margin sweep, three seeds, $r=0.15$.}
+\label{tab:safety}
+\centering
+\small
+\begin{tabular}{lrrl}
+\toprule
+$\sigma_s$ & Mean LP & Blocked & Held \\
+\midrule
+0.00 & 274.8 & 4.15\% & [0, 0, 0] \\
+0.05 & 294.2 & 2.03\% & [0, 0, 0] \\
+0.10 & 310.5 & 1.13\% & [0, 0, 1] \\
+0.15 & 329.9 & \textbf{0.43\%} & [0, 0, 0] \\
+0.20 & 291.1 & 18.65\% & [12, 1, 0] \\
+0.30 & 175.0 & 55.15\% & [12, 12, 12] \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/dynamic_safety_pareto.png}
+\caption{Lightpath count against blocked volume as $\sigma_s$ varies. Collapsed points are drawn as separate markers and are not joined to the frontier, since they are not valid trade-offs.}
+\label{fig:pareto}
+\end{figure}
+From $\sigma_s=0$ to $0.15$ the trade is strongly favourable: $\sigma_s=0.05$ adds 7.1\% lightpaths and removes 51\% of the blocked volume, and $\sigma_s=0.15$ reaches 0.43\% blocking. This is a statement about the objective, not about a tuning constant. Exactly minimizing the lightpath count is optimal for a single static snapshot, but the configuration is then frozen for two hours against a demand process that keeps moving, and a configuration with no slack blocks the first request that needs a saturated link. The static objective is therefore the wrong objective in the rolling setting, and the margin is the simplest mechanism that corrects it.
+The mechanism has a limit, and the limit is abrupt. At $\sigma_s\ge0.20$ repair demands more lightpaths than $\rho_n$ permits the configuration to move, so the GA finds nothing feasible and the chain falls back to holding. At $\sigma_s=0.20$ the Held column is $[12,1,0]$: one seed collapses entirely, one nearly survives and one is unaffected. We report this as a knife edge rather than a cliff; the cliff is at $\sigma_s=0.30$, where all three seeds hold at every epoch and the result degenerates to $y^{0}$. A single seed at $\sigma_s=0.20$ would have supported either conclusion, which is why three are used.
+\subsection{Effect of the Transient Transceiver Constraint}
+\label{subsec:mbb-tx}
+Constraint \eqref{eq:mbb-transceiver} was the cause of an initially puzzling result: several epochs could not be solved at any budget. Running one epoch at $\rho=55$, $110$, $300$ and $10^{5}$ produced identical outcomes, which rules out the budget as the binding constraint; increasing the evaluation budget did not help either. Disabling \eqref{eq:mbb-transceiver} resolved the epochs immediately. The binding restriction was therefore our own strengthening of the transition model, not the formulation of Section~\ref{sec:formulation}. We keep the constraint available but disabled in the reported runs, so that the comparison is made under the spectrum-only transition used in the literature, and we note that an operator with a stricter transition model should expect correspondingly tighter results.
+\subsection{Evidence and Limitations}
+The reported gains hold on one topology, one 24-hour trace and three algorithm seeds, with the atomic-switch assumption of Proposition~\ref{prop:transient} and the spectrum-only transition of Section~\ref{subsec:mbb-tx}. The comparison with SA is not an equal-budget comparison: the GA consumes up to 8{,}000 full evaluations per epoch and SA follows its temperature schedule, so these results compare the recorded configurations, not the algorithms at equal computational cost. The conclusion that the evidence supports is not that the GA is a better search method than SA in general, but that it exploits a loose reconfiguration budget whereas SA, in this chain, does not: at $r=0.05$ the two coincide exactly.
+Two further caveats are worth stating. The lower bound \eqref{eq:ga-bound-rho}--\eqref{eq:ga-bound-flow} certifies optimality only when attained; a positive gap is a gap to the bound. And the greedy peering layer is shared by all four methods, so none of the reported differences can be attributed to it, but neither does this work establish that a jointly optimized three-layer solution would not do better.
+Reproducibility is supported by 304 automated tests that run without the traffic dataset, by a behavioural snapshot---including the state of the random generator---captured before any modification, so that every new feature can be shown to leave the previously published static behaviour bit-identical when disabled, and by byte-identical CSV outputs across repeated runs with the same seed.
+\section{Conclusion}
+\label{sec:conclusion}
+This paper studied multi-layer reoptimization of IP-over-EON networks as a rolling process rather than a single static problem. The optical configuration is re-planned at discrete epochs under a bounded make-before-break budget, the realized configuration of one epoch becomes the incumbent of the next, and the interval between epochs is replayed so that the traffic a stale configuration fails to carry is measured rather than assumed away. We formalized the transition---showing that the add and remove indicators are determined rather than chosen, and that the usual transient-capacity constraint is valid exactly under an atomic traffic switch---and added transceiver budgets and intra-PoP lightpaths, both of which are binding in the studied instance.
+A feasibility-first genetic algorithm with capacity repair, strict make-before-break decoding and cross-epoch warm starting solves the chain. On a 29-router instance carrying 2,036 requests over 24 hours it reduces blocked traffic from 54.84\% to 5.17\% while using 10.0\% fewer lightpaths than an incremental greedy heuristic that blocks more. The budget sweep exposes a tight regime in which no method moves, a high-variance phase boundary, and a saturated regime beyond $r=0.15$. The margin sweep shows that minimizing the lightpath count exactly, which is optimal for a static snapshot, is the wrong objective once the configuration is frozen between epochs: 7\% more lightpaths halve the blocked volume, up to a sharp limit where provisioning demands exceed what the budget allows the configuration to move.
+Future work should establish an equal-budget comparison against simulated annealing, vary the epoch spacing to expose the trade between reconfiguration cost and blocked traffic, treat the provisioning margin as a per-link decision rather than a global parameter, and replace reactive slack by demand forecasting over the coming interval.
+\section*{Acknowledgment}
+This research is funded by Hanoi University of Science and Technology (HUST) under project number T2025-PC-018.
+% Bibliography
+\bibliographystyle{IEEEtran}
+\bibliography{Biblio/ILP,Biblio/lp,Biblio/5G,Biblio/cross_layer_opti}
+\end{document}
